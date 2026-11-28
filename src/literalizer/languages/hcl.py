@@ -117,6 +117,12 @@ class _HclScanMode(enum.Enum):
     STRING_ESCAPE = enum.auto()
 
 
+_HCL_STRING_TRANSITIONS = {
+    "\\": _HclScanMode.STRING_ESCAPE,
+    '"': _HclScanMode.CODE,
+}
+
+
 @beartype
 @dataclasses.dataclass
 class _HclScanState:
@@ -136,11 +142,10 @@ class _HclScanState:
                 case _HclScanMode.STRING_ESCAPE:
                     self.mode = _HclScanMode.STRING
                 case _HclScanMode.STRING:
-                    if char == "\\":
-                        self.mode = _HclScanMode.STRING_ESCAPE
-                    elif char == '"':
-                        self.mode = _HclScanMode.CODE
-                case _HclScanMode.CODE:
+                    self.mode = _HCL_STRING_TRANSITIONS.get(
+                        char, _HclScanMode.STRING
+                    )
+                case _:
                     match char:
                         case '"':
                             self.mode = _HclScanMode.STRING
