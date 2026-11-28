@@ -289,13 +289,15 @@ def _fortran_unquoted_characters(
     *, line: str, quotes: tuple[_FortranScanMode, ...]
 ) -> Iterator[tuple[int, str]]:
     """Yield offsets and characters outside the selected quotes."""
+    opening_quotes = {quote.value: quote for quote in quotes}
     mode = _FortranScanMode.CODE
     index = 0
     while index < len(line):
         character = line[index]
         if mode is _FortranScanMode.CODE:
-            if character in quotes:
-                mode = _FortranScanMode(value=character)
+            opening_quote = opening_quotes.get(character)
+            if opening_quote is not None:
+                mode = opening_quote
             else:
                 yield index, character
         elif character == mode:
