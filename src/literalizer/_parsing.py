@@ -930,6 +930,19 @@ def _yaml_event_anchor(*, event: _AnchoredYamlEvent) -> str:
 
 
 @beartype
+def _bind_yaml_anchor(
+    *,
+    event: _AnchoredYamlEvent,
+    binding: _YamlAnchorBinding,
+    latest_binding: dict[str, _YamlAnchorBinding],
+) -> None:
+    """Publish a binding when its node has an anchor name."""
+    anchor = _yaml_event_anchor(event=event)
+    if anchor != "":
+        latest_binding[anchor] = binding
+
+
+@beartype
 def _self_referential_alias(*, source: str) -> str | None:
     """Return the anchor of an alias written inside the node it names.
 
@@ -944,21 +957,25 @@ def _self_referential_alias(*, source: str) -> str | None:
         for event in require_yaml(yaml=YAML()).parse(stream=source):
             match event:
                 case CollectionStartEvent():
-                    opened = _yaml_event_anchor(event=event)
                     binding = _YamlAnchorBinding(
                         state=_YamlAnchorState.OPEN_COLLECTION
                     )
                     open_collections.append(binding)
-                    if opened != "":
-                        latest_binding[opened] = binding
+                    _bind_yaml_anchor(
+                        event=event,
+                        binding=binding,
+                        latest_binding=latest_binding,
+                    )
                 case CollectionEndEvent():
                     open_collections.pop().state = _YamlAnchorState.COMPLETE
                 case ScalarEvent():
-                    named = _yaml_event_anchor(event=event)
-                    if named != "":
-                        latest_binding[named] = _YamlAnchorBinding(
+                    _bind_yaml_anchor(
+                        event=event,
+                        binding=_YamlAnchorBinding(
                             state=_YamlAnchorState.COMPLETE
-                        )
+                        ),
+                        latest_binding=latest_binding,
+                    )
                 case AliasEvent():
                     alias = _yaml_event_anchor(event=event)
                     target = latest_binding.get(alias)
