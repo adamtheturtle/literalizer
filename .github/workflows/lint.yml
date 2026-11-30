@@ -190,7 +190,7 @@ jobs:
       # is the only available version constraint.
       - name: Install apt packages
         timeout-minutes: 10
-        uses: awalsh128/cache-apt-pkgs-action@v1
+        uses: awalsh128/cache-apt-pkgs-action@v2
         with:
           packages: tcl=8.6.14build1 tcllib=1.21+dfsg-1 gforth=0.7.3+dfsg-9build4.1
             guile-3.0
@@ -1175,7 +1175,7 @@ jobs:
           persist-credentials: false
       - name: Install apt packages for Ada
         timeout-minutes: 10
-        uses: awalsh128/cache-apt-pkgs-action@v1
+        uses: awalsh128/cache-apt-pkgs-action@v2
         with:
           # ``gprbuild`` and ``libgnatcoll-dev`` are used by
           # ``run_ada_roundtrip.py`` (the project-file build links the
