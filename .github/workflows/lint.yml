@@ -1992,10 +1992,23 @@ jobs:
       # fails to compile with "runtime is not configured to support
       # JSON". Install cJSON first so ``configure`` detects it (via its
       # ``libcjson`` pkg-config file) and enables JSON I/O.
-      # Use the primary archive to avoid slow Azure mirror downloads,
-      # as in lint-r, before installing the compiler dependencies.
-      - name: Use Ubuntu archive for GnuCOBOL dependencies
-        run: printf '%s\n' 'https://archive.ubuntu.com/ubuntu' | sudo tee /etc/apt/apt-mirrors.txt
+      # Prefer the public archive after earlier cloud mirror stalls, while
+      # retaining the runner's fallback mirrors if the archive stalls.
+      - &prefer_ubuntu_archive
+        name: Prefer the public Ubuntu archive
+        run: |-
+          mirror_list=/etc/apt/apt-mirrors.txt
+          if [[ -f "$mirror_list" ]]; then
+            mirrors=$(awk '
+              $1 ~ /^https:\/\/archive\.ubuntu\.com\/ubuntu\/?$/ {
+                if (!sub(/[[:blank:]]priority:[^[:blank:]]+/, "\tpriority:0")) {
+                  $0 = $0 "\tpriority:0"
+                }
+              }
+              { print }
+            ' "$mirror_list")
+            printf '%s\n' "$mirrors" | sudo tee "$mirror_list"
+          fi
       - name: Install cJSON for GnuCOBOL JSON I/O
         timeout-minutes: 10
         run: |-
@@ -2261,10 +2274,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      # setup-ocaml installs apt dependencies before creating the switch.
-      # Use the same archive as lint-r to avoid Azure mirror timeouts.
-      - name: Use Ubuntu archive for OCaml dependencies
-        run: printf '%s\n' 'https://archive.ubuntu.com/ubuntu' | sudo tee /etc/apt/apt-mirrors.txt
+      - *prefer_ubuntu_archive
       - name: Install OCaml
         timeout-minutes: 10
         uses: ocaml/setup-ocaml@v3
@@ -2665,10 +2675,7 @@ jobs:
         with:
           enable-cache: true
           cache-dependency-glob: '**/pyproject.toml'
-      # The Azure mirror can stall each dependency download before falling
-      # back to this archive, causing R installation to time out.
-      - name: Use Ubuntu archive for R dependencies
-        run: printf '%s\n' 'https://archive.ubuntu.com/ubuntu' | sudo tee /etc/apt/apt-mirrors.txt
+      - *prefer_ubuntu_archive
       - name: Install R
         timeout-minutes: 10
         uses: r-lib/actions/setup-r@v2
