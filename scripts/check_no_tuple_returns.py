@@ -21,13 +21,17 @@ class _Diagnostic(TypedDict):
 
 
 def _fingerprint(diagnostic: _Diagnostic, lines: list[str]) -> str:
-    """Identify a finding by its source text rather than its line number."""
+    """Identify a finding by its source text rather than its line
+    number.
+    """
     anchor = lines[diagnostic["line"] - 1].strip()
     return f"{diagnostic['code']} {diagnostic['message']} | {anchor}"
 
 
 def main() -> int:
-    """Check all production files and report findings beyond the baseline."""
+    """Check all production files and report findings beyond the
+    baseline.
+    """
     result = run(
         args=[
             sys.executable,
