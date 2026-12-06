@@ -678,3 +678,20 @@ hooks = [
     groups = ["fast"]
   }
 ]
+
+[[repos]]
+repo = "local"
+hooks = [
+  {
+    id = "no-tuple-returns",
+    name = "no-tuple-returns",
+    entry = "uv run --group=dev python -m scripts.check_no_tuple_returns",
+    language = "python",
+    additional_dependencies = ["uv==0.13.0"],
+    files = { glob = ["src/literalizer/**", "scripts/check_no_tuple_returns.py", "scripts/no_tuple_returns_baseline.json"] },
+    pass_filenames = false,
+    stages = ["pre-commit"],
+    groups = ["fast"],
+    require_serial = true,
+  },
+]
