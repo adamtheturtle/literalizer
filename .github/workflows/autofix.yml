@@ -39,7 +39,7 @@ jobs:
           # not merely their scheduling (issue 4013).
           prek-version: 0.5.6
           extra-args: >-
-            --all-files --hook-stage pre-commit --no-fail-fast --verbose
+            --all-files --group lint-pre-commit --no-fail-fast --verbose
         env:
           UV_PYTHON: 3.14
 
