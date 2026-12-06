@@ -64,6 +64,7 @@ dev = [
     "furo==2025.12.19",
     # Keep CI on one published property-test runner, like the other tools.
     "hypothesis==6.170.27",
+    "import-linter==2.17",
     "interrogate==1.7.0",
     "mypy==2.4.1",
     "mypy-pytest-parametrize==2026.10.5.1",
@@ -761,3 +762,25 @@ whitelines = 1
 private_only = true
 per_file_enforcement."scripts/**" = "all"
 per_file_enforcement."tests/**" = "all"
+
+[tool.importlinter]
+root_package = "literalizer"
+
+[[tool.importlinter.contracts]]
+id = "language-implementations"
+name = "Language implementations use shared formatters and stay independent"
+type = "independence"
+modules = [
+    "literalizer.languages.*",
+]
+
+[[tool.importlinter.contracts]]
+id = "formatters-without-registry"
+name = "Shared formatters stay independent of concrete language registrations"
+type = "forbidden"
+source_modules = [
+    "literalizer._formatters",
+]
+forbidden_modules = [
+    "literalizer.languages",
+]
