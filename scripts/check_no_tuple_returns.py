@@ -29,7 +29,7 @@ def _fingerprint(diagnostic: _Diagnostic, lines: list[str]) -> str:
 def main() -> int:
     """Check all production files and report findings beyond the baseline."""
     result = run(
-        [
+        args=[
             sys.executable,
             "-m",
             "no_tuple_returns",
@@ -45,10 +45,10 @@ def main() -> int:
         _ = sys.stderr.write(result.stderr)
         return result.returncode
 
-    diagnostics: list[_Diagnostic] = json.loads(result.stdout)
+    diagnostics: list[_Diagnostic] = json.loads(s=result.stdout)
     baseline: dict[str, list[str]] = json.loads(
-        Path(__file__)
-        .with_name("no_tuple_returns_baseline.json")
+        s=Path(__file__)
+        .with_name(name="no_tuple_returns_baseline.json")
         .read_text(encoding="utf-8")
     )
     allowances = {
