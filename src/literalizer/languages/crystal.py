@@ -349,14 +349,6 @@ def _format_integer_decimal(value: int) -> str:
 
 
 @beartype
-def _nil_last_sort_key(part: str) -> tuple[bool, str]:
-    """Return a sort key that orders ``Nil`` after every other type
-    name.
-    """
-    return part == "Nil", part
-
-
-@beartype
 def _crystal_union(parts: set[str], /) -> str:
     """Join Crystal type names into a union the way the compiler prints
     one for an inferred container literal.
@@ -368,9 +360,10 @@ def _crystal_union(parts: set[str], /) -> str:
     element type, so the declared element union must match the
     literal's inferred one exactly.
     """
-    return " | ".join(
-        sorted(parts, key=_nil_last_sort_key),
-    )
+    ordered = sorted(parts - {"Nil"})
+    if "Nil" in parts:
+        ordered.append("Nil")
+    return " | ".join(ordered)
 
 
 @beartype

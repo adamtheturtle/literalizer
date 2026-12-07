@@ -68,6 +68,7 @@ from literalizer._formatters.record_strategy import (
     RecordFieldType,
     RecordLiteralField,
     RecordRenderer,
+    RecordSequenceType,
     RecordStrategy,
     build_record_strategy,
     identity_field_identifier_key,
@@ -685,11 +686,11 @@ def _csharp_record_sequence_type(
     *,
     value: Value,
     record_name_for_value: Callable[[ValueInput], str | None],
-) -> tuple[int, str] | None:
+) -> RecordSequenceType | None:
     """Infer a uniform record array, letting empty siblings adopt its type."""
     record_name = record_name_for_value(value)
     if record_name is not None:
-        return (0, record_name)
+        return RecordSequenceType(depth=0, record_name=record_name)
     if not isinstance(value, list):
         return None
     child_types = {
@@ -704,13 +705,14 @@ def _csharp_record_sequence_type(
     (child_type,) = child_types
     if child_type is None:
         return None
-    depth, name = child_type
     # An empty array can adopt an array type, but cannot become a record.
-    if depth == 0 and any(
+    if child_type.depth == 0 and any(
         isinstance(item, list) and len(item) == 0 for item in value
     ):
         return None
-    return (depth + 1, name)
+    return RecordSequenceType(
+        depth=child_type.depth + 1, record_name=child_type.record_name
+    )
 
 
 @beartype
@@ -2397,7 +2399,8 @@ class CSharp(metaclass=LanguageCls):
                     value=items, record_name_for_value=lookup
                 )
                 if record_type is not None:
-                    depth, name = record_type
+                    depth = record_type.depth
+                    name = record_type.record_name
                     return CollectionType(
                         opener="new[] {", declared_type=name + "[]" * depth
                     )

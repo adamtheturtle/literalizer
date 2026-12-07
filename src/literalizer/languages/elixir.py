@@ -118,7 +118,7 @@ _format_string = make_backslash_string_formatter(
         ("\x85", "\\u0085"),
         ("\u2028", "\\u2028"),
         ("\u2029", "\\u2029"),
-        *bidi_escape_replacements(template="\\u{:04X}"),
+        *bidi_escape_replacements(template="\\u{:04X}").items(),
     ],
 )
 

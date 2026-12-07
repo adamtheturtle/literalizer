@@ -51,6 +51,7 @@ from literalizer._formatters.collection_openers import (
 )
 from literalizer._formatters.format_dates import datetime_epoch_seconds
 from literalizer._formatters.initializer_types import (
+    InitializerDelimiters,
     finish_collection_initializer,
     prefix_initializer,
     single_element_initializer_delimiters,
@@ -2744,9 +2745,9 @@ def _format_list_value(
     if len(items) == 1:
         delimiters = single_element_initializer_delimiters(opener)
         if delimiters is not None:
-            opening, closing = delimiters
             return finish_collection_initializer(
-                opener=opening, code=f"{opening}{joined}{closing}"
+                opener=delimiters.opening,
+                code=f"{delimiters.opening}{joined}{delimiters.closing}",
             )
     return finish_collection_initializer(
         opener=opener, code=f"{opener}{joined}{sequence_cfg.close}"
@@ -3085,13 +3086,13 @@ def _format_value(
 @beartype
 def _sequence_wrapper_delimiters(
     *, opener: str, closing: str, source_length: int
-) -> tuple[str, str]:
+) -> InitializerDelimiters:
     """Select native sequence delimiters using the original arity."""
     if source_length == 1:
         delimiters = single_element_initializer_delimiters(opener)
         if delimiters is not None:
             return delimiters
-    return opener, closing
+    return InitializerDelimiters(opening=opener, closing=closing)
 
 
 @beartype
@@ -3145,11 +3146,13 @@ def _wrap_body(
             elif template is not None and source_length == 1:
                 open_str, _, close_str = template.partition("{items}")
             else:
-                open_str, close_str = _sequence_wrapper_delimiters(
+                delimiters = _sequence_wrapper_delimiters(
                     opener=spec.sequence_open(data),
                     closing=sequence_cfg.close,
                     source_length=source_length,
                 )
+                open_str = delimiters.opening
+                close_str = delimiters.closing
             opening = f"{line_prefix}{open_str}"
             closing = f"{close_prefix}{close_str}"
     return finish_collection_initializer(
@@ -3399,7 +3402,7 @@ def _single_element_sequence_delimiters(
     data: dict[Scalar, Value] | set[Scalar] | list[Value],
     sequence_open_override: str | None,
     ctx: _RenderContext,
-) -> tuple[str, str] | None:
+) -> InitializerDelimiters | None:
     """Return the delimiters a one-element sequence takes, if any.
 
     The template a language declares for that length is one string
@@ -3419,7 +3422,7 @@ def _single_element_sequence_delimiters(
         )
         return single_element_initializer_delimiters(opener)
     opening, _, close = template.partition("{items}")
-    return (opening, close)
+    return InitializerDelimiters(opening=opening, closing=close)
 
 
 @beartype
@@ -3463,7 +3466,7 @@ def _collection_open_for_multiline_value(
                 ctx=ctx,
             )
             if delimiters is not None:
-                opener = delimiters[0]
+                opener = delimiters.opening
             else:
                 opener = _sequence_open_for_ref_inference(
                     data=data,
@@ -3529,7 +3532,7 @@ def _format_multiline_collection_value(
                 ctx=ctx,
             )
             if delimiters is not None:
-                close = delimiters[1]
+                close = delimiters.closing
             else:
                 close = spec.sequence_format_config.close
     return finish_collection_initializer(
@@ -9490,6 +9493,14 @@ class _DirectCallRecordLanguage(Protocol):
         ...
 
 
+@dataclasses.dataclass(frozen=True, slots=True)
+class _CallInferenceContexts:
+    """Paired inference data for call preambles and argument rendering."""
+
+    preamble: _ResolvedCallPreambleData
+    records: _CallRecordContext | None
+
+
 @beartype
 def _call_inference_contexts(
     *,
@@ -9499,7 +9510,7 @@ def _call_inference_contexts(
     ref_key: str,
     language: Language,
     zip_resolution: _ZipResolution | None,
-) -> tuple[_ResolvedCallPreambleData, _CallRecordContext | None]:
+) -> _CallInferenceContexts:
     """Keep direct arguments and their preamble on the same record
     plan.
     """
@@ -9516,8 +9527,8 @@ def _call_inference_contexts(
         preserve_ordered_maps=shares_record_context,
     )
     if not shares_record_context:
-        return resolved, None
-    return resolved, _CallRecordContext(
+        return _CallInferenceContexts(preamble=resolved, records=None)
+    record_context = _CallRecordContext(
         data=resolved.value,
         source_ids=_inference_to_source_container_ids(
             source=data,
@@ -9526,6 +9537,8 @@ def _call_inference_contexts(
             ref_key=ref_key,
         ),
     )
+
+    return _CallInferenceContexts(preamble=resolved, records=record_context)
 
 
 @beartype
@@ -9624,22 +9637,30 @@ def _render_parsed_call(
     return result
 
 
+@dataclasses.dataclass(frozen=True, slots=True)
+class _CallArgumentRows:
+    """The original per-element collection and arguments for each call."""
+
+    per_element_data: list[Value] | None
+    arguments: Sequence[Value]
+
+
 @beartype
 def _call_argument_rows(
     *,
     data: Value,
     per_element: bool,
-) -> tuple[list[Value] | None, Sequence[Value]]:
+) -> _CallArgumentRows:
     """Validate and select the values supplying each rendered call."""
     if not per_element:
-        return None, [data]
+        return _CallArgumentRows(per_element_data=None, arguments=[data])
     if not isinstance(data, list):
         msg = (
             "per_element=True requires a top-level list, "
             f"got {type(data).__name__}"
         )
         raise PerElementNotListError(msg)
-    return data, data
+    return _CallArgumentRows(per_element_data=data, arguments=data)
 
 
 @beartype
@@ -9701,9 +9722,7 @@ def literalize_call_parsed(
         case _ as style:
             pass
 
-    per_element_data, arg_values = _call_argument_rows(
-        data=data, per_element=per_element
-    )
+    call_rows = _call_argument_rows(data=data, per_element=per_element)
     target_function_parts = tuple(target_function.split(sep="."))
     effective_bound_ref_names_2 = tuple(
         reference_inputs_or_empty(values=bound_refs)
@@ -9713,7 +9732,7 @@ def literalize_call_parsed(
         target_function=target_function,
         target_function_parts=target_function_parts,
         parameter_names=parameter_names,
-        arg_values=arg_values,
+        arg_values=call_rows.arguments,
         ref_key=ref_key,
         ref_case=ref_case,
         call_transform=call_transform,
@@ -9732,7 +9751,7 @@ def literalize_call_parsed(
         zip_input_format=zip_input_format,
         call_transform=call_transform,
         per_element=per_element,
-        call_count=len(arg_values),
+        call_count=len(call_rows.arguments),
         language=language,
         collection_layout=collection_layout,
     )
@@ -9741,7 +9760,7 @@ def literalize_call_parsed(
         zip_literals = zip_resolution.literals
     comment_literals = _resolve_comment_literals(
         comment_source=comment_source,
-        call_count=len(arg_values),
+        call_count=len(call_rows.arguments),
     )
     _validate_comment_source_supported(
         language=language,
@@ -9773,9 +9792,9 @@ def literalize_call_parsed(
         explicit_ref_values=explicit_ref_values,
     )
 
-    resolved_preamble_data, record_context = _call_inference_contexts(
+    call_inference = _call_inference_contexts(
         data=data,
-        per_element_data=per_element_data,
+        per_element_data=call_rows.per_element_data,
         ref_key=ref_key,
         ref_values=materialized_ref_values,
         language=language,
@@ -9792,7 +9811,7 @@ def literalize_call_parsed(
 
     result = _render_parsed_call(
         data=data,
-        per_element_data=per_element_data,
+        per_element_data=call_rows.per_element_data,
         parsed=parsed,
         language=language,
         style=style,
@@ -9807,7 +9826,7 @@ def literalize_call_parsed(
         comment_literals=comment_literals,
         variable_form=variable_form,
         collection_layout=collection_layout,
-        record_context=record_context,
+        record_context=call_inference.records,
     )
     reference_preamble = _call_reference_preamble(
         data=data,
@@ -9826,7 +9845,7 @@ def literalize_call_parsed(
         per_element=per_element,
         ref_key=ref_key,
         ref_values=materialized_ref_values,
-        resolved=resolved_preamble_data,
+        resolved=call_inference.preamble,
         zip_resolution=effective_zip_resolution,
     )
     computed = compute_preamble(
@@ -9869,12 +9888,12 @@ def literalize_call_parsed(
             computed_body=computed.body,
             types_present=computed.types_present,
             contains_standalone_comments=contains_standalone_comments,
-            data_for_preamble=resolved_preamble_data.value,
+            data_for_preamble=call_inference.preamble.value,
             per_element=per_element,
             variable_form=variable_form,
             target_function_parts=target_function_parts,
             parameter_names=parameter_names,
-            arg_values=arg_values,
+            arg_values=call_rows.arguments,
             call_transform=call_transform,
             collection_layout=collection_layout,
         )
@@ -9886,11 +9905,12 @@ def literalize_call_parsed(
         body_preamble=computed.body,
         types_present=computed.types_present,
         contains_standalone_comments=contains_standalone_comments,
-        source_data=resolved_preamble_data.value,
+        source_data=call_inference.preamble.value,
         pre_declaration_comments=(),
         sections=(),
         data_dependent_preamble=data_dependent_preamble,
-        is_call_statement=variable_form is None and len(arg_values) > 0,
+        is_call_statement=variable_form is None
+        and len(call_rows.arguments) > 0,
     )
 
 

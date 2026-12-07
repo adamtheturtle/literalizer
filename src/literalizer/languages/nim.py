@@ -124,6 +124,7 @@ from literalizer._language import (
     default_sequence_binding_declarations,
     default_type_hint_collection_preamble_lines,
     default_wrap_calls_with_declarations,
+    freeze_scalar_preamble,
     identity_call_arg,
     identity_constructor_target,
     no_call_binding_body_preamble,
@@ -717,10 +718,18 @@ def _nim_object_variant_wrap_ids(*, data: Value) -> frozenset[int]:
     return frozenset(wrap_ids)
 
 
+@dataclasses.dataclass(frozen=True, slots=True)
+class _WrappedContainerKinds:
+    """The recursive list and table branches needed by a variant."""
+
+    has_list: bool
+    has_table: bool
+
+
 @beartype
 def _nim_wrapped_container_kinds(
     *, data: Value, wrap_ids: frozenset[int]
-) -> tuple[bool, bool]:
+) -> _WrappedContainerKinds:
     """Return whether a wrapped child needs the list or table branch."""
     has_list = False
     has_table = False
@@ -747,7 +756,7 @@ def _nim_wrapped_container_kinds(
             _visit(item=child)
 
     _visit(item=data)
-    return (has_list, has_table)
+    return _WrappedContainerKinds(has_list=has_list, has_table=has_table)
 
 
 @beartype
@@ -864,11 +873,11 @@ def _build_object_variant_preamble(
                 continue
             seen.add(signature.kind_name)
             variants.append(signature)
-        has_list, has_table = _nim_wrapped_container_kinds(
+        container_kinds = _nim_wrapped_container_kinds(
             data=data,
             wrap_ids=wrap_ids,
         )
-        if has_list:
+        if container_kinds.has_list:
             variants.append(
                 _VariantSignature(
                     kind_name="vkList",
@@ -876,7 +885,7 @@ def _build_object_variant_preamble(
                     field_type=f"seq[{variant_name}]",
                 )
             )
-        if has_table:
+        if container_kinds.has_table:
             variants.append(
                 _VariantSignature(
                     kind_name="vkTable",
@@ -2535,7 +2544,8 @@ class Nim(metaclass=LanguageCls):
             value=elements, record_name_for_value=record_name_for_value
         )
         if record_sequence is not None:
-            depth, record_name = record_sequence
+            depth = record_sequence.depth
+            record_name = record_sequence.record_name
             sequence_type = "seq[" * depth + record_name + "]" * depth
         else:
             sequence_type = self._nim_list_field_type(value=elements)
@@ -2986,14 +2996,18 @@ class Nim(metaclass=LanguageCls):
             datetime_preamble = json_import
             if self.datetime_format.value.type_produced in {str, int}:
                 datetime_preamble = ()
-            return {
-                dt.date: date_preamble,
-                dt.datetime: datetime_preamble,
+            return freeze_scalar_preamble(
+                lines={
+                    dt.date: date_preamble,
+                    dt.datetime: datetime_preamble,
+                }
+            )
+        return freeze_scalar_preamble(
+            lines={
+                dt.date: self.date_format.value.preamble_lines,
+                dt.datetime: self.datetime_format.value.preamble_lines,
             }
-        return {
-            dt.date: self.date_format.value.preamble_lines,
-            dt.datetime: self.datetime_format.value.preamble_lines,
-        }
+        )
 
     @cached_property
     @beartype

@@ -64,12 +64,14 @@ dev = [
     "furo==2025.12.19",
     # Keep CI on one published property-test runner, like the other tools.
     "hypothesis==6.170.27",
+    "import-linter==2.17",
     "interrogate==1.7.0",
     "mypy==2.4.1",
     "mypy-pytest-parametrize==2026.10.5.1",
     "mypy-strict-kwargs==2026.10.19",
     "myst-parser==5.2.0",
     "no-defaults==2026.9.1",
+    "no-tuple-returns==2026.12.7",
     # Keep in sync with the ``prek-version`` inputs to the
     # ``j178/prek-action`` steps in ``.github/workflows/lint.yml`` and
     # ``.github/workflows/autofix.yml``.
@@ -120,10 +122,10 @@ dev = [
     "strict-kwargs==2026.12.7.post1",
     "tenacity==9.2.1",
     "towncrier==26.9.0",
-    "ty==0.0.115",
+    "ty==1.0.0",
     "types-pygments==2.21.0.20261122",
     "types-pyyaml==6.0.12.20261122",
-    "vale==3.28.1.0",
+    "vale==3.29.0.0",
     "vulture==2.16",
     "yamlfix==1.19.1",
     "zizmor==1.33.1",
@@ -761,6 +763,28 @@ whitelines = 1
 private_only = true
 per_file_enforcement."scripts/**" = "all"
 per_file_enforcement."tests/**" = "all"
+
+[tool.importlinter]
+root_package = "literalizer"
+
+[[tool.importlinter.contracts]]
+id = "language-implementations"
+name = "Language implementations use shared formatters and stay independent"
+type = "independence"
+modules = [
+    "literalizer.languages.*",
+]
+
+[[tool.importlinter.contracts]]
+id = "formatters-without-registry"
+name = "Shared formatters stay independent of concrete language registrations"
+type = "forbidden"
+source_modules = [
+    "literalizer._formatters",
+]
+forbidden_modules = [
+    "literalizer.languages",
+]
 
 [tool.strict_kwargs]
 require_explicit_parameter_kinds = true

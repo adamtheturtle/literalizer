@@ -98,6 +98,7 @@ from literalizer._language import (
     default_type_hint_collection_preamble_lines,
     default_validate_call_arg,
     default_wrap_calls_with_declarations,
+    freeze_scalar_preamble,
     identity_call_arg,
     no_call_binding_body_preamble,
     no_call_binding_file_pragmas,
@@ -1325,7 +1326,7 @@ class VisualBasic(metaclass=LanguageCls):
     @beartype
     def scalar_preamble(self) -> dict[type[object], tuple[str, ...]]:
         """Per-instance scalar preamble."""
-        return {dt.time: ("Imports System",)}
+        return freeze_scalar_preamble(lines={dt.time: ("Imports System",)})
 
     @cached_property
     @beartype

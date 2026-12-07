@@ -23,6 +23,10 @@ from literalizer._comment_types import (
     ScalarComments,
 )
 from literalizer._formatters.fallbacks import nonempty_or_default
+from literalizer._formatters.type_inference import (
+    SetMemberSortKey,
+    set_sort_key,
+)
 from literalizer._parsing import unwrap_yaml_scalar
 from literalizer._types import Scalar
 
@@ -96,10 +100,9 @@ class NestingCommentSuffix(QuoteSensitiveCommentSuffix):
 
 
 @beartype
-def _yaml_set_sort_key(value: Scalar | TaggedScalar) -> tuple[str, str]:
+def _yaml_set_sort_key(value: Scalar | TaggedScalar) -> SetMemberSortKey:
     """Return the rendering sort key for a wrapped YAML set member."""
-    unwrapped = unwrap_yaml_scalar(value=value)
-    return type(unwrapped).__name__, repr(unwrapped)
+    return set_sort_key(value=unwrap_yaml_scalar(value=value))
 
 
 @beartype

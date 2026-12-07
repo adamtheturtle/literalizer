@@ -121,7 +121,7 @@ _format_string = make_backslash_string_formatter(
     extra_replacements=[
         ("$", "\\$"),
         ("\0", "\\x00"),
-        *bidi_escape_replacements(template="\\u{:04X}"),
+        *bidi_escape_replacements(template="\\u{:04X}").items(),
     ],
 )
 

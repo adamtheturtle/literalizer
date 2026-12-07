@@ -285,10 +285,10 @@ class _FortranScanMode(enum.StrEnum):
 
 
 @beartype
-def _fortran_unquoted_characters(
+def _fortran_unquoted_offsets(
     *, line: str, quotes: tuple[_FortranScanMode, ...]
-) -> Iterator[tuple[int, str]]:
-    """Yield offsets and characters outside the selected quotes."""
+) -> Iterator[int]:
+    """Yield character offsets outside the selected quotes."""
     opening_quotes = {quote.value: quote for quote in quotes}
     mode = _FortranScanMode.CODE
     index = 0
@@ -299,7 +299,7 @@ def _fortran_unquoted_characters(
             if opening_quote is not None:
                 mode = opening_quote
             else:
-                yield index, character
+                yield index
         elif character == mode:
             if line.startswith(mode, index + 1):
                 index += 2
@@ -314,14 +314,14 @@ def _fortran_comment_pos(line: str) -> int | None:
     return next(
         (
             index
-            for index, character in _fortran_unquoted_characters(
+            for index in _fortran_unquoted_offsets(
                 line=line,
                 quotes=(
                     _FortranScanMode.SINGLE_QUOTED,
                     _FortranScanMode.DOUBLE_QUOTED,
                 ),
             )
-            if character == "!"
+            if line[index] == "!"
         ),
         None,
     )
@@ -344,10 +344,10 @@ def _fortran_break_position(*, line: str, break_after: str) -> int | None:
     scan = line.encode(encoding="utf-8")[:_FORTRAN_WRAP_COLUMN].decode(
         encoding="utf-8", errors="ignore"
     )
-    for index, character in _fortran_unquoted_characters(
+    for index in _fortran_unquoted_offsets(
         line=scan, quotes=(_FortranScanMode.SINGLE_QUOTED,)
     ):
-        if character in break_after and index >= len(
+        if scan[index] in break_after and index >= len(
             _FORTRAN_CONTINUATION_PREFIX
         ):
             break_at = index + 1

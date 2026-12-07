@@ -1378,7 +1378,9 @@ def _aeson_quasi_expression(data: Value) -> str:
         )
         raise UnrepresentableSpecialFloatError(msg)
     json_text = format_json_value_text(data=data)
-    for character, escape in bidi_escape_replacements(template="\\u{:04X}"):
+    for character, escape in bidi_escape_replacements(
+        template="\\u{:04X}"
+    ).items():
         json_text = json_text.replace(character, escape)
     if _AESON_QQ_CLOSE in json_text:
         msg = (
@@ -2604,7 +2606,8 @@ class Haskell(metaclass=LanguageCls):
             value=data, record_name_for_value=lookup
         )
         if nested is not None:
-            depth, name = nested
+            depth = nested.depth
+            name = nested.record_name
             return "[" * depth + name + "]" * depth
         return self._native_value_type(data=data)
 
