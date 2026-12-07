@@ -9487,7 +9487,7 @@ class _DirectCallRecordLanguage(Protocol):
         ...
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _CallInferenceContexts:
     """Paired inference data for call preambles and argument rendering."""
 
@@ -9631,7 +9631,7 @@ def _render_parsed_call(
     return result
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _CallArgumentRows:
     """The original per-element collection and arguments for each call."""
 
