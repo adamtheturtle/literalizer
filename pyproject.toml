@@ -527,6 +527,7 @@ ignore_names = [
     "CONTAINERS_MAP",
     "copybutton_exclude",
     # Used in documentation code examples
+    "coverage_modules",
     "custom",
     # ruamel.yaml configuration attributes
     "default_flow_style",

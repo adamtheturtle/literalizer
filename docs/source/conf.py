@@ -123,3 +123,5 @@ rst_prolog = f"""
 .. |github-owner| replace:: adamtheturtle
 .. |github-repository| replace:: literalizer
 """
+
+coverage_modules = ["literalizer"]
