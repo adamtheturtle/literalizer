@@ -208,20 +208,28 @@ class ActiveRecordStrategy(RecordStrategy):
     compute_shapes: Callable[[Value], Mapping[int, RecordShape]]
 
 
+@dataclasses.dataclass(frozen=True, slots=True)
+class RecordSequenceType:
+    """A nesting depth and the native record name at each leaf."""
+
+    depth: int
+    record_name: str
+
+
 @beartype
 def nested_record_sequence_type(
     *,
     value: Value,
     record_name_for_value: Callable[[ValueInput], str | None],
-) -> tuple[int, str] | None:
-    """Return ``(depth, record_name)`` for a uniform nested record list.
+) -> RecordSequenceType | None:
+    """Infer the depth and record name of a uniform nested record list.
 
     Every sequence level must be non-empty, every branch must have the same
     depth, and every leaf dict must render as the same generated record type.
     """
     record_name = record_name_for_value(value)
     if record_name is not None:
-        return (0, record_name)
+        return RecordSequenceType(depth=0, record_name=record_name)
     if not isinstance(value, list) or len(value) == 0:
         return None
     child_types = {
@@ -236,8 +244,9 @@ def nested_record_sequence_type(
     (child_type,) = child_types
     if child_type is None:
         return None
-    depth, name = child_type
-    return (depth + 1, name)
+    return RecordSequenceType(
+        depth=child_type.depth + 1, record_name=child_type.record_name
+    )
 
 
 @beartype

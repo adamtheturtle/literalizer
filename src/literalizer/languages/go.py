@@ -1632,7 +1632,8 @@ class Go(metaclass=LanguageCls):
                 record_name_for_value=record_name_for_value,
             )
             if nested_type is not None:
-                depth, name = nested_type
+                depth = nested_type.depth
+                name = nested_type.record_name
                 return f"{'[]' * depth}{name}{{"
             if any(
                 isinstance(item, dict) and not isinstance(item, _ordereddict)
@@ -1650,7 +1651,8 @@ class Go(metaclass=LanguageCls):
                 value=items, record_name_for_value=record_name_for_value
             )
             if nested_type is not None:
-                depth, name = nested_type
+                depth = nested_type.depth
+                name = nested_type.record_name
                 return CollectionSignature(
                     type_key="[]" * depth + name,
                     arity=None,

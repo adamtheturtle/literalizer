@@ -1,7 +1,7 @@
 """Type aliases used across the literalizer package."""
 
 import datetime as dt
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Protocol, runtime_checkable
 
 from beartype import beartype
@@ -78,8 +78,9 @@ class ValueItemsMap[K, V](Protocol):
     literal is accepted without an explicit annotation.
     """
 
-    def items(self) -> Iterable[tuple[K, V]]:
-        """Yield the key/value pairs."""
+    @property
+    def items(self) -> Callable[[], Iterable[tuple[K, V]]]:
+        """The mapping operation that iterates key/value pairs."""
         ...
 
 

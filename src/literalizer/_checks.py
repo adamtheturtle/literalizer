@@ -1455,6 +1455,14 @@ def _fill_nested_empty_map_siblings(
                     _fill_nested_empty_map_siblings(maps=nested_maps)
 
 
+@dataclass(frozen=True, slots=True)
+class _NestedMapFamily:
+    """A collection kind and the scalar family of its contents."""
+
+    container: type[ListType] | type[DictType]
+    contents: object
+
+
 @beartype
 def _sibling_map_type_family(
     *, inferred: type[object] | ListType | DictType | None, spec: Language
@@ -1467,14 +1475,14 @@ def _sibling_map_type_family(
     """
     match inferred:
         case ListType(inner=inner):
-            return (
-                ListType,
-                _sibling_map_type_family(inferred=inner, spec=spec),
+            return _NestedMapFamily(
+                container=ListType,
+                contents=_sibling_map_type_family(inferred=inner, spec=spec),
             )
         case DictType(value_type=inner):
-            return (
-                DictType,
-                _sibling_map_type_family(inferred=inner, spec=spec),
+            return _NestedMapFamily(
+                container=DictType,
+                contents=_sibling_map_type_family(inferred=inner, spec=spec),
             )
         case _:
             scalar_families: dict[object, object] = {

@@ -106,6 +106,7 @@ from literalizer._language import (
     default_sequence_binding_declarations,
     default_type_hint_collection_preamble_lines,
     default_wrap_calls_with_declarations,
+    freeze_scalar_preamble,
     identity_constructor_target,
     no_call_binding_body_preamble,
     no_call_binding_file_pragmas,
@@ -1642,29 +1643,31 @@ class OCaml(metaclass=LanguageCls):
             _datetime_constructor = (
                 f"  | {p}Datetime of ((int * int * int) * (int * int * int))"
             )
-        return {
-            type(None): (_h, f"  | {p}Null"),
-            bool: (_h, f"  | {p}Bool of bool"),
-            int: (_h, f"  | {p}Int of int"),
-            float: (_h, f"  | {p}Float of float"),
-            str: (_h, f"  | {p}Str of string"),
-            bytes: (_h, f"  | {p}Str of string"),
-            dt.time: (_h, f"  | {p}Str of string"),
-            dt.date: (_h, _date_constructor),
-            dt.datetime: (_h, _datetime_constructor),
-            list: (
-                _h,
-                f"  | {p}Array of {self.type_name} array"
-                if self.sequence_format is type(self.sequence_format).ARRAY
-                else f"  | {p}List of {self.type_name} list",
-            ),
-            dict: (_h, f"  | {p}Map of (string * {self.type_name}) list"),
-            OrderedMap: (
-                _h,
-                f"  | {p}Map of (string * {self.type_name}) list",
-            ),
-            set: (_h, f"  | {p}Set of {self.type_name} list"),
-        }
+        return freeze_scalar_preamble(
+            lines={
+                type(None): (_h, f"  | {p}Null"),
+                bool: (_h, f"  | {p}Bool of bool"),
+                int: (_h, f"  | {p}Int of int"),
+                float: (_h, f"  | {p}Float of float"),
+                str: (_h, f"  | {p}Str of string"),
+                bytes: (_h, f"  | {p}Str of string"),
+                dt.time: (_h, f"  | {p}Str of string"),
+                dt.date: (_h, _date_constructor),
+                dt.datetime: (_h, _datetime_constructor),
+                list: (
+                    _h,
+                    f"  | {p}Array of {self.type_name} array"
+                    if self.sequence_format is type(self.sequence_format).ARRAY
+                    else f"  | {p}List of {self.type_name} list",
+                ),
+                dict: (_h, f"  | {p}Map of (string * {self.type_name}) list"),
+                OrderedMap: (
+                    _h,
+                    f"  | {p}Map of (string * {self.type_name}) list",
+                ),
+                set: (_h, f"  | {p}Set of {self.type_name} list"),
+            }
+        )
 
     @cached_property
     @beartype

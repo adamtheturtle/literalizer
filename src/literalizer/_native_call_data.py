@@ -254,6 +254,14 @@ def invocation_from_data(
     return NativeInvocation(target=target, arguments=arguments)
 
 
+@dataclasses.dataclass(frozen=True, slots=True)
+class _SourceRows:
+    """Rows and their corresponding zip companions."""
+
+    rows: Sequence[Value]
+    zipped: Sequence[object]
+
+
 @beartype
 def _source_rows(
     *,
@@ -262,7 +270,7 @@ def _source_rows(
     per_element: bool,
     zip_source: str | None,
     zip_input_format: InputFormat | None,
-) -> tuple[Sequence[Value], Sequence[object]]:
+) -> _SourceRows:
     """Parse and pair source rows before rendering expressions."""
     if (zip_source is None) != (zip_input_format is None):
         msg = "zip_source and zip_input_format must be supplied together"
@@ -285,7 +293,7 @@ def _source_rows(
             msg = "Native zipped values must match the source row count"
             raise NativeCallError(msg)
         zipped_values = list(paired)
-    return rows, zipped_values
+    return _SourceRows(rows=rows, zipped=zipped_values)
 
 
 @beartype
@@ -332,24 +340,24 @@ def render_native_recipe(
     Every row supplies positional data to ``input`` operands. Zipped
     data is optional, length-checked, and may contain null values.
     """
-    rows, zipped_values = _source_rows(
+    paired = _source_rows(
         source=source,
         input_format=input_format,
         per_element=per_element,
         zip_source=zip_source,
         zip_input_format=zip_input_format,
     )
-    if variable_form is not None and len(rows) != 1:
+    if variable_form is not None and len(paired.rows) != 1:
         msg = "A native result binding requires exactly one call"
         raise NativeCallError(msg)
     results: list[LiteralizeResult] = []
-    for index, row in enumerate(iterable=rows):
+    for index, row in enumerate(iterable=paired.rows):
         if not isinstance(row, list):
             msg = f"Native call row {index} must be a list"
             raise NativeCallError(msg)
         try:
             native = invocation_from_data(
-                spec=invocation, values=row, zipped=zipped_values[index]
+                spec=invocation, values=row, zipped=paired.zipped[index]
             )
             results.append(
                 _native_rendering.render_typed_invocation(

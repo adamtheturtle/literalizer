@@ -613,6 +613,15 @@ def _objective_c_receiver(
     )
 
 
+@dataclasses.dataclass(frozen=True, slots=True)
+class _ObjectiveCHead:
+    """An invocation's opening text, closing delimiter, and selector labels."""
+
+    opening: str
+    closing: str
+    labels: tuple[str, ...]
+
+
 @beartype
 def _objective_c_head(
     language: Language,
@@ -622,11 +631,13 @@ def _objective_c_head(
     initial_column: int,
     scope_indent: int,
     line_indent: int,
-) -> tuple[str, str, tuple[str, ...]]:
+) -> _ObjectiveCHead:
     """Emit a target prefix, closing delimiter, and selector labels."""
     target = invocation.target
     if isinstance(target, FunctionTarget):
-        return _identifier(target.name) + "(", ")", ()
+        return _ObjectiveCHead(
+            opening=_identifier(target.name) + "(", closing=")", labels=()
+        )
     labels = validate_native_selector(
         target.selector, len(invocation.arguments)
     )
@@ -647,7 +658,7 @@ def _objective_c_head(
             scope_indent=scope_indent,
             line_indent=line_indent,
         )
-    return f"[{receiver} ", "]", labels
+    return _ObjectiveCHead(opening=f"[{receiver} ", closing="]", labels=labels)
 
 
 @beartype
@@ -704,6 +715,14 @@ def _selector_arguments(
     return head + "\n".join(rendered) + "]"
 
 
+@dataclasses.dataclass(frozen=True, slots=True)
+class _FlatArguments:
+    """Rendered text and which arguments occupy multiple lines."""
+
+    text: str
+    multiline: tuple[bool, ...]
+
+
 @beartype
 def _flat_arguments(
     head: str,
@@ -715,7 +734,7 @@ def _flat_arguments(
     *,
     initial_column: int,
     line_indent: int,
-) -> tuple[str, tuple[bool, ...]]:
+) -> _FlatArguments:
     """Emit the inline argument choice before deciding optional
     wrapping.
     """
@@ -741,9 +760,10 @@ def _flat_arguments(
             else cursor + len(piece)
         )
         cursor += 1 if len(labels) != 0 else 2
-    return head + (" " if len(labels) != 0 else ", ").join(
-        pieces
-    ) + close, tuple(multiline)
+    separator = " " if len(labels) != 0 else ", "
+    return _FlatArguments(
+        text=head + separator.join(pieces) + close, multiline=tuple(multiline)
+    )
 
 
 @beartype
@@ -812,13 +832,16 @@ def objective_c_invocation(
     if count != len(target.parameter_types):
         msg = "Native argument count does not match the declared signature"
         raise NativeCallError(msg)
-    head, close, labels = _objective_c_head(
+    delimiters = _objective_c_head(
         language,
         invocation,
         initial_column=initial_column,
         scope_indent=scope_indent,
         line_indent=line_indent,
     )
+    head = delimiters.opening
+    close = delimiters.closing
+    labels = delimiters.labels
     if count == 0:
         return head + (labels[0] if len(labels) != 0 else "") + close
 
@@ -833,7 +856,7 @@ def objective_c_invocation(
             line_indent=leading,
         )
 
-    flat, multiline = _flat_arguments(
+    flat = _flat_arguments(
         head,
         close,
         labels,
@@ -843,23 +866,23 @@ def objective_c_invocation(
         line_indent=line_indent,
     )
     if options is None or not _positioned_operands(language):
-        return flat
+        return flat.text
     split = (
         (options.native_argument_layout.name == "MULTILINE" and count > 1)
         or (
             options.native_argument_layout.name == "AUTO"
-            and _native_width(flat, initial_column, scope_indent) + 1
+            and _native_width(flat.text, initial_column, scope_indent) + 1
             > options.native_column_limit
         )
         or any(
             is_multiline and isinstance(value, NativeInvocation)
             for is_multiline, value in zip(
-                multiline, invocation.arguments, strict=True
+                flat.multiline, invocation.arguments, strict=True
             )
         )
     )
     if not split:
-        return flat
+        return flat.text
     if len(labels) == 0:
         return _function_arguments(
             language,

@@ -643,14 +643,24 @@ def _key_position(key: str, *, key_order: Mapping[str, int]) -> int:
     return key_order[key]
 
 
+@dataclass(frozen=True, order=True, slots=True)
+class SetMemberSortKey:
+    """Sort set members by type and then by displayed representation."""
+
+    type_name: str
+    representation: str
+
+
 @beartype
-def set_sort_key(value: Value) -> tuple[str, str]:
+def set_sort_key(value: Value) -> SetMemberSortKey:
     """Return the deterministic rendering order key for a set member.
 
     Members sort by type name and then by ``repr`` so that mixed-type
     sets render in a stable order.
     """
-    return type(value).__name__, repr(value)
+    return SetMemberSortKey(
+        type_name=type(value).__name__, representation=repr(value)
+    )
 
 
 @beartype

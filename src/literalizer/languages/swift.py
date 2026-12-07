@@ -137,15 +137,23 @@ _NESTED_TUPLE_RECORD_DEPTH = 2
 _ARRAY_INFERENCE_CHUNK_DEPTH = 8
 
 
+@dataclasses.dataclass(frozen=True, slots=True)
+class _SingletonArray:
+    """The nesting depth and terminal element of an array chain."""
+
+    depth: int
+    leaf: Value
+
+
 @beartype
-def _singleton_array_leaf(data: Value) -> tuple[int, Value]:
+def _singleton_array_leaf(data: Value) -> _SingletonArray:
     """Find the depth and terminal value of a singleton-array chain."""
     depth = 0
     leaf = data
     while isinstance(leaf, list) and len(leaf) == 1:
         depth += 1
         leaf = leaf[0]
-    return depth, leaf
+    return _SingletonArray(depth=depth, leaf=leaf)
 
 
 @beartype
@@ -158,7 +166,9 @@ def _array_sequence_entry(data: Value, value: str, /) -> str:
     Only scalar-ended chains whose leaf type can be inferred qualify;
     nil and empty collections still need their enclosing type context.
     """
-    depth, leaf = _singleton_array_leaf(data=data)
+    array = _singleton_array_leaf(data=data)
+    depth = array.depth
+    leaf = array.leaf
     if (
         depth > 0
         and depth % _ARRAY_INFERENCE_CHUNK_DEPTH == 0
@@ -553,7 +563,9 @@ def _swift_type_hint(
                 kind=_SwiftTypeKind.NAMED,
             )
         case list():
-            depth, leaf = _singleton_array_leaf(data=data)
+            array = _singleton_array_leaf(data=data)
+            depth = array.depth
+            leaf = array.leaf
             if not sequence_is_tuple and depth >= _ARRAY_INFERENCE_CHUNK_DEPTH:
                 # Deep [T] shorthand is expensive even without an initializer.
                 # Array<T> preserves the same native type and inference facts.

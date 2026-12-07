@@ -102,6 +102,7 @@ from literalizer._language import (
     default_type_hint_collection_preamble_lines,
     default_validate_call_arg,
     default_wrap_calls_with_declarations,
+    freeze_scalar_preamble,
     identity_constructor_target,
     no_call_binding_body_preamble,
     no_call_binding_file_pragmas,
@@ -1932,30 +1933,32 @@ class FSharp(metaclass=LanguageCls):
             )
         else:
             effective_header_2 = (header, f_str)
-        return {
-            type(None): (header, f"    | {p}Null"),
-            bool: (header, f"    | {p}Bool of bool"),
-            int: (header, f"    | {p}Int of int64"),
-            float: (header, f"    | {p}Float of float"),
-            str: (header, f_str),
-            bytes: (header, f_str),
-            list: (
-                header,
-                f"    | {p}List of {self.type_name} {sequence_type}",
-            ),
-            dict: (
-                header,
-                f"    | {p}Map of (string * {self.type_name}) list",
-            ),
-            OrderedMap: (
-                header,
-                f"    | {p}Map of (string * {self.type_name}) list",
-            ),
-            set: (header, f"    | {p}Set of {self.type_name} list"),
-            dt.date: (effective_header),
-            dt.time: (header, f_str),
-            dt.datetime: (effective_header_2),
-        }
+        return freeze_scalar_preamble(
+            lines={
+                type(None): (header, f"    | {p}Null"),
+                bool: (header, f"    | {p}Bool of bool"),
+                int: (header, f"    | {p}Int of int64"),
+                float: (header, f"    | {p}Float of float"),
+                str: (header, f_str),
+                bytes: (header, f_str),
+                list: (
+                    header,
+                    f"    | {p}List of {self.type_name} {sequence_type}",
+                ),
+                dict: (
+                    header,
+                    f"    | {p}Map of (string * {self.type_name}) list",
+                ),
+                OrderedMap: (
+                    header,
+                    f"    | {p}Map of (string * {self.type_name}) list",
+                ),
+                set: (header, f"    | {p}Set of {self.type_name} list"),
+                dt.date: (effective_header),
+                dt.time: (header, f_str),
+                dt.datetime: (effective_header_2),
+            }
+        )
 
     @cached_property
     @beartype
