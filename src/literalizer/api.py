@@ -496,6 +496,9 @@ def literalize(
             ``CollectionLayout.MULTILINE`` expands non-empty nested
             collections with one element per line.
 
+    Returns:
+        The generated source and its rendering metadata.
+
     Raises:
         JSONParseError: If *input_format* is ``JSON`` and *source* is
             not valid JSON.
@@ -1107,6 +1110,14 @@ def literalize_call(
         one coherent file with a single reconciled preamble.  The
         "Composing declarations and calls" section of
         :doc:`/function-call-use-case` shows a worked example.
+
+    Returns:
+        The generated calls and declarations, as a fragment or a
+        wrapped source file.
+
+    Raises:
+        NativeCallError: If required inputs are missing or the
+            supplied options are incompatible with the call mode.
     """
     if invocation is None:
         if source is None or input_format is None:

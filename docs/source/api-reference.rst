@@ -101,6 +101,9 @@ Result type
 .. autoclass:: LiteralizeResult
    :members:
 
+.. autoclass:: FileWrapperContext
+   :members:
+
 .. autoclass:: FileSection
    :members:
 
@@ -179,6 +182,9 @@ A language renders a call using one of these call styles.
 
 Input formats
 -------------
+
+.. autoclass:: RoundTripCapability
+   :members:
 
 .. autoclass:: InputFormat
    :members:

@@ -448,7 +448,6 @@ ignore = [
     ".clj-kondo",
     ".clj-kondo/**",
     ".git_archival.txt",
-    ".pydoclint-baseline",
     ".vale.ini",
     ".vscode/*.json",
     "CHANGELOG.md",
