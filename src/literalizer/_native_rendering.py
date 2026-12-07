@@ -615,7 +615,7 @@ def _objective_c_receiver(
 
 @dataclasses.dataclass(frozen=True, slots=True)
 class _ObjectiveCHead:
-    """An invocation's opening text, closing delimiter, and selector labels."""
+    """Opening text, closing delimiter, and labels for a selector."""
 
     opening: str
     closing: str

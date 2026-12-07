@@ -164,7 +164,7 @@ _format_string_backslash_nul = make_backslash_string_formatter(
 
 @dataclasses.dataclass(frozen=True, slots=True)
 class _NativeRustList:
-    """Distinct native shapes in a Rust list, in their first-seen order."""
+    """Distinct Rust list shapes in their original order."""
 
     items: tuple[Hashable, ...]
 
