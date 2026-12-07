@@ -140,19 +140,19 @@ _format_string_double = make_backslash_string_formatter(
     quote_char='"',
     extra_replacements=[
         ("\0", "\\x00"),
-        *_BIDI_REPLACEMENTS,
+        *_BIDI_REPLACEMENTS.items(),
     ],
 )
 _format_string_single = make_backslash_string_formatter(
     quote_char="'",
     extra_replacements=[
         ("\0", "\\x00"),
-        *_BIDI_REPLACEMENTS,
+        *_BIDI_REPLACEMENTS.items(),
     ],
 )
 _format_string_backslash = make_backslash_string_formatter(
     quote_char='"',
-    extra_replacements=[*_BIDI_REPLACEMENTS],
+    extra_replacements=list(_BIDI_REPLACEMENTS.items()),
 )
 
 
@@ -206,7 +206,7 @@ def _format_string_multiline(value: str) -> str:
         .replace("\t", "\\t")
         .replace('"', '\\"')
     )
-    for character, escape in _BIDI_REPLACEMENTS:
+    for character, escape in _BIDI_REPLACEMENTS.items():
         escaped = escaped.replace(character, escape)
     escaped = _TRAILING_LINE_WHITESPACE.sub(
         repl=escape_trailing_whitespace,
@@ -1074,6 +1074,15 @@ def _not_record_eligible(_data: Value, /) -> bool:
 
 
 @beartype
+@dataclasses.dataclass(frozen=True, slots=True)
+class _CollectionHintNames:
+    """The type hints used to spell Python collection annotations."""
+
+    sequence: str
+    set_hint: str
+    mapping: str
+
+
 @dataclasses.dataclass(frozen=True, kw_only=True)
 class Python(metaclass=LanguageCls):
     """Python language specification.
@@ -2005,7 +2014,10 @@ class Python(metaclass=LanguageCls):
             requires_union = self._uses_typing_union
             return union_formatter(types)
 
-        sequence_hint, set_hint, dict_hint = self._collection_type_hint_names
+        hint_names = self._collection_type_hint_names
+        sequence_hint = hint_names.sequence
+        set_hint = hint_names.set_hint
+        dict_hint = hint_names.mapping
         code = _python_type_hint(
             data=data,
             bytes_hint=self.bytes_format.type_hint,
@@ -2048,7 +2060,8 @@ class Python(metaclass=LanguageCls):
         sequence/set/dict/date/datetime formats and the targeted
         Python version.
         """
-        sequence_hint, _, _ = self._collection_type_hint_names
+        hint_names = self._collection_type_hint_names
+        sequence_hint = hint_names.sequence
 
         @beartype
         def _field_type(request: RecordFieldType, /) -> str:
@@ -2431,12 +2444,14 @@ class Python(metaclass=LanguageCls):
 
     @cached_property
     @beartype
-    def _collection_type_hint_names(self) -> tuple[str, str, str]:
+    def _collection_type_hint_names(self) -> _CollectionHintNames:
         """Return sequence, set, and dict type-hint names."""
         sequence_hint = self.sequence_format.type_hint
         set_hint = self.set_format.type_hint
         if not self._uses_typing_collection_aliases:
-            return sequence_hint, set_hint, "dict"
+            return _CollectionHintNames(
+                sequence=sequence_hint, set_hint=set_hint, mapping="dict"
+            )
         mapping = {
             "list": "List",
             "tuple": "Tuple",
@@ -2444,10 +2459,10 @@ class Python(metaclass=LanguageCls):
             "frozenset": "FrozenSet",
             "dict": "Dict",
         }
-        return (
-            mapping.get(sequence_hint, sequence_hint),
-            mapping.get(set_hint, set_hint),
-            mapping["dict"],
+        return _CollectionHintNames(
+            sequence=mapping.get(sequence_hint, sequence_hint),
+            set_hint=mapping.get(set_hint, set_hint),
+            mapping=mapping["dict"],
         )
 
     @property
@@ -2510,7 +2525,10 @@ class Python(metaclass=LanguageCls):
         self,
     ) -> Callable[[str, str, Value, frozenset[enum.Enum]], str]:
         """Callable that formats a new variable declaration."""
-        sequence_hint, set_hint, dict_hint = self._collection_type_hint_names
+        hint_names = self._collection_type_hint_names
+        sequence_hint = hint_names.sequence
+        set_hint = hint_names.set_hint
+        dict_hint = hint_names.mapping
         return self.variable_type_hints.formatter(
             bytes_hint=self.bytes_format.type_hint,
             date_hint=self.date_format.type_hint,
@@ -2574,7 +2592,9 @@ class Python(metaclass=LanguageCls):
         types.
         """
         if self.language_version is self.version_formats.PY38:
-            sequence_hint, set_hint, _ = self._collection_type_hint_names
+            hint_names = self._collection_type_hint_names
+            sequence_hint = hint_names.sequence
+            set_hint = hint_names.set_hint
             return _build_type_hint_preamble_py38(
                 always_type_hints=(
                     self.variable_type_hints

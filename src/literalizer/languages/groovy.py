@@ -89,6 +89,7 @@ from literalizer._language import (
     default_type_hint_collection_preamble_lines,
     default_validate_call_arg,
     default_wrap_calls_with_declarations,
+    freeze_scalar_preamble,
     identity_call_arg,
     new_constructor_target,
     no_call_binding_body_preamble,
@@ -1036,7 +1037,9 @@ class Groovy(metaclass=LanguageCls):
     @beartype
     def scalar_preamble(self) -> dict[type[object], tuple[str, ...]]:
         """Per-instance scalar preamble."""
-        return {dt.time: ("import java.time.LocalTime",)}
+        return freeze_scalar_preamble(
+            lines={dt.time: ("import java.time.LocalTime",)}
+        )
 
     @cached_property
     @beartype

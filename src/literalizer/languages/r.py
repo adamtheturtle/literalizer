@@ -299,7 +299,9 @@ _R_LEADING_UNDERSCORE = re.compile(pattern=r"_.*")
 # as the ``\uXXXX`` escape it accepts (issue #4478).
 _format_string_r = make_backslash_string_formatter(
     quote_char='"',
-    extra_replacements=bidi_escape_replacements(template="\\u{:04X}"),
+    extra_replacements=list(
+        bidi_escape_replacements(template="\\u{:04X}").items()
+    ),
 )
 
 

@@ -69,17 +69,23 @@ def _comment_lines(*, token: _Token) -> tuple[str, ...]:
     text = token.text[2:]
     if token.text.startswith("/*"):
         text = text[:-2]
-    return (
-        tuple(line.strip() for line in text.splitlines())
-        if bool(text)
-        else ("",)
-    )
+    if not bool(text):
+        return ("",)
+    return tuple(line.strip() for line in text.splitlines())
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class _CommentGroup:
+    """Inline text and separately placed comment lines."""
+
+    inline: str
+    trailing: tuple[str, ...]
 
 
 @beartype
 def _split_comments(
     *, source: str, comments: tuple[_Token, ...], end: int
-) -> tuple[str, tuple[str, ...]]:
+) -> _CommentGroup:
     """Separate inline comments from following standalone comment
     lines.
     """
@@ -98,7 +104,7 @@ def _split_comments(
         else:
             trailing.extend(lines)
         end = token.end
-    return " ".join(inline), tuple(trailing)
+    return _CommentGroup(inline=" ".join(inline), trailing=tuple(trailing))
 
 
 @beartype
@@ -108,15 +114,19 @@ def _merge_comment_groups(
     pending: tuple[str, ...],
     following_inline: str,
     following: tuple[str, ...],
-) -> tuple[str, tuple[str, ...]]:
+) -> _CommentGroup:
     """Keep comments after a comma behind preceding standalone
     comments.
     """
     if bool(pending) and bool(following_inline):
-        return inline, (*pending, following_inline, *following)
-    return (
-        " ".join(part for part in (inline, following_inline) if bool(part)),
-        (*pending, *following),
+        return _CommentGroup(
+            inline=inline, trailing=(*pending, following_inline, *following)
+        )
+    return _CommentGroup(
+        inline=" ".join(
+            part for part in (inline, following_inline) if bool(part)
+        ),
+        trailing=(*pending, *following),
     )
 
 
@@ -148,7 +158,7 @@ def extract_json_comments(*, document: _Document) -> JsonComments | None:
     def read(*, node: _Node, start: int, end: int) -> JsonComments:
         """Attach surrounding comments while walking a syntax tree."""
         pending = lines(start=start, end=node.start)
-        footer_inline, footer = _split_comments(
+        footer = _split_comments(
             source=document.source,
             comments=between(start=node.end, end=end),
             end=node.end,
@@ -158,8 +168,8 @@ def extract_json_comments(*, document: _Document) -> JsonComments | None:
                 collection=None,
                 scalar=ScalarComments(
                     before=list(pending),
-                    inline=footer_inline,
-                    after=list(footer),
+                    inline=footer.inline,
+                    after=list(footer.trailing),
                 ),
                 children=(),
             )
@@ -190,7 +200,7 @@ def extract_json_comments(*, document: _Document) -> JsonComments | None:
                 else node.end - 1
             )
             comma = node.commas[index] if index < len(node.commas) else None
-            inline, pending = _split_comments(
+            entry = _split_comments(
                 source=document.source,
                 comments=between(
                     start=child_node.end,
@@ -199,18 +209,21 @@ def extract_json_comments(*, document: _Document) -> JsonComments | None:
                 end=child_node.end,
             )
             if comma is not None:
-                after_comma, following = _split_comments(
+                after_comma = _split_comments(
                     source=document.source,
                     comments=between(start=comma.end, end=entry_start),
                     end=child_node.end,
                 )
-                inline, pending = _merge_comment_groups(
-                    inline=inline,
-                    pending=pending,
-                    following_inline=after_comma,
-                    following=following,
+                entry = _merge_comment_groups(
+                    inline=entry.inline,
+                    pending=entry.trailing,
+                    following_inline=after_comma.inline,
+                    following=after_comma.trailing,
                 )
-            elements.append(ElementComments(before=before, inline=inline))
+            pending = entry.trailing
+            elements.append(
+                ElementComments(before=before, inline=entry.inline)
+            )
         if not bool(nodes):
             pending += lines(start=node.start, end=node.end)
         return JsonComments(
@@ -218,8 +231,8 @@ def extract_json_comments(*, document: _Document) -> JsonComments | None:
                 elements=tuple(elements),
                 trailing=(
                     *pending,
-                    *((footer_inline,) if bool(footer_inline) else ()),
-                    *footer,
+                    *((footer.inline,) if bool(footer.inline) else ()),
+                    *footer.trailing,
                 ),
             ),
             scalar=ScalarComments(before=[], inline="", after=[]),

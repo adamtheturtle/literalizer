@@ -46,16 +46,16 @@ toolchain does emits them as escapes instead (issue #3912).
 
 
 @beartype
-def bidi_escape_replacements(*, template: str) -> list[tuple[str, str]]:
-    r"""Return one ``(character, escape)`` pair per formatting character.
+def bidi_escape_replacements(*, template: str) -> dict[str, str]:
+    r"""Map each bidirectional formatting character to its escape.
 
     *template* receives the code point as a positional integer, e.g.
     ``"\\u{{{:04X}}}"`` -> ``\\u{202A}``.
     """
-    return [
-        (character, template.format(ord(character)))
+    return {
+        character: template.format(ord(character))
         for character in BIDI_FORMATTING_CHARACTERS
-    ]
+    }
 
 
 @beartype

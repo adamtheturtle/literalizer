@@ -7,7 +7,7 @@ import math
 import re
 import sys
 import typing
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from functools import partial
 from types import MappingProxyType
 from typing import (
@@ -579,6 +579,16 @@ class DatetimeFormatEnum(FormatValueMixin[DatetimeFormatConfig], enum.Enum):
     def __call__(self, dt_value: dt.datetime, /) -> str:
         """Format a datetime with this member's configuration."""
         return self.value.formatter(dt_value)
+
+
+@beartype
+def freeze_scalar_preamble(
+    *, lines: Mapping[type[object], Iterable[str]]
+) -> dict[type[object], tuple[str, ...]]:
+    """Keep scalar-specific preamble lines in immutable sequences."""
+    return {
+        scalar_type: tuple(preamble) for scalar_type, preamble in lines.items()
+    }
 
 
 @beartype

@@ -65,6 +65,7 @@ from literalizer._formatters.format_strings import (
     has_bidi_formatting_character,
 )
 from literalizer._formatters.initializer_types import (
+    InitializerDelimiters,
     SingleElementCollectionOpen,
     TypedCollectionOpen,
     TypedInitializer,
@@ -80,6 +81,7 @@ from literalizer._formatters.record_strategy import (
     RecordFieldType,
     RecordLiteralField,
     RecordRenderer,
+    RecordSequenceType,
     build_record_strategy,
     identity_field_identifier_key,
 )
@@ -1227,13 +1229,13 @@ def _cpp_nested_record_sequence_type(
     *,
     value: Value,
     record_name_for_value: Callable[[ValueInput], str | None],
-) -> tuple[int, str] | None:
+) -> RecordSequenceType | None:
     """Resolve uniform record vectors while borrowing types for
     empties.
     """
     name = record_name_for_value(value)
     if name is not None:
-        return (0, name)
+        return RecordSequenceType(depth=0, record_name=name)
     if not isinstance(value, list) or len(value) == 0:
         return None
     children = {
@@ -1248,10 +1250,11 @@ def _cpp_nested_record_sequence_type(
     (child,) = children
     if child is None:
         return None
-    depth, name = child
-    if depth == 0 and any(item == [] for item in value):
+    if child.depth == 0 and any(item == [] for item in value):
         return None
-    return (depth + 1, name)
+    return RecordSequenceType(
+        depth=child.depth + 1, record_name=child.record_name
+    )
 
 
 @beartype
@@ -1263,7 +1266,8 @@ def _infer_cpp_collection_type(
         value=items, record_name_for_value=type_ctx.record_name_for_value
     )
     if not type_ctx.sequence_is_array and record_type is not None:
-        depth, inner = record_type
+        depth = record_type.depth
+        inner = record_type.record_name
         for _ in range(depth - 1):
             inner = type_ctx.sequence_type(inner=inner, length=0)
         return inner
@@ -2698,7 +2702,7 @@ def _build_cpp_record_preamble(
 @beartype
 def _cpp_singleton_constructor(
     items: list[Value],
-) -> tuple[str, str] | None:
+) -> InitializerDelimiters | None:
     """Keep deep vector construction out of shared initializer-list trees.
 
     The innermost ordinary literals establish the native element type.
@@ -2714,14 +2718,14 @@ def _cpp_singleton_constructor(
         leaf, (dict, list, set)
     ):
         return None
-    return (
-        (
+    return InitializerDelimiters(
+        opening=(
             "([](auto literalizer_value) { "
             "return std::vector<decltype(literalizer_value)>"
             "{literalizer_value}; "
             "})("
         ),
-        ")",
+        closing=")",
     )
 
 
@@ -5136,7 +5140,8 @@ class Cpp(metaclass=LanguageCls):
                 record_name_for_value=record_name_for_value,
             )
             if nested_type is not None:
-                depth, name = nested_type
+                depth = nested_type.depth
+                name = nested_type.record_name
                 if self.language_version is self.version_formats.CPP14:
                     return _typed_record_open(
                         _cpp14_nested_record_list_open(depth=depth, name=name),

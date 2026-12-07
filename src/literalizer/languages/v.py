@@ -1815,7 +1815,8 @@ class V(metaclass=LanguageCls):
                 record_name_for_value=self._record_strategy.record_name_for_value,
             )
             if record_type is not None:
-                depth, name = record_type
+                depth = record_type.depth
+                name = record_type.record_name
                 inner = "[]" * (depth - 1) + name
                 return RenderedEmptySequence(
                     code=f"[]{inner}{{}}",

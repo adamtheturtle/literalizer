@@ -158,7 +158,7 @@ _format_string_d = make_backslash_string_formatter(
     quote_char='"',
     extra_replacements=[
         ("\0", "\\x00"),
-        *bidi_escape_replacements(template="\\u{:04X}"),
+        *bidi_escape_replacements(template="\\u{:04X}").items(),
     ],
 )
 

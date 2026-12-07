@@ -173,7 +173,7 @@ _format_string_single = make_backslash_string_formatter(
     extra_replacements=[
         ("$", "\\$"),
         ("\0", r"\x00"),
-        *_BIDI_REPLACEMENTS,
+        *_BIDI_REPLACEMENTS.items(),
     ],
 )
 _format_string_double = make_backslash_string_formatter(
@@ -181,7 +181,7 @@ _format_string_double = make_backslash_string_formatter(
     extra_replacements=[
         ("$", "\\$"),
         ("\0", r"\x00"),
-        *_BIDI_REPLACEMENTS,
+        *_BIDI_REPLACEMENTS.items(),
     ],
 )
 _TRAILING_LINE_WHITESPACE = re.compile(pattern=r"[ \t]+(?=\n)")
@@ -206,7 +206,7 @@ def _format_string_multiline(value: str) -> str:
         .replace("'", "\\'")
         .replace("$", "\\$")
     )
-    for character, escape in _BIDI_REPLACEMENTS:
+    for character, escape in _BIDI_REPLACEMENTS.items():
         escaped = escaped.replace(character, escape)
     escaped = _TRAILING_LINE_WHITESPACE.sub(
         repl=escape_trailing_whitespace,

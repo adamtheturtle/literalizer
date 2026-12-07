@@ -476,10 +476,10 @@ def _is_yaml_coercible(data: object, /) -> TypeIs[YamlCoercible]:
 
 
 @beartype
-def _require_yaml_data(*, data: object) -> YamlCoercible:
-    """Return validated parser data or reject an unsupported value."""
+def _coerce_yaml_data(*, data: object) -> Value:
+    """Validate and normalize parser data at the YAML boundary."""
     if _is_yaml_coercible(data):
-        return data
+        return _unwrap_yaml_data(data=data)
     raise NotImplementedError
 
 
@@ -1068,7 +1068,7 @@ def _parse_yaml(*, source: str) -> ParsedInput:
                 line=effective_line_4,
                 column=effective_column_4,
             ) from exc
-        data = _unwrap_yaml_data(data=_require_yaml_data(data=raw_data))
+        data = _coerce_yaml_data(data=raw_data)
         return ParsedYaml(
             data=data,
             raw_data=raw_data,
@@ -1099,7 +1099,7 @@ def _parse_yaml(*, source: str) -> ParsedInput:
             line=effective_line_2,
             column=effective_column_2,
         ) from exc
-    data = _unwrap_yaml_data(data=_require_yaml_data(data=plain_data))
+    data = _coerce_yaml_data(data=plain_data)
     return ParsedYaml(
         data=data,
         raw_data=plain_data,

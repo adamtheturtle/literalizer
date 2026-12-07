@@ -157,28 +157,41 @@ _format_string_backslash_nul = make_backslash_string_formatter(
     quote_char='"',
     extra_replacements=[
         ("\0", r"\0"),
-        *bidi_escape_replacements(template="\\u{{{:04X}}}"),
+        *bidi_escape_replacements(template="\\u{{{:04X}}}").items(),
     ],
 )
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class _NativeRustList:
+    """Distinct Rust list shapes in their original order."""
+
+    items: tuple[Hashable, ...]
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class _NativeRustMap:
+    """Distinct native shapes of Rust mapping keys and values."""
+
+    keys: tuple[Hashable, ...]
+    values: tuple[Hashable, ...]
 
 
 @beartype
 def _rust_native_type_shape(value: Value, /) -> Hashable:
     """Return the concrete Rust collection-type shape of *value*."""
     if isinstance(value, list):
-        return (
-            "list",
-            tuple(
+        return _NativeRustList(
+            items=tuple(
                 dict.fromkeys(_rust_native_type_shape(item) for item in value)
             ),
         )
     if isinstance(value, dict):
-        return (
-            "map",
-            tuple(
+        return _NativeRustMap(
+            keys=tuple(
                 dict.fromkeys(_rust_native_type_shape(key) for key in value)
             ),
-            tuple(
+            values=tuple(
                 dict.fromkeys(
                     _rust_native_type_shape(item) for item in value.values()
                 )
@@ -1201,12 +1214,22 @@ def _tagged_enum_wrap_ids(data: Value, /) -> frozenset[int]:
     )
 
 
+@dataclasses.dataclass(frozen=True, slots=True)
+class _WrappedContainerKinds:
+    """List and map branches, with flags for nonempty instances."""
+
+    has_list: bool
+    has_map: bool
+    has_populated_list: bool
+    has_populated_map: bool
+
+
 @beartype
 def _rust_wrapped_container_kinds(
     *,
     data: Value,
     wrap_ids: frozenset[int],
-) -> tuple[bool, bool, bool, bool]:
+) -> _WrappedContainerKinds:
     """Return wrapped and populated list/map-kind flags.
 
     Mirrors :func:`iter_wrapped_scalars`: a list/map whose immediate
@@ -1243,7 +1266,12 @@ def _rust_wrapped_container_kinds(
             _visit(item=child)
 
     _visit(item=data)
-    return (has_list, has_map, has_populated_list, has_populated_map)
+    return _WrappedContainerKinds(
+        has_list=has_list,
+        has_map=has_map,
+        has_populated_list=has_populated_list,
+        has_populated_map=has_populated_map,
+    )
 
 
 @beartype
@@ -1463,11 +1491,19 @@ def _rust_tuple_nested_vec_empty_override_hook(
     return _overrides
 
 
+@dataclasses.dataclass(frozen=True, slots=True)
+class _EmptyContainerHintTypes:
+    """Distinct user-supplied types for empty lists and maps."""
+
+    list_types: set[str]
+    map_types: set[str]
+
+
 @beartype
 def _rust_empty_container_hint_types(
     *, data: Value, hints: Mapping[EmptyContainerPath, str]
-) -> tuple[set[str], set[str]]:
-    """Return the configured ``(list_types, map_types)`` for *data*."""
+) -> _EmptyContainerHintTypes:
+    """Return the configured list and map types for *data*."""
     by_path = _rust_values_by_path(data=data)
     list_types: set[str] = set()
     map_types: set[str] = set()
@@ -1477,7 +1513,7 @@ def _rust_empty_container_hint_types(
             list_types.add(type_name)
         elif isinstance(value, dict):
             map_types.add(type_name)
-    return (list_types, map_types)
+    return _EmptyContainerHintTypes(list_types=list_types, map_types=map_types)
 
 
 @beartype
@@ -1646,16 +1682,13 @@ def _build_tagged_enum_preamble(
         has_populated_list = False
         has_populated_map = False
         for value in values:
-            (
-                value_has_list,
-                value_has_map,
-                value_has_populated_list,
-                value_has_populated_map,
-            ) = _rust_wrapped_container_kinds(data=value, wrap_ids=wrap_ids)
-            has_list = has_list or value_has_list
-            has_map = has_map or value_has_map
-            has_populated_list = has_populated_list or value_has_populated_list
-            has_populated_map = has_populated_map or value_has_populated_map
+            kinds = _rust_wrapped_container_kinds(
+                data=value, wrap_ids=wrap_ids
+            )
+            has_list = has_list or kinds.has_list
+            has_map = has_map or kinds.has_map
+            has_populated_list = has_populated_list or kinds.has_populated_list
+            has_populated_map = has_populated_map or kinds.has_populated_map
         hinted_types = [
             _rust_empty_container_hint_types(
                 data=value,
@@ -1665,9 +1698,9 @@ def _build_tagged_enum_preamble(
         ]
         list_hint_types: set[str] = set()
         map_hint_types: set[str] = set()
-        for list_types, map_types in hinted_types:
-            list_hint_types.update(list_types)
-            map_hint_types.update(map_types)
+        for hints in hinted_types:
+            list_hint_types.update(hints.list_types)
+            map_hint_types.update(hints.map_types)
         if has_populated_list:
             list_hint_types.clear()
         if has_populated_map:
@@ -2141,6 +2174,21 @@ def _scalar_field_type_signature(
     return signature.inner_type
 
 
+@dataclasses.dataclass(frozen=True, slots=True)
+class _TupleFieldSignature:
+    """The Rust type signature of each tuple element."""
+
+    elements: tuple[Hashable, ...]
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class _SequenceFieldSignature:
+    """A Rust sequence constructor and its element signature."""
+
+    constructor: str
+    element: Hashable
+
+
 @beartype
 def _record_field_type_signature(
     *,
@@ -2185,12 +2233,14 @@ def _record_field_type_signature(
         case list() if (
             id(value) in tuple_list_ids or sequence_supports_heterogeneity
         ):
-            return ("tuple", tuple(recurse(item=item) for item in value))
+            return _TupleFieldSignature(
+                elements=tuple(recurse(item=item) for item in value)
+            )
         case list():
             element_signatures = [recurse(item=item) for item in value]
-            return (
-                sequence_format_type_annotation("T", len(value)),
-                _unify_signatures(signatures=element_signatures),
+            return _SequenceFieldSignature(
+                constructor=sequence_format_type_annotation("T", len(value)),
+                element=_unify_signatures(signatures=element_signatures),
             )
         case dict() if id(value) in group_of:
             return group_of[id(value)]
@@ -2505,6 +2555,14 @@ def _assign_record_struct_names(
     return names
 
 
+@dataclasses.dataclass(frozen=True, slots=True)
+class _RecordShapes:
+    """Refined record shapes and the lists rendered as native tuples."""
+
+    by_id: Mapping[int, RecordShape]
+    tuple_list_ids: frozenset[int]
+
+
 @beartype
 def _collect_rust_record_shapes(
     *,
@@ -2512,7 +2570,7 @@ def _collect_rust_record_shapes(
     params: _StrategyParams,
     enable_tuples: bool,
     raw_shapes_by_id: dict[int, RecordShape],
-) -> tuple[Mapping[int, RecordShape], frozenset[int]]:
+) -> _RecordShapes:
     """Collect, widen and refine the Rust record shapes."""
     unified_shapes_by_id = raw_shapes_by_id
     if params.unify_optional_fields:
@@ -2541,7 +2599,9 @@ def _collect_rust_record_shapes(
         ),
     )
 
-    return shapes_by_id, effective_tuple_list_ids
+    return _RecordShapes(
+        by_id=shapes_by_id, tuple_list_ids=effective_tuple_list_ids
+    )
 
 
 @beartype
@@ -2583,12 +2643,13 @@ def _record_behavior_impl(
         caches in document order so the preamble's struct names match
         the rendered literals.
         """
-        shapes_by_id, _ = _collect_rust_record_shapes(
+        record_shapes = _collect_rust_record_shapes(
             data=data,
             params=params,
             enable_tuples=enable_tuples,
             raw_shapes_by_id=collect_record_shapes(data=data),
         )
+        shapes_by_id = record_shapes.by_id
         name_cache.clear()
         id_to_shape.clear()
         id_to_shape.update(shapes_by_id)
@@ -2907,12 +2968,14 @@ def _record_preamble_impl(
         raw_shapes_by_id = collect_record_shapes(data=data)
         if len(raw_shapes_by_id) == 0:
             return ()
-        shapes_by_id, tuple_list_ids = _collect_rust_record_shapes(
+        record_shapes = _collect_rust_record_shapes(
             data=data,
             params=params,
             enable_tuples=enable_tuples,
             raw_shapes_by_id=raw_shapes_by_id,
         )
+        shapes_by_id = record_shapes.by_id
+        tuple_list_ids = record_shapes.tuple_list_ids
         ordered_shapes: list[RecordShape] = []
         seen: set[RecordShape] = set()
         field_values: dict[RecordShape, dict[str, Value]] = {}

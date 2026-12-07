@@ -1,5 +1,6 @@
 """Retain a collection producer's type through literal text assembly."""
 
+from dataclasses import dataclass
 from typing import Self
 
 from beartype import beartype
@@ -30,6 +31,14 @@ class TypedCollectionOpen(str):
         return self._declared_type
 
 
+@dataclass(frozen=True, slots=True)
+class InitializerDelimiters:
+    """Opening and closing source text for a collection initializer."""
+
+    opening: str
+    closing: str
+
+
 @beartype
 class SingleElementCollectionOpen(TypedCollectionOpen):
     """A native constructor with separate delimiters around its one
@@ -38,7 +47,7 @@ class SingleElementCollectionOpen(TypedCollectionOpen):
 
     __slots__ = ("_delimiters",)
 
-    _delimiters: tuple[str, str]
+    _delimiters: InitializerDelimiters
 
     def __new__(
         cls,
@@ -46,7 +55,7 @@ class SingleElementCollectionOpen(TypedCollectionOpen):
         /,
         *,
         declared_type: str,
-        delimiters: tuple[str, str],
+        delimiters: InitializerDelimiters,
     ) -> Self:
         """Allocate the opener while retaining the original native
         type.
@@ -60,14 +69,14 @@ class SingleElementCollectionOpen(TypedCollectionOpen):
         /,
         *,
         declared_type: str,
-        delimiters: tuple[str, str],
+        delimiters: InitializerDelimiters,
     ) -> None:
         """Retain the constructor separately from its selected type."""
         super().__init__(code, declared_type=declared_type)
         self._delimiters = delimiters
 
     @property
-    def delimiters(self) -> tuple[str, str]:
+    def delimiters(self) -> InitializerDelimiters:
         """The constructor's opening and closing source text."""
         return self._delimiters
 
@@ -98,14 +107,15 @@ class TypedInitializer(str):
 @beartype
 def single_element_initializer_delimiters(
     opener: str, /
-) -> tuple[str, str] | None:
+) -> InitializerDelimiters | None:
     """Read a native singleton constructor without losing its type."""
     if not isinstance(opener, SingleElementCollectionOpen):
         return None
-    opening, closing = opener.delimiters
-    return (
-        TypedCollectionOpen(opening, declared_type=opener.declared_type),
-        closing,
+    return InitializerDelimiters(
+        opening=TypedCollectionOpen(
+            opener.delimiters.opening, declared_type=opener.declared_type
+        ),
+        closing=opener.delimiters.closing,
     )
 
 

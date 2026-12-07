@@ -81,6 +81,20 @@ def is_tuple_eligible(*, value: list[Value]) -> bool:
     return len(buckets) > 1
 
 
+@dataclasses.dataclass(frozen=True, slots=True)
+class _TupleElementShape:
+    """Types of elements in order for a native tuple."""
+
+    element_types: tuple[str, ...]
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class _ListElementShape:
+    """Distinct element types in a native list."""
+
+    element_types: frozenset[Hashable]
+
+
 @beartype
 def _element_signature(*, value: Value) -> Hashable:
     """Return the type an element would be written with.
@@ -92,12 +106,15 @@ def _element_signature(*, value: Value) -> Hashable:
     """
     if isinstance(value, list):
         if is_tuple_eligible(value=value):
-            return ("tuple", tuple(type(item).__name__ for item in value))
-        return (
-            "list",
-            frozenset(_element_signature(value=item) for item in value),
+            return _TupleElementShape(
+                element_types=tuple(type(item).__name__ for item in value)
+            )
+        return _ListElementShape(
+            element_types=frozenset(
+                _element_signature(value=item) for item in value
+            )
         )
-    return (type(value).__name__,)
+    return type(value).__name__
 
 
 @beartype
