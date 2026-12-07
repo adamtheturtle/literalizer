@@ -3,6 +3,7 @@
 import functools
 from collections.abc import Mapping
 from pathlib import Path
+from textwrap import dedent
 
 import pytest
 from pytest_regressions.file_regression import FileRegressionFixture
@@ -324,36 +325,38 @@ def test_rejection_preserves_fixture_ownership(
 ) -> None:
     """Exercise the real verification and regeneration command lines."""
     _ = pytester.makepyfile(
-        """\
-from pathlib import Path
-import pytest
-from literalizer.exceptions import CallArgNotSupportedError
-from tests.integration.golden_checks import check_outcome
-from tests.integration.golden_outcomes import Rejection
-from tests.integration.harness.test_golden_outcomes import _bash_call
+        dedent(
+            text="""\
+   from pathlib import Path
+   import pytest
+   from literalizer.exceptions import CallArgNotSupportedError
+   from tests.integration.golden_checks import check_outcome
+   from tests.integration.golden_outcomes import Rejection
+   from tests.integration.harness.test_golden_outcomes import _bash_call
 
 
-def test_rejection(file_regression):
-    golden_path = Path(__file__).with_name("rejected.sh")
-    outcome = Rejection(error=CallArgNotSupportedError, match="list values")
-    with pytest.raises(pytest.fail.Exception, match="DID NOT RAISE"):
-        check_outcome(
-            outcome=outcome,
-            render=lambda: _bash_call(source="3"),
-            golden_path=golden_path,
-            file_regression=file_regression,
-        )
+   def test_rejection(file_regression):
+       golden_path = Path(__file__).with_name("rejected.sh")
+       outcome = Rejection(error=CallArgNotSupportedError, match="list values")
+       with pytest.raises(pytest.fail.Exception, match="DID NOT RAISE"):
+           check_outcome(
+               outcome=outcome,
+               render=lambda: _bash_call(source="3"),
+               golden_path=golden_path,
+               file_regression=file_regression,
+           )
 
-    with pytest.raises(
-        pytest.fail.Exception, match="Unexpected success fixture"
-    ):
-        check_outcome(
-            outcome=outcome,
-            render=lambda: _bash_call(source="[]"),
-            golden_path=Path(__file__).with_name("stale.sh"),
-            file_regression=file_regression,
-        )
-""",
+       with pytest.raises(
+           pytest.fail.Exception, match="Unexpected success fixture"
+       ):
+           check_outcome(
+               outcome=outcome,
+               render=lambda: _bash_call(source="[]"),
+               golden_path=Path(__file__).with_name("stale.sh"),
+               file_regression=file_regression,
+           )
+        """
+        ),
     )
     stale_path = pytester.path / "stale.sh"
     original = b"stale\n"
@@ -391,7 +394,8 @@ def test_literal_null_collection_outcomes(
         target.parent.mkdir(parents=True, exist_ok=True)
         _ = target.write_bytes(data=(source_case / relative).read_bytes())
     _ = pytester.makepyfile(
-        """\
+        dedent(
+            text="""\
 from dataclasses import replace
 from pathlib import Path
 
@@ -469,7 +473,8 @@ def test_null_sequence(file_regression):
         check(missing, ScalaListWithUnrepresentableOpener())
     assert not missing.artifact(version=Scala().language_version).path.exists()
     assert golden.read_bytes() == original
-""",
+        """
+        ),
     )
     root = Path(__file__).resolve().parents[3]
     _ = pytester.makeini(
