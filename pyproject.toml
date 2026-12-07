@@ -430,6 +430,16 @@ SPELLING.spelling-store-unknown-words = "no"
 # Click commands parse their callback arguments from the command line.
 TYPECHECK.signature-mutators = [ "click.decorators.command" ]
 
+[tool.pydoclint]
+allow-init-docstring = true
+arg-type-hints-in-docstring = false
+check-class-attributes = false
+check-return-types = false
+check-yield-types = false
+skip-checking-private-functions = true
+skip-checking-raises = true
+style = "google"
+
 [tool.interrogate]
 fail-under = 100
 # An ``@overload`` stub has no body to document; the implementation it

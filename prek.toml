@@ -744,12 +744,12 @@ hooks = [
   {
     id = "pydoclint",
     name = "Check Python docstrings",
-    entry = "uv run --group=dev pydoclint --skip-checking-raises=True --style=google --arg-type-hints-in-docstring=False --check-return-types=False --check-yield-types=False --skip-checking-private-functions=True --allow-init-docstring=True --check-class-attributes=False src",
+    entry = "uv run --group=dev pydoclint src",
     language = "python",
     pass_filenames = false,
     additional_dependencies = ["uv==0.13.0"],
     stages = ["pre-commit"],
-    files = { glob = ["src/**", "prek.toml", ".pre-commit-config.yaml"] },
+    files = { glob = ["src/**", "prek.toml", ".pre-commit-config.yaml", "pyproject.toml"] },
     groups = ["fast"],
   },
   {
