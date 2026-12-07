@@ -436,6 +436,7 @@ arg-type-hints-in-docstring = false
 check-class-attributes = false
 check-return-types = false
 check-style-mismatch = true
+check-yield-types = false
 include-stub-files = true
 skip-checking-raises = true
 style = "google"
