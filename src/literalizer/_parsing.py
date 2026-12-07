@@ -122,15 +122,15 @@ class _Yaml(Protocol):
 
     Constructor: type[SafeConstructor]
 
-    def scan(self, stream: object) -> Iterable[object]:
+    def scan(self, *, stream: object) -> Iterable[object]:
         """Yield tokens from *stream*."""
         raise NotImplementedError
 
-    def parse(self, stream: object) -> Iterable[object]:
+    def parse(self, *, stream: object) -> Iterable[object]:
         """Yield parser events from *stream*."""
         raise NotImplementedError
 
-    def load(self, stream: object) -> object:
+    def load(self, *, stream: object) -> object:
         """Load one document from *stream*."""
         raise NotImplementedError
 
@@ -167,6 +167,7 @@ class _DuplicateJSONKeyError(ValueError):
 @beartype
 def _json_object_without_duplicate_keys(
     pairs: list[tuple[str, object]],
+    /,
 ) -> dict[str, object]:
     """Build a JSON object while rejecting repeated member names."""
     result: dict[str, object] = {}
@@ -567,7 +568,7 @@ class _FiniteFloatRangeError(ValueError):
 
 
 @beartype
-def _parse_finite_float(value: str) -> float:
+def _parse_finite_float(value: str, /) -> float:
     """Convert *value* without silent overflow or underflow."""
     normalized = value.replace("_", "")
     exact = decimal.Decimal(value=normalized)
@@ -626,7 +627,7 @@ def reject_excessive_decimal_token(*, token: str) -> None:
 
 
 @beartype
-def _parse_integer_preserving_negative_zero(value: str) -> int | float:
+def _parse_integer_preserving_negative_zero(value: str, /) -> int | float:
     """Parse an integer token while retaining negative zero's sign."""
     if value == "-0":
         return -0.0
@@ -658,7 +659,7 @@ def _validate_yaml_float_tokens(*, source: str) -> None:
 
 
 @beartype
-def _reject_json_constant(value: str) -> Value:
+def _reject_json_constant(value: str, /) -> Value:
     """Reject Python's non-standard JSON numeric constants."""
     msg = f"Invalid JSON constant: {value}"
     raise _InvalidJSONConstantError(msg)
@@ -773,7 +774,9 @@ def _signed_zero_yaml_constructors(
         raise NotImplementedError
 
     @beartype
-    def _construct(constructor_obj: object, node: _YamlScalarNode) -> object:
+    def _construct(
+        constructor_obj: object, node: _YamlScalarNode, /
+    ) -> object:
         """Construct a YAML integer while preserving signed zero.
 
         ruamel converts the token itself, so the digit count is checked

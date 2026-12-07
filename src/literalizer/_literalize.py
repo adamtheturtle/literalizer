@@ -160,6 +160,7 @@ class _SupportsCallVariableWrapInFile(Protocol):
 
     def wrap_call_variable_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -692,7 +693,7 @@ def _map_widened_int_formatter(
 
 
 @beartype
-def _sibling_list_groups(data: Value) -> list[list[list[Value]]]:
+def _sibling_list_groups(*, data: Value) -> list[list[list[Value]]]:
     """Return direct sibling-list families belonging to *data*."""
     if isinstance(data, dict):
         return [[value for value in data.values() if isinstance(value, list)]]
@@ -1342,7 +1343,9 @@ def _format_set_value(
 class _CallMappingLiteralLanguage(Protocol):
     """A language with construction constraints on mapping arguments."""
 
-    def validate_call_mapping_literal(self, data: dict[Scalar, Value]) -> None:
+    def validate_call_mapping_literal(
+        self, *, data: dict[Scalar, Value]
+    ) -> None:
         """Validate a mapping before filtering or inferring its
         entries.
         """
@@ -3583,7 +3586,7 @@ def _source_collection_comments(
 
 
 @beartype
-def rstrip_lines(text: str) -> str:
+def rstrip_lines(*, text: str) -> str:
     r"""Remove trailing indentation whitespace from each line.
 
     Only spaces and tabs are stripped.  A bare ``rstrip`` also removes
@@ -8703,6 +8706,7 @@ class _TransformWithCallDeclarations(Protocol):
 
 @beartype
 def _transform_call_declarations(
+    *,
     transform: Callable[[CallContext], str] | None,
 ) -> CallStubDeclarations:
     """Keep transform helper declarations with wrapped call
@@ -9019,6 +9023,7 @@ class _ReferenceValues(dict[str, Value]):
 
     def __init__(
         self,
+        *,
         values: Mapping[str, Value],
         binding_values: Mapping[str, Value],
         known_null_names: frozenset[str],
@@ -9113,7 +9118,7 @@ def materialize_value_input(*, value: ValueInput, argument_name: str) -> Value:
     active: set[int] = set()
 
     @beartype
-    def materialize(item: ValueInput) -> Value:
+    def materialize(*, item: ValueInput) -> Value:
         """Materialize one node while tracking its active ancestors."""
         if not _is_value_mapping(item) and not _is_value_sequence(item):
             return item

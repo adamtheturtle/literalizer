@@ -510,18 +510,6 @@ hooks = [
     require_serial = true
   },
   {
-    id = "strict-kwargs-definitions",
-    name = "strict-kwargs definitions",
-    entry = "uv run --group=dev strict-kwargs check --require-explicit-parameter-kinds",
-    language = "python",
-    files = { glob = ["src/literalizer/_literalize.py", "src/literalizer/_parsing.py", "src/literalizer/api.py"] },
-    types_or = ["python"],
-    additional_dependencies = ["uv==0.13.0"],
-    stages = ["pre-commit"],
-    groups = ["fast", "lint-pre-commit"],
-    require_serial = true
-  },
-  {
     id = "no-defaults",
     name = "no-defaults",
     entry = "uv run --group=dev no-defaults",

@@ -167,7 +167,7 @@ def _select_input_root(
 
 
 @beartype
-def _fresh_language(language: Language) -> Language:
+def _fresh_language(*, language: Language) -> Language:
     """Return a spec with fresh per-render cached formatter state."""
     return dataclasses.replace(language)
 
@@ -279,7 +279,7 @@ def _validate_module_name_variable_collision(
 
 
 @beartype
-def _modifier_name(modifier: enum.Enum) -> str:
+def _modifier_name(*, modifier: enum.Enum) -> str:
     """Return the name of *modifier*, for a deterministic ordering."""
     return modifier.name
 
