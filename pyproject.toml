@@ -117,7 +117,7 @@ dev = [
     # ``towncrier`` at docs-build time, so towncrier is required here as
     # well as in the ``release`` extra (used by the release workflow).
     "sphinxcontrib-towncrier==0.5.0a0",
-    "strict-kwargs==2026.12.6",
+    "strict-kwargs==2026.12.7.post1",
     "tenacity==9.2.1",
     "towncrier==26.9.0",
     "ty==0.0.115",
@@ -761,3 +761,7 @@ whitelines = 1
 private_only = true
 per_file_enforcement."scripts/**" = "all"
 per_file_enforcement."tests/**" = "all"
+
+[tool.strict_kwargs]
+require_explicit_parameter_kinds = true
+definition_paths = [ "src/literalizer/_literalize.py", "src/literalizer/_parsing.py", "src/literalizer/api.py" ]
