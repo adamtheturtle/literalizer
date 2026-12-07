@@ -19,6 +19,7 @@ project = _pyproject_config.name
 author = _pyproject_config.author
 
 extensions = [
+    "sphinx.ext.coverage",
     "myst_parser",
     "sphinx_copybutton",
     "sphinx_jinja",
@@ -122,3 +123,5 @@ rst_prolog = f"""
 .. |github-owner| replace:: adamtheturtle
 .. |github-repository| replace:: literalizer
 """
+
+coverage_modules = ["literalizer"]
