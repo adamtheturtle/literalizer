@@ -4609,7 +4609,6 @@ def _literalize_impl(
         ref_key: The key used to identify ref markers in the input.
         collection_layout: Controls layout for collections nested
             inside other collections.
-        json_comments: JSONC/JSON5 comment metadata, or ``None``.
         raw_yaml_data: The comment-preserving ruamel node corresponding
             to *data*, or ``None`` for non-YAML/comment-free input.
         toml_comment_doc: The comment-preserving tomlkit document
@@ -4619,6 +4618,10 @@ def _literalize_impl(
             shared record-shape context.
         record_context_data: Composition-wide data used to restore shared
             inference caches after calculating declaration-local wrap IDs.
+        json_comments: JSONC/JSON5 comment metadata, or ``None``.
+
+    Returns:
+        The rendered native literal.
     """
     _validate_ref_case_is_injective(
         value=data,

@@ -435,8 +435,8 @@ allow-init-docstring = true
 arg-type-hints-in-docstring = false
 check-class-attributes = false
 check-return-types = false
-check-yield-types = false
-skip-checking-private-functions = true
+check-style-mismatch = true
+include-stub-files = true
 skip-checking-raises = true
 style = "google"
 
