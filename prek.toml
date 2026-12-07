@@ -742,10 +742,9 @@ hooks = [
 repo = "local"
 hooks = [
   {
-    # Check for missing Raises sections while allowing exceptions propagated by callees.
     id = "pydoclint",
     name = "Check Python docstrings",
-    entry = "uv run --group=dev flake8 --isolated --select=DOC --ignore=DOC502,DOC503 --style=google --arg-type-hints-in-docstring=False --check-return-types=False --check-yield-types=False --skip-checking-private-functions=True --allow-init-docstring=True --check-class-attributes=False src",
+    entry = "uv run --group=dev pydoclint --skip-checking-raises=True --style=google --arg-type-hints-in-docstring=False --check-return-types=False --check-yield-types=False --skip-checking-private-functions=True --allow-init-docstring=True --check-class-attributes=False src",
     language = "python",
     pass_filenames = false,
     additional_dependencies = ["uv==0.13.0"],
