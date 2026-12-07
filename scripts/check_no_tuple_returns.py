@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-import json
 import sys
 from collections import Counter
 from pathlib import Path
 from subprocess import run
 from typing import TypedDict
+
+from pydantic import TypeAdapter
 
 
 class _Diagnostic(TypedDict):
@@ -49,11 +50,16 @@ def main() -> int:
         _ = sys.stderr.write(result.stderr)
         return result.returncode
 
-    diagnostics: list[_Diagnostic] = json.loads(s=result.stdout)
-    baseline: dict[str, list[str]] = json.loads(
-        s=Path(__file__)
+    diagnostics = TypeAdapter[list[_Diagnostic]](
+        type=list[_Diagnostic],
+    ).validate_json(result.stdout, strict=True)
+    baseline = TypeAdapter[dict[str, list[str]]](
+        type=dict[str, list[str]],
+    ).validate_json(
+        Path(__file__)
         .with_name(name="no_tuple_returns_baseline.json")
-        .read_text(encoding="utf-8")
+        .read_text(encoding="utf-8"),
+        strict=True,
     )
     allowances = {
         source: Counter(findings) for source, findings in baseline.items()
