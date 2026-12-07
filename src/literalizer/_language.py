@@ -4345,6 +4345,7 @@ def body_preamble_from_scalars(
         scalar_body_preamble: Mapping from type to preamble lines.
         format_lines: Post-processing for the deduplicated lines
             (e.g. adding language-specific prefixes).
+
     Returns:
         A callable that produces deduplicated, formatted preamble lines.
     """
