@@ -279,7 +279,7 @@ def _validate_module_name_variable_collision(
 
 
 @beartype
-def _modifier_name(*, modifier: enum.Enum) -> str:
+def _modifier_name(modifier: enum.Enum, /) -> str:
     """Return the name of *modifier*, for a deterministic ordering."""
     return modifier.name
 

@@ -655,7 +655,7 @@ def _validate_yaml_float_tokens(*, source: str) -> None:
             )
             is not None
         ):
-            _ = _parse_finite_float(value=value)
+            _ = _parse_finite_float(value)
 
 
 @beartype
@@ -1124,7 +1124,7 @@ def _validate_toml_float_tokens(*, data: object) -> None:
         # rather than a binary64 range complaint (issue #4558).
         reject_excessive_decimal_token(token=data.as_string())
     if isinstance(data, TomlFloat):
-        _ = _parse_finite_float(value=data.as_string())
+        _ = _parse_finite_float(data.as_string())
     elif _is_object_dict(data):
         for value in data.values():
             _validate_toml_float_tokens(data=value)
