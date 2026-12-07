@@ -8758,17 +8758,6 @@ def _wrap_call_in_file(
     body_stubs += transform_stubs.body
     class_stubs += transform_stubs.class_scope
     preamble_stubs += transform_stubs.file_scope
-    wrap_in_file_hook = language.wrap_in_file
-    if variable_form is not None and isinstance(
-        language, _SupportsCallVariableWrapInFile
-    ):
-        # A call-result binding cannot reuse a language's literal-binding
-        # scaffold when that scaffold's shape depends on the bound value
-        # (e.g. Elm's top-level ``name : Val`` form, forced externally by
-        # the test driver, versus a call-mode ``Check.main`` entry point).
-        # Languages that need a different scaffold opt in here; the rest
-        # fall back to ``wrap_in_file`` unchanged.
-        wrap_in_file_hook = language.wrap_call_variable_in_file
     # An inference-bound call result (``my_data = make_widget (...)``)
     # may rely on module-internal preamble lines that the literal
     # binding never needs -- e.g. PureScript's call stub returns
@@ -8781,21 +8770,26 @@ def _wrap_call_in_file(
         call_binding_body_preamble = (
             language.format_call_binding_body_preamble()
         )
-    wrapped = wrap_in_file_hook(
-        content=result,
-        context=_file_wrapper_context(
-            variable_form=variable_form,
-            line_prefix="",
-            body_preamble=call_binding_body_preamble
-            + body_stubs
-            + computed_body,
-            class_preamble=class_stubs,
-            has_literal_declarations=False,
-            generated_body_preamble=computed_body,
-            root_is_object_literal=False,
-            root_mapping_entries=None,
-        ),
+    file_context = _file_wrapper_context(
+        variable_form=variable_form,
+        line_prefix="",
+        body_preamble=call_binding_body_preamble + body_stubs + computed_body,
+        class_preamble=class_stubs,
+        has_literal_declarations=False,
+        generated_body_preamble=computed_body,
+        root_is_object_literal=False,
+        root_mapping_entries=None,
     )
+    if variable_form is not None and isinstance(
+        language, _SupportsCallVariableWrapInFile
+    ):
+        # Elm needs a different scaffold for call-result bindings because
+        # its literal-binding scaffold depends on the bound value.
+        wrapped = language.wrap_call_variable_in_file(
+            content=result, context=file_context
+        )
+    else:
+        wrapped = language.wrap_in_file(content=result, context=file_context)
     call_binding_pragmas: tuple[str, ...] = ()
     if variable_form is not None:
         call_binding_pragmas = language.format_call_binding_file_pragmas()
