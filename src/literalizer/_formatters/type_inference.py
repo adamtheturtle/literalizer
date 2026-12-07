@@ -3,6 +3,7 @@
 import functools
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from typing import Self
 
 from beartype import beartype
 
@@ -643,12 +644,19 @@ def _key_position(key: str, *, key_order: Mapping[str, int]) -> int:
     return key_order[key]
 
 
-@dataclass(frozen=True, order=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class SetMemberSortKey:
     """Sort set members by type and then by displayed representation."""
 
     type_name: str
     representation: str
+
+    def __lt__(self, other: Self) -> bool:
+        """Compare types first and representations within each type."""
+        return (self.type_name, self.representation) < (
+            other.type_name,
+            other.representation,
+        )
 
 
 @beartype
