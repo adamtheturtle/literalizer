@@ -117,7 +117,7 @@ dev = [
     # ``towncrier`` at docs-build time, so towncrier is required here as
     # well as in the ``release`` extra (used by the release workflow).
     "sphinxcontrib-towncrier==0.5.0a0",
-    "strict-kwargs==2026.11.14",
+    "strict-kwargs==2026.12.6",
     "tenacity==9.2.1",
     "towncrier==26.9.0",
     "ty==0.0.115",
@@ -761,3 +761,25 @@ whitelines = 1
 private_only = true
 per_file_enforcement."scripts/**" = "all"
 per_file_enforcement."tests/**" = "all"
+
+[tool.strict_kwargs]
+# Existing callable contracts retained during the KW003 rollout.
+ignore_definitions = [
+    "src.literalizer._literalize._CallMappingLiteralLanguage.validate_call_mapping_literal",
+    "src.literalizer._literalize._ReferenceValues.__init__",
+    "src.literalizer._literalize._SupportsCallVariableWrapInFile.wrap_call_variable_in_file",
+    "src.literalizer._literalize._sibling_list_groups",
+    "src.literalizer._literalize._transform_call_declarations",
+    "src.literalizer._literalize.materialize_value_input.materialize",
+    "src.literalizer._literalize.rstrip_lines",
+    "src.literalizer._parsing._Yaml.load",
+    "src.literalizer._parsing._Yaml.parse",
+    "src.literalizer._parsing._Yaml.scan",
+    "src.literalizer._parsing._json_object_without_duplicate_keys",
+    "src.literalizer._parsing._parse_finite_float",
+    "src.literalizer._parsing._parse_integer_preserving_negative_zero",
+    "src.literalizer._parsing._reject_json_constant",
+    "src.literalizer._parsing._signed_zero_yaml_constructors._construct",
+    "src.literalizer.api._fresh_language",
+    "src.literalizer.api._modifier_name",
+]
