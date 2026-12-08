@@ -29,7 +29,10 @@ def _check_json5(*, executable: str, fixture: Path) -> None:
 
 @click.command()
 @click.argument("format_name", type=click.Choice(choices=("json5", "jsonc")))
-def main(format_name: str) -> None:
+def main(
+    *,
+    format_name: str,
+) -> None:
     """Parse fixtures and authored inputs in the given format."""
     fixtures = fixture_paths(
         extension=f".{format_name}", include_authored=True

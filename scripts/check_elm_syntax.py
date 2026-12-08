@@ -22,6 +22,7 @@ from scripts.elm_common import (
 
 def _check_fixture(
     filename: str,
+    /,
     *,
     elm_path: str,
 ) -> bool:
@@ -80,7 +81,7 @@ def check_files(*, filenames: tuple[str, ...]) -> bool:
 
 @click.command()
 @click.argument("filenames", nargs=-1)
-def main(filenames: tuple[str, ...]) -> None:
+def main(*, filenames: tuple[str, ...]) -> None:
     """Check syntax of the given Elm golden files."""
     if not check_files(filenames=filenames):
         sys.exit(1)

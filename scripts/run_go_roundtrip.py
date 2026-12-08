@@ -47,7 +47,7 @@ _SIBLING_CONSUMER = Path(__file__).with_name(
 _GO_MOD = "module fixture\n\ngo 1.18\n"
 
 
-def _build_program(json_text: str) -> str:
+def _build_program(*, json_text: str) -> str:
     """Return a runnable Go program literalized from *json_text*."""
     trimmed_json = roundtrip_common.trim_keys(
         json_text=json_text,

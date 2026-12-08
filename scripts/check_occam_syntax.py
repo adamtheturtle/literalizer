@@ -40,7 +40,7 @@ def _structural_brackets(*, line: str) -> Iterator[str]:
                         pass
 
 
-def _check_type_block(lines: list[str], term_index: int) -> str | None:
+def _check_type_block(*, lines: list[str], term_index: int) -> str | None:
     """Validate the first top-level block is a well-formed MOBILE DATA
     TYPE definition.
     """
@@ -70,7 +70,7 @@ def _check_type_block(lines: list[str], term_index: int) -> str | None:
     return None
 
 
-def _check_proc(lines: list[str]) -> str | None:
+def _check_proc(*, lines: list[str]) -> str | None:
     """Return an error if there is no PROC definition."""
     has_proc = any(
         line.startswith("PROC ") and "(" in line and ")" in line
@@ -81,7 +81,7 @@ def _check_proc(lines: list[str]) -> str | None:
     return None
 
 
-def _check_brackets(lines: list[str]) -> str | None:
+def _check_brackets(*, lines: list[str]) -> str | None:
     """Return an error if square brackets are unbalanced."""
     depth = 0
     for line_num, line in enumerate(iterable=lines, start=1):
@@ -99,7 +99,7 @@ def _check_brackets(lines: list[str]) -> str | None:
     return None
 
 
-def _check_file(path: Path) -> str | None:
+def _check_file(*, path: Path) -> str | None:
     """Return an error message if *path* has an occam-pi structural
     error.
     """
@@ -144,7 +144,7 @@ def check_file(*, path: Path) -> bool:
 
 @click.command()
 @click.argument("filename")
-def main(filename: str) -> None:
+def main(*, filename: str) -> None:
     """Check syntax of the given Occam-pi golden file."""
     if not check_file(path=Path(filename)):
         sys.exit(1)

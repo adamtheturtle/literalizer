@@ -47,7 +47,7 @@ _NORMALIZE_AND_WRITE = """\
 """
 
 
-def _build_program(json_text: str) -> str:
+def _build_program(*, json_text: str) -> str:
     """Return a runnable Racket program literalized from *json_text*."""
     result = roundtrip_common.literalize_new_variable(
         language=Racket(),

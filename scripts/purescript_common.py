@@ -120,7 +120,7 @@ def _call_target_module() -> str:
     return result.code + "\n"
 
 
-def write_lint_environment(tmpdir: Path) -> list[Path]:
+def write_lint_environment(*, tmpdir: Path) -> list[Path]:
     """Write the native support modules to *tmpdir*.
 
     Returns the list of ``.purs`` paths to pass to ``purs compile``

@@ -102,7 +102,7 @@ def check_files(*, filenames: tuple[str, ...]) -> bool:
 
 @click.command()
 @click.argument("filenames", nargs=-1)
-def main(filenames: tuple[str, ...]) -> None:
+def main(*, filenames: tuple[str, ...]) -> None:
     """Type-check the given TypeScript golden files with probes."""
     if not check_files(filenames=filenames):
         sys.exit(1)

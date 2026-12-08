@@ -42,7 +42,7 @@ _RENAMING_CONSUMER = Path(__file__).with_name(
 )
 
 
-def _build_program(json_text: str) -> str:
+def _build_program(*, json_text: str) -> str:
     """Return a runnable JavaScript program literalized from
     *json_text*.
     """

@@ -70,6 +70,7 @@ def json_object(*, value: object) -> dict[str, JsonValue]:
 
 
 def input_for_capabilities(
+    *,
     capabilities: frozenset[RoundTripCapability],
 ) -> str:
     """Return the base corpus plus only explicitly supported groups."""
@@ -128,6 +129,7 @@ def _json_values_equal(*, left: JsonValue, right: JsonValue) -> bool:
 
 
 def verify(
+    *,
     label: str,
     produced_json: str,
     exclude_keys: tuple[str, ...],
@@ -166,7 +168,7 @@ def verify(
         sys.exit(1)
 
 
-def trim_keys(json_text: str, excluded_keys: tuple[str, ...]) -> str:
+def trim_keys(*, json_text: str, excluded_keys: tuple[str, ...]) -> str:
     """Return *json_text* with *excluded_keys* removed at the top level.
 
     Mirrors the round-trip ``verify`` exclusion: scripts whose backend
@@ -206,7 +208,7 @@ def literalize_new_variable(
     )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Step:
     """A subprocess to run inside the per-script tmpdir.
 

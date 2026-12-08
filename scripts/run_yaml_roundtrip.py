@@ -30,7 +30,7 @@ from scripts import roundtrip_common
 _LABEL = "YAML"
 
 
-def _build_document(json_text: str, *, variable_name: str | None) -> str:
+def _build_document(*, json_text: str, variable_name: str | None) -> str:
     """Return a YAML document literalized from *json_text*."""
     result = literalize(
         source=json_text,

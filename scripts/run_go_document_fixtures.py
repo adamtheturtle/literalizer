@@ -31,7 +31,10 @@ def _check(*, backend: str, executable: str, fixture: Path) -> None:
 
 @click.command()
 @click.argument("backend", type=click.Choice(choices=tuple(_TOOLS)))
-def main(backend: str) -> None:
+def main(
+    *,
+    backend: str,
+) -> None:
     """Validate the selected BACKEND's entire native corpus."""
     tool = _TOOLS[backend]
     executable = shutil.which(cmd=tool)

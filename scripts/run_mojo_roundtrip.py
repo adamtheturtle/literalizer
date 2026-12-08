@@ -84,7 +84,7 @@ _EXCLUDED_KEYS = (
 )
 
 
-def _mojo_string_literal(text: str) -> str:
+def _mojo_string_literal(*, text: str) -> str:
     """Return *text* as a double-quoted Mojo string literal."""
     escaped = text.replace("\\", "\\\\").replace('"', '\\"')
     return f'"{escaped}"'

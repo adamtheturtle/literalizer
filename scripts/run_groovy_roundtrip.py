@@ -25,7 +25,7 @@ _VAR_NAME = "myData"
 _LABEL = "Groovy"
 
 
-def _build_script(json_text: str) -> str:
+def _build_script(*, json_text: str) -> str:
     """Return a runnable Groovy script literalized from *json_text*."""
     result = roundtrip_common.literalize_new_variable(
         language=Groovy(),

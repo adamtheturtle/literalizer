@@ -51,7 +51,7 @@ _LABEL = "R"
 _EXCLUDED_KEYS = ("biginteger", "float_large_exponent", "empty_object")
 
 
-def _build_program(json_text: str) -> str:
+def _build_program(*, json_text: str) -> str:
     """Return a runnable R program literalized from *json_text*."""
     trimmed_json = roundtrip_common.trim_keys(
         json_text=json_text,

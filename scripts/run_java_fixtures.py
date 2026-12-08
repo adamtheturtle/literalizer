@@ -25,7 +25,10 @@ _HOST = Path(__file__).resolve().parents[1] / "CheckJavaSyntax.java"
     default=("11", "16"),
     show_default=True,
 )
-def main(releases: tuple[str, ...]) -> None:
+def main(
+    *,
+    releases: tuple[str, ...],
+) -> None:
     """Check selected releases with fatal warnings and native execution.
 
     LITERALIZER_LINT_CLASSPATH supplies supporting jars to the existing

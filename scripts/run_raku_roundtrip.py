@@ -29,7 +29,7 @@ _VAR_NAME = "my_data"
 _LABEL = "Raku"
 
 
-def _build_program(json_text: str) -> str:
+def _build_program(*, json_text: str) -> str:
     """Return a runnable Raku program literalized from *json_text*."""
     result = roundtrip_common.literalize_new_variable(
         language=Raku(),

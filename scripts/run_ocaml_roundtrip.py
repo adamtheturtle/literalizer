@@ -37,7 +37,7 @@ let () = print_string (Yojson.Safe.to_string my_data)
 """
 
 
-def _build_program(json_text: str) -> str:
+def _build_program(*, json_text: str) -> str:
     """Return a runnable OCaml program literalized from *json_text*."""
     result = roundtrip_common.literalize_new_variable(
         language=OCaml(json_type=OCaml.json_types.YOJSON_SAFE_T),

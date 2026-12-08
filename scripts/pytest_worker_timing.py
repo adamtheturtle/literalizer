@@ -43,7 +43,7 @@ def completion_tail(*, arrivals: Mapping[str, float]) -> float:
 
 
 def pytest_terminal_summary(
-    terminalreporter: pytest.TerminalReporter, config: pytest.Config
+    terminalreporter: pytest.TerminalReporter, config: pytest.Config, /
 ) -> None:
     """Summarize the report produced by pytest-timing for this run."""
     report_name: object = config.getoption(

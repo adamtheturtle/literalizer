@@ -47,7 +47,7 @@ _LABEL = "HCL"
 _EXCLUDED_KEYS = ("float_large_exponent",)
 
 
-def _build_document(json_text: str) -> str:
+def _build_document(*, json_text: str) -> str:
     """Return an HCL document literalized from *json_text*."""
     result = roundtrip_common.literalize_new_variable(
         language=Hcl(),

@@ -83,7 +83,7 @@ main =
 """
 
 
-def _build_main(json_text: str) -> str:
+def _build_main(*, json_text: str) -> str:
     """Return a runnable Elm port module literalized from *json_text*."""
     trimmed_json = roundtrip_common.trim_keys(
         json_text=json_text,
