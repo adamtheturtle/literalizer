@@ -59,7 +59,6 @@ from literalizer._language import (
     DatetimeFormatEnum,
     DeclarationStyleConfig,
     DictFormatConfig,
-    FileWrapperContext,
     FloatSpecialsMixin,
     FormatValueMixin,
     HeterogeneousBehavior,
@@ -73,6 +72,8 @@ from literalizer._language import (
     SetFormatConfig,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
+    WrapInFile,
     body_preamble_from_scalars,
     declares_binding,
     default_call_data_dependent_preamble,
@@ -107,7 +108,7 @@ from literalizer.exceptions import (
 
 
 @beartype
-def _reject_nan(data: Value) -> None:
+def _reject_nan(*, data: Value) -> None:
     """Reject NaN, which Nix cannot construct without an evaluation
     error.
     """
@@ -145,7 +146,7 @@ _NIX_KEYWORDS: frozenset[str] = frozenset(
 
 
 @beartype
-def _format_nix_sequence_entry(original: Value, item: str) -> str:
+def _format_nix_sequence_entry(original: Value, item: str, /) -> str:
     """Format a Nix list element, parenthesizing compound expressions.
 
     Nix list elements must be simple expressions.  Negative literals
@@ -159,13 +160,13 @@ def _format_nix_sequence_entry(original: Value, item: str) -> str:
 
 
 @beartype
-def _format_nix_string(value: str) -> str:
+def _format_nix_string(value: str, /) -> str:
     r"""Format a string for Nix using double-quote escaping.
 
     Escapes backslashes, double quotes, newlines, tabs, and dollar signs
     (to prevent ``${...}`` interpolation), then wraps in double quotes.
     """
-    return format_string_backslash_dollar(value=value)
+    return format_string_backslash_dollar(value)
 
 
 _format_nix_string_safe = reject_nul_string_formatter(
@@ -211,9 +212,7 @@ class _NixOrderedMapFormatConfig(OrderedMapFormatConfig):
 
 @beartype
 def _format_nix_dict_entry(
-    key: str,
-    _raw_value: Value,
-    formatted_value: str,
+    key: str, _raw_value: Value, formatted_value: str, /
 ) -> str:
     """Format a Nix attribute set entry as ``key = value;``."""
     return f"{key} = {formatted_value};"
@@ -598,7 +597,7 @@ class Nix(metaclass=LanguageCls):
     supported_ref_cases: ClassVar[frozenset[IdentifierCase]] = ALL_REF_CASES
 
     @staticmethod
-    def validate_spec_for_data(data: Value) -> None:
+    def validate_spec_for_data(data: Value, /) -> None:
         """Reject NaN while retaining valid infinity expressions."""
         _reject_nan(data=data)
 
@@ -609,7 +608,7 @@ class Nix(metaclass=LanguageCls):
     wrap_calls_with_declarations = default_wrap_calls_with_declarations
 
     @staticmethod
-    def sequence_binding_declarations(declarations: tuple[str, ...]) -> str:
+    def sequence_binding_declarations(*, declarations: tuple[str, ...]) -> str:
         """Chain Nix bindings as nested ``let`` blocks.
 
         Each Nix binding's ``bare_code`` has the shape
@@ -633,13 +632,11 @@ class Nix(metaclass=LanguageCls):
         chained_parts.append(declarations[-1])
         return "\n".join(chained_parts)
 
-    wrap_in_file: ClassVar["staticmethod[[str, FileWrapperContext], str]"] = (
-        wrap_in_file_noop_static
-    )
+    wrap_in_file: ClassVar[WrapInFile] = wrap_in_file_noop_static
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = unsupported_wrap_combined_in_file_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        unsupported_wrap_combined_in_file_static
+    )
 
     date_format: DateFormats = DateFormats.ISO
     datetime_format: DatetimeFormats = DatetimeFormats.ISO
@@ -712,7 +709,7 @@ class Nix(metaclass=LanguageCls):
         """
 
         @beartype
-        def format_i64(value: int) -> str:
+        def format_i64(value: int, /) -> str:
             """Render the signed minimum without C-family suffixes."""
             if value == I64_MIN:
                 return "(-9223372036854775807 - 1)"
@@ -852,7 +849,7 @@ class Nix(metaclass=LanguageCls):
         """Callable that formats a float value as a literal."""
 
         @beartype
-        def _format(value: float) -> str:
+        def _format(value: float, /) -> str:
             """Construct subnormal values from literals accepted by
             Nix.
             """

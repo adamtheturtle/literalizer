@@ -186,7 +186,7 @@ def _reject_record_lists_with_empty_siblings(data: Value, /) -> None:
 
 
 @beartype
-def _is_negative_zero(value: float) -> bool:
+def _is_negative_zero(*, value: float) -> bool:
     """Return whether *value* is IEEE negative zero."""
     return value == 0 and math.copysign(1, value) < 0
 
@@ -219,34 +219,34 @@ def _preserve_negative_zero(*, value: float, formatted: str) -> str:
 
 
 @beartype
-def _format_float_repr(value: float) -> str:
+def _format_float_repr(value: float, /) -> str:
     """Format a repr-style float without losing negative zero."""
     return _preserve_negative_zero(
         value=value,
-        formatted=format_float_repr(value=value),
+        formatted=format_float_repr(value),
     )
 
 
 @beartype
-def _format_float_scientific(value: float) -> str:
+def _format_float_scientific(value: float, /) -> str:
     """Format a scientific float without losing negative zero."""
     return _preserve_negative_zero(
         value=value,
-        formatted=format_float_scientific(value=value),
+        formatted=format_float_scientific(value),
     )
 
 
 @beartype
-def _format_float_fixed(value: float) -> str:
+def _format_float_fixed(value: float, /) -> str:
     """Format a fixed float without losing negative zero."""
     return _preserve_negative_zero(
         value=value,
-        formatted=format_float_fixed(value=value),
+        formatted=format_float_fixed(value),
     )
 
 
 @beartype
-def _format_string_multiline(value: str) -> str:
+def _format_string_multiline(value: str, /) -> str:
     r"""Format *value* as a Go raw string, with a safe fallback."""
     if (
         "`" in value
@@ -255,12 +255,12 @@ def _format_string_multiline(value: str) -> str:
         or "\ufeff" in value
         or _TRAILING_LINE_WHITESPACE.search(string=value) is not None
     ):
-        return _format_string_go(value=value)
+        return _format_string_go(value)
     return f"`{value}`"
 
 
 @beartype
-def _format_go_uint64_positive(value: int) -> str:
+def _format_go_uint64_positive(value: int, /) -> str:
     """Format a positive value outside signed 64-bit range as a Go
     ``uint64`` typed conversion.
 
@@ -324,7 +324,7 @@ def _go_call_preamble_stub(
 
 
 @beartype
-def _go_month_name(month: int) -> str:
+def _go_month_name(*, month: int) -> str:
     """Return the Go ``time.Month`` constant for a 1-based month
     number.
     """
@@ -345,7 +345,7 @@ def _go_month_name(month: int) -> str:
 
 
 @beartype
-def _format_date_go(value: dt.date) -> str:
+def _format_date_go(value: dt.date, /) -> str:
     """Format a date as a Go ``time.Date(...)`` call."""
     month = _go_month_name(month=value.month)
     return (
@@ -354,7 +354,7 @@ def _format_date_go(value: dt.date) -> str:
 
 
 @beartype
-def _format_datetime_go(value: dt.datetime) -> str:
+def _format_datetime_go(value: dt.datetime, /) -> str:
     """Format a datetime as a Go ``time.Date(...)`` call."""
     month = _go_month_name(month=value.month)
     nanoseconds = value.microsecond * 1000
@@ -379,7 +379,7 @@ def _format_datetime_go(value: dt.datetime) -> str:
 
 
 @beartype
-def _format_time_go(value: dt.time) -> str:
+def _format_time_go(value: dt.time, /) -> str:
     """Format a local time as a Go ``time.Time`` with a zero date."""
     nanoseconds = value.microsecond * 1000
     return (
@@ -389,7 +389,7 @@ def _format_time_go(value: dt.time) -> str:
 
 
 @beartype
-def _format_go_set_entry(_original: Value, item: str) -> str:
+def _format_go_set_entry(_original: Value, item: str, /) -> str:
     """Format a Go set entry as a map entry with empty struct value.
 
     Example: ``"apple"`` → ``"apple": struct{}{}``.
@@ -454,6 +454,7 @@ class _GoWidenedMapNarrowing:
 
 @beartype
 def _apply_go_nil_safe_declaration(
+    *,
     name: str,
     value: str,
     data: Value,
@@ -470,6 +471,7 @@ def _apply_go_nil_safe_declaration(
 
 @beartype
 def _nil_safe_declaration(
+    *,
     base_formatter: Callable[[str, str, Value, frozenset[enum.Enum]], str],
 ) -> Callable[[str, str, Value, frozenset[enum.Enum]], str]:
     """Wrap *base_formatter* so top-level ``nil`` gets a typed form.
@@ -481,10 +483,7 @@ def _nil_safe_declaration(
 
     @beartype
     def _format(
-        name: str,
-        value: str,
-        data: Value,
-        modifiers: frozenset[enum.Enum],
+        name: str, value: str, data: Value, modifiers: frozenset[enum.Enum], /
     ) -> str:
         """Delegate to module-level implementation."""
         return _apply_go_nil_safe_declaration(
@@ -803,7 +802,7 @@ class Go(metaclass=LanguageCls):
             )
         )
 
-        def __call__(self, default_type: str) -> SetFormatConfig:
+        def __call__(self, *, default_type: str) -> SetFormatConfig:
             """Create a set format config for the given type."""
             return self.value(default_type)
 
@@ -893,6 +892,7 @@ class Go(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -1028,7 +1028,7 @@ class Go(metaclass=LanguageCls):
         NON_KEBAB_REF_CASES
     )
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Reject Go format/data combinations that cannot type-check."""
         if (
             self.heterogeneous_strategy
@@ -1053,6 +1053,7 @@ class Go(metaclass=LanguageCls):
 
     @staticmethod
     def wrap_in_file(
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -1070,6 +1071,7 @@ class Go(metaclass=LanguageCls):
 
     @staticmethod
     def wrap_combined_in_file(
+        *,
         declaration: str,
         assignment: str,
         context: FileWrapperContext,
@@ -1429,7 +1431,7 @@ class Go(metaclass=LanguageCls):
         record_preamble = self._record_strategy.preamble
 
         @beartype
-        def _preamble(data: Value) -> tuple[str, ...]:
+        def _preamble(data: Value, /) -> tuple[str, ...]:
             """Add ``math`` only when negative zero needs it."""
             math_preamble: tuple[str, ...]
             if _data_has_negative_zero(data=data):

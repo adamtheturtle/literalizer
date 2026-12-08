@@ -203,7 +203,7 @@ def _render_wrapped_call(
     return _call_fixture_contents(code=result.code, spec=spec, config=config)
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class _CallWithDeclarations:
     """Result of literalizing ref declarations and a call together."""
 
@@ -212,7 +212,7 @@ class _CallWithDeclarations:
     stub_argument_values: Sequence[ParsedValue]
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class _RefDeclaration:
     """A caller declaration and the actual calls used to seed it."""
 

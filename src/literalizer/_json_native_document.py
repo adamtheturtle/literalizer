@@ -339,8 +339,9 @@ class _JsonNativeRenderer:
 @beartype
 def format_json_native_document_fast(
     language: Language,
-    data: Value,
+    /,
     *,
+    data: Value,
     line_prefix: str,
     include_delimiters: bool,
     collection_layout: CollectionLayout,

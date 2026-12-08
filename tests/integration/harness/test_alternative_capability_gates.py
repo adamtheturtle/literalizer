@@ -32,7 +32,7 @@ def _selected(
     ids=["single", "union"],
 )
 def test_authored_alternatives_intersect_required_gates(
-    tmp_path: Path, flags: tuple[str, ...]
+    *, tmp_path: Path, flags: tuple[str, ...]
 ) -> None:
     """Loading a manifest must retain alternatives and use their union."""
     _ = (tmp_path / "input.json").write_text(data="true\n", encoding="utf-8")

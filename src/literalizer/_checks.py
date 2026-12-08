@@ -46,7 +46,7 @@ from literalizer.exceptions import (
 _C0_UPPER_BOUND = 0x20
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class _SequenceShape:
     """The nested lengths which determine a sequence type."""
 
@@ -214,7 +214,7 @@ def _sequence_shape(
             [
                 item
                 for _, item in sorted(
-                    value.items(), key=lambda pair: str(object=pair[0])
+                    value.items(), key=lambda pair, /: str(object=pair[0])
                 )
             ]
             if is_record
@@ -1455,7 +1455,7 @@ def _fill_nested_empty_map_siblings(
                     _fill_nested_empty_map_siblings(maps=nested_maps)
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class _NestedMapFamily:
     """A collection kind and the scalar family of its contents."""
 
@@ -1904,7 +1904,7 @@ def _check_data(
 
 
 @beartype
-def _path_key(key: Scalar) -> str | int:
+def _path_key(*, key: Scalar) -> str | int:
     """Return a stable public path component for a mapping key."""
     if isinstance(key, (str, int)) and not isinstance(key, bool):
         return key

@@ -81,6 +81,7 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
     body_preamble_from_scalars,
     declares_binding,
     default_call_data_dependent_preamble,
@@ -140,7 +141,7 @@ _constructor_target: Callable[[str], str] = _format_constructor_target
 
 
 @beartype
-def _format_datetime_elixir(value: dt.datetime) -> str:
+def _format_datetime_elixir(value: dt.datetime, /) -> str:
     """Format a datetime as an Elixir sigil.
 
     Uses ``~U`` for timezone-aware datetimes (converted to UTC, since
@@ -158,7 +159,7 @@ def _format_datetime_elixir(value: dt.datetime) -> str:
 
 
 @beartype
-def _elixir_param(name: str) -> str:
+def _elixir_param(*, name: str) -> str:
     """Return *name* prefixed with ``_`` unless it already starts with one."""
     if name.startswith("_"):
         return name
@@ -166,7 +167,7 @@ def _elixir_param(name: str) -> str:
 
 
 @beartype
-def _elixir_params(params: Sequence[str]) -> tuple[str, ...]:
+def _elixir_params(*, params: Sequence[str]) -> tuple[str, ...]:
     """Return distinct ignored-variable names for stub parameters."""
     ignored = tuple(_elixir_param(name=param) for param in params)
     counts = Counter(ignored)
@@ -649,6 +650,7 @@ class Elixir(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -788,6 +790,7 @@ class Elixir(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -825,6 +828,7 @@ class Elixir(metaclass=LanguageCls):
 
     def wrap_call_variable_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -851,9 +855,9 @@ class Elixir(metaclass=LanguageCls):
         parts.append("end")
         return "\n".join(parts)
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = unsupported_wrap_combined_in_file_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        unsupported_wrap_combined_in_file_static
+    )
 
     date_format: DateFormats = DateFormats.ELIXIR
     datetime_format: DatetimeFormats = DatetimeFormats.ISO

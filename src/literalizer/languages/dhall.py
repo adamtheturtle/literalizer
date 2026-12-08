@@ -74,6 +74,7 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
     body_preamble_from_scalars,
     declares_binding,
     default_call_data_dependent_preamble,
@@ -183,7 +184,7 @@ _dhall_narrowed_empty_form = make_narrowed_empty_form(
 
 
 @beartype
-def _format_dhall_integer(value: int) -> str:
+def _format_dhall_integer(value: int, /) -> str:
     """Format an integer for Dhall.
 
     Dhall distinguishes ``Natural`` (non-negative, no prefix) from
@@ -196,7 +197,7 @@ def _format_dhall_integer(value: int) -> str:
 
 
 @beartype
-def _format_dhall_string(value: str) -> str:
+def _format_dhall_string(value: str, /) -> str:
     r"""Format a string for Dhall using backslash escaping.
 
     Escapes backslashes, double quotes, dollar signs (Dhall uses
@@ -255,9 +256,7 @@ class _DhallOrderedMapFormatConfig(OrderedMapFormatConfig):
 
 @beartype
 def _format_dhall_dict_entry(
-    key: str,
-    _raw_value: Value,
-    formatted_value: str,
+    key: str, _raw_value: Value, formatted_value: str, /
 ) -> str:
     """Format a Dhall record entry as ``key = value``."""
     return f"{key} = {formatted_value}"
@@ -361,7 +360,7 @@ _DHALL_STRING_RE = re.compile(pattern=r'"(?:[^"\\]|\\.)*"')
 
 
 @beartype
-def _dhall_validate_call_stmt(call_expr: str) -> None:
+def _dhall_validate_call_stmt(*, call_expr: str) -> None:
     """Raise :exc:`~literalizer.exceptions.CallArgNotSupportedError` for
     call expressions that cannot be represented as valid Dhall.
 
@@ -563,14 +562,14 @@ def _build_union_type_behavior(
     """UNION_TYPE strategy: wrap scalars and skip scalar checks."""
 
     @beartype
-    def _compute(data: Value) -> frozenset[int]:
+    def _compute(data: Value, /) -> frozenset[int]:
         """Return container ids whose scalar children should wrap."""
         return collect_heterogeneous_container_ids(
             data=data
         ) | collect_sibling_map_wrap_ids(data=data)
 
     @beartype
-    def _wrap(raw_value: Scalar, formatted: str) -> str:
+    def _wrap(raw_value: Scalar, formatted: str, /) -> str:
         """Wrap a scalar as ``{union_name}.{Variant} payload``."""
         signature = _dhall_variant_for_scalar(
             value=raw_value,
@@ -1075,7 +1074,7 @@ class Dhall(metaclass=LanguageCls):
         NON_KEBAB_REF_CASES
     )
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Reject container alternatives the scalar union cannot
         encode.
         """
@@ -1086,6 +1085,7 @@ class Dhall(metaclass=LanguageCls):
 
     @staticmethod
     def wrap_in_file(
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -1109,9 +1109,9 @@ class Dhall(metaclass=LanguageCls):
             wrapped += "\nin {=}"
         return wrapped
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = unsupported_wrap_combined_in_file_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        unsupported_wrap_combined_in_file_static
+    )
 
     date_format: DateFormats = DateFormats.ISO
     datetime_format: DatetimeFormats = DatetimeFormats.ISO
@@ -1293,7 +1293,7 @@ class Dhall(metaclass=LanguageCls):
         """
 
         @beartype
-        def _wrap(stmt: str) -> str:
+        def _wrap(stmt: str, /) -> str:
             """Validate *call_expr* then wrap it as a ``let _ =``
             binding.
             """
@@ -1304,6 +1304,7 @@ class Dhall(metaclass=LanguageCls):
 
     def wrap_calls_with_declarations(
         self,
+        *,
         declarations: tuple[str, ...],
         calls: str,
         context: FileWrapperContext,
@@ -1356,7 +1357,7 @@ class Dhall(metaclass=LanguageCls):
         """Configuration for the chosen sequence format."""
 
         @beartype
-        def _narrowed_empty_form(siblings: Sequence[list[Value]]) -> str:
+        def _narrowed_empty_form(siblings: Sequence[list[Value]], /) -> str:
             """Keep the scalar union type used by populated siblings."""
             if (
                 self.heterogeneous_strategy

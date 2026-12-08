@@ -13,8 +13,9 @@ from literalizer._types import Value
 # pylint: disable-next=useless-return
 def format_document_fast(
     language: object,
-    data: Value,
+    /,
     *,
+    data: Value,
     line_prefix: str,
     include_delimiters: bool,
     collection_layout: CollectionLayout,

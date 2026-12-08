@@ -17,6 +17,7 @@ from tests.integration.language_specs import sorted_languages
 
 
 def test_golden_batches_preserve_every_rendering_in_order(
+    *,
     cases_dir: Path,
 ) -> None:
     """Batching neither drops nor duplicates scenarios or their

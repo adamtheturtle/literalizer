@@ -24,6 +24,7 @@ from .record_snapshot_cases import (
     ids=[case.name for case in RECORD_SNAPSHOT_CASES],
 )
 def test_record_snapshot_golden(
+    *,
     case: RecordSnapshotCase,
     cases_dir: Path,
     file_regression: FileRegressionFixture,

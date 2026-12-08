@@ -43,7 +43,7 @@ from .rejection_manifests import (
 class SequenceTypeAnnotation(Protocol):
     """The direct type-annotation operation declared by an option enum."""
 
-    def format_type_annotation(self, element_type: str, length: int) -> str:
+    def format_type_annotation(self, element_type: str, length: int, /) -> str:
         """Return the annotation or refuse an incompatible sequence
         shape.
         """

@@ -74,7 +74,6 @@ from literalizer._language import (
     DatetimeFormatEnum,
     DeclarationStyleConfig,
     DictFormatConfig,
-    FileWrapperContext,
     FloatSpecialsMixin,
     FormatValueMixin,
     HeterogeneousBehavior,
@@ -93,6 +92,8 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
+    WrapInFile,
     body_preamble_from_scalars,
     date_scalar_preamble,
     default_call_data_dependent_preamble,
@@ -157,7 +158,7 @@ _format_string_backslash = make_backslash_string_formatter(
 
 
 @beartype
-def _format_string_raw(value: str) -> str:
+def _format_string_raw(value: str, /) -> str:
     r"""Format a string as a Python raw string literal.
 
     Backslashes are kept verbatim. When the value contains no double
@@ -179,21 +180,21 @@ def _format_string_raw(value: str) -> str:
         or has_bidi_formatting_character(value=value)
         or _TRAILING_LINE_WHITESPACE.search(string=value) is not None
     ):
-        return _format_string_double(value=value)
+        return _format_string_double(value)
     stripped = value.rstrip("\\")
     trailing_backslashes = len(value) - len(stripped)
     if trailing_backslashes % 2 == 1:
-        return _format_string_backslash(value=value)
+        return _format_string_backslash(value)
     has_newline = "\n" in value
     if '"' not in value and not has_newline:
         return f'r"{value}"'
     if "'''" not in value:
         return f"r'''{value}'''"
-    return _format_string_backslash(value=value)
+    return _format_string_backslash(value)
 
 
 @beartype
-def _format_string_multiline(value: str) -> str:
+def _format_string_multiline(value: str, /) -> str:
     r"""Format *value* as an exact Python triple-quoted string.
 
     The opening line continuation puts the contents on a new source line
@@ -265,7 +266,7 @@ def _format_datetime_python(
 
 
 @beartype
-def _format_time_python(value: dt.time) -> str:
+def _format_time_python(value: dt.time, /) -> str:
     """Format a time as a Python ``datetime.time(...)`` constructor
     call.
     """
@@ -281,7 +282,7 @@ def _format_time_python(value: dt.time) -> str:
 
 
 @beartype
-def _format_bytes_python(value: bytes) -> str:
+def _format_bytes_python(value: bytes, /) -> str:
     """Format bytes as a Python ``bytes`` literal."""
     return repr(value)
 
@@ -465,19 +466,19 @@ class _PythonTypeDependencies(str):
 
 
 @beartype
-def _join_union_pipe(types: list[str]) -> str:
+def _join_union_pipe(types: list[str], /) -> str:
     """Join *types* with ``|`` (Python 3.10+ union syntax)."""
     return " | ".join(types)
 
 
 @beartype
-def _join_union_typing(types: list[str]) -> str:
+def _join_union_typing(types: list[str], /) -> str:
     """Join *types* as ``Union[...]`` (Python 3.8-compatible)."""
     return f"Union[{', '.join(types)}]"
 
 
 @beartype
-def _none_last_sort_key(type_name: str) -> bool:
+def _none_last_sort_key(type_name: str, /) -> bool:
     """Return a sort key that orders ``None`` after every other type
     name.
     """
@@ -1528,6 +1529,7 @@ class Python(metaclass=LanguageCls):
                     value: str,
                     data: Value,
                     modifiers: frozenset[enum.Enum],
+                    /,
                 ) -> str:
                     """Adapt the inline-hint declaration to the positional
                     formatter interface.
@@ -1562,6 +1564,7 @@ class Python(metaclass=LanguageCls):
                 value: str,
                 data: Value,
                 modifiers: frozenset[enum.Enum],
+                /,
             ) -> str:
                 """Adapt the variable declaration to the positional
                 formatter interface.
@@ -1667,6 +1670,7 @@ class Python(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -1839,13 +1843,11 @@ class Python(metaclass=LanguageCls):
 
     wrap_calls_with_declarations = default_wrap_calls_with_declarations
 
-    wrap_in_file: ClassVar["staticmethod[[str, FileWrapperContext], str]"] = (
-        wrap_in_file_noop_static
-    )
+    wrap_in_file: ClassVar[WrapInFile] = wrap_in_file_noop_static
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = wrap_combined_in_file_noop_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        wrap_combined_in_file_noop_static
+    )
 
     date_format: DateFormats = DateFormats.PYTHON
     datetime_format: DatetimeFormats = DatetimeFormats.PYTHON
@@ -2214,7 +2216,7 @@ class Python(metaclass=LanguageCls):
             """
             nonlocal requires_union
             requires_union = True
-            return _join_union_typing(types=types)
+            return _join_union_typing(types)
 
         code = _python_type_hint(
             data=data,

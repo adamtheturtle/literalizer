@@ -118,7 +118,7 @@ I64_MAX = 2**63 - 1
 
 
 @beartype
-def _int_needs_widening(items: list[Value]) -> bool:
+def _int_needs_widening(*, items: list[Value]) -> bool:
     """Return ``True`` if any int in *items* is outside i32 range."""
     return any(
         isinstance(item, int)
@@ -129,7 +129,7 @@ def _int_needs_widening(items: list[Value]) -> bool:
 
 
 @beartype
-def _int_needs_beyond_i64(items: list[Value]) -> bool:
+def _int_needs_beyond_i64(*, items: list[Value]) -> bool:
     """Return ``True`` if any int in *items* is outside i64 range."""
     return any(
         isinstance(item, int)
@@ -140,7 +140,7 @@ def _int_needs_beyond_i64(items: list[Value]) -> bool:
 
 
 @beartype
-def int_widening_tier(items: list[Value]) -> type[object] | None:
+def int_widening_tier(*, items: list[Value]) -> type[object] | None:
     """Return :class:`BeyondI64`, :class:`WideInt`, or ``None``.
 
     ``None`` when *items* is empty, contains a non-int (including
@@ -172,6 +172,7 @@ class _Collected:
 
 @beartype
 def _collect_element_types(
+    *,
     items: list[Value],
 ) -> _Collected | None:
     """Collect element types for ``items`` or signal hard inference
@@ -233,6 +234,7 @@ def _resolve_single_type(
 
 @beartype
 def _unify_element_types(
+    *,
     element_types: set[type[object] | ListType],
 ) -> type[object] | ListType | None:
     """Unify compatible scalar or recursively nested list types."""
@@ -280,6 +282,7 @@ def infer_dict_type(*, values: list[Value]) -> DictType:
 
 @beartype
 def infer_element_type(
+    *,
     items: list[Value],
 ) -> type[object] | ListType | DictType | None:
     """Infer the common element type from a list of values.
@@ -420,7 +423,7 @@ def _shapes_with_sibling_list_instances(
     result: set[RecordShape] = set()
 
     @beartype
-    def walk(node: Value) -> None:
+    def walk(*, node: Value) -> None:
         """Record shapes with two or more instances in one list."""
         match node:
             case dict():
@@ -553,7 +556,7 @@ def _ordered_unique_shapes(
     seen: set[RecordShape] = set()
 
     @beartype
-    def walk(node: Value) -> None:
+    def walk(*, node: Value) -> None:
         """Walk *node* and append each newly-seen raw shape."""
         match node:
             case dict():
@@ -605,7 +608,7 @@ def _partition_shapes_by_shared_keys(
     parent = list(range(len(raw_shapes)))
 
     @beartype
-    def find(index: int) -> int:
+    def find(*, index: int) -> int:
         """Return the root index for *index* in the union-find."""
         while parent[index] != index:
             grandparent: int = parent[parent[index]]
@@ -614,7 +617,7 @@ def _partition_shapes_by_shared_keys(
         return index
 
     @beartype
-    def union(left: int, right: int) -> None:
+    def union(*, left: int, right: int) -> None:
         """Merge the groups containing *left* and *right*."""
         root_left = find(index=left)
         root_right = find(index=right)
@@ -639,12 +642,12 @@ def _partition_shapes_by_shared_keys(
 
 
 @beartype
-def _key_position(key: str, *, key_order: Mapping[str, int]) -> int:
+def _key_position(key: str, /, *, key_order: Mapping[str, int]) -> int:
     """Return the document-order position of *key* in *key_order*."""
     return key_order[key]
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class SetMemberSortKey:
     """Sort set members by type and then by displayed representation."""
 
@@ -660,7 +663,7 @@ class SetMemberSortKey:
 
 
 @beartype
-def set_sort_key(value: Value) -> SetMemberSortKey:
+def set_sort_key(value: Value, /) -> SetMemberSortKey:
     """Return the deterministic rendering order key for a set member.
 
     Members sort by type name and then by ``repr`` so that mixed-type

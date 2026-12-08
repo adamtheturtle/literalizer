@@ -60,7 +60,6 @@ from literalizer._language import (
     DatetimeFormatEnum,
     DeclarationStyleConfig,
     DictFormatConfig,
-    FileWrapperContext,
     FloatSpecialsMixin,
     FormatValueMixin,
     HeterogeneousBehavior,
@@ -78,6 +77,8 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
+    WrapInFile,
     body_preamble_from_scalars,
     date_scalar_preamble,
     declares_binding,
@@ -148,27 +149,27 @@ _format_string_multiline_fallback = make_backslash_string_formatter(
 
 
 @beartype
-def _format_string_single(value: str) -> str:
+def _format_string_single(value: str, /) -> str:
     """Fall back when a single-quoted source literal is not exact."""
     if "\0" in value or "\r" in value:
-        return _format_string_double(value=value)
+        return _format_string_double(value)
     return format_string_backslash_single_minimal(value=value)
 
 
 @beartype
-def _format_string_multiline(value: str) -> str:
+def _format_string_multiline(value: str, /) -> str:
     r"""Format *value* as a non-interpolating multiline Ruby literal."""
     if (
         "\r" in value
         or "\0" in value
         or _TRAILING_LINE_WHITESPACE.search(string=value) is not None
     ):
-        return _format_string_multiline_fallback(value=value)
+        return _format_string_multiline_fallback(value)
     return format_string_backslash_single_minimal(value=value)
 
 
 @beartype
-def _to_pascal_case(name: str) -> str:
+def _to_pascal_case(name: str, /) -> str:
     """Convert *name* to PascalCase."""
     return IdentifierCase.PASCAL.convert(name=name)
 
@@ -221,7 +222,7 @@ def _ruby_call_stub(
 
 
 @beartype
-def _format_date_ruby_short(value: dt.date) -> str:
+def _format_date_ruby_short(value: dt.date, /) -> str:
     """Use Ruby's default calendar only on or after its reform date."""
     calendar = ", Date::GREGORIAN"
     if (value.year, value.month, value.day) >= (1582, 10, 15):
@@ -230,7 +231,7 @@ def _format_date_ruby_short(value: dt.date) -> str:
 
 
 @beartype
-def _format_datetime_ruby(value: dt.datetime) -> str:
+def _format_datetime_ruby(value: dt.datetime, /) -> str:
     """Format a datetime as a Ruby Time constructor call.
 
     UTC-aware datetimes use ``Time.utc``. Datetimes with a non-UTC
@@ -651,6 +652,7 @@ class Ruby(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -785,13 +787,11 @@ class Ruby(metaclass=LanguageCls):
 
     wrap_calls_with_declarations = default_wrap_calls_with_declarations
 
-    wrap_in_file: ClassVar["staticmethod[[str, FileWrapperContext], str]"] = (
-        wrap_in_file_noop_static
-    )
+    wrap_in_file: ClassVar[WrapInFile] = wrap_in_file_noop_static
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = wrap_combined_in_file_noop_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        wrap_combined_in_file_noop_static
+    )
 
     date_format: DateFormats = DateFormats.RUBY
     datetime_format: DatetimeFormats = DatetimeFormats.RUBY

@@ -81,14 +81,14 @@ def is_tuple_eligible(*, value: list[Value]) -> bool:
     return len(buckets) > 1
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _TupleElementShape:
     """Types of elements in order for a native tuple."""
 
     element_types: tuple[str, ...]
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _ListElementShape:
     """Distinct element types in a native list."""
 
@@ -240,7 +240,7 @@ def build_tuple_strategy(
     """
 
     @beartype
-    def _tuple_aware_field_type(request: RecordFieldType) -> str:
+    def _tuple_aware_field_type(request: RecordFieldType, /) -> str:
         """Type a tuple-eligible record field via *tuple_renderer*;
         defer every other field to *record_renderer*.
         """

@@ -7,7 +7,7 @@ from typing import Protocol, runtime_checkable
 class YamlParser(Protocol):
     """The load operation exposed by the YAML parser."""
 
-    def load(self, stream: object) -> object:
+    def load(self, *, stream: object) -> object:
         """Load one YAML document."""
         raise NotImplementedError
 

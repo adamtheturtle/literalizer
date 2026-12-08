@@ -67,7 +67,6 @@ from literalizer._language import (
     DatetimeFormatEnum,
     DeclarationStyleConfig,
     DictFormatConfig,
-    FileWrapperContext,
     FloatSpecialsMixin,
     FormatValueMixin,
     HeterogeneousBehavior,
@@ -84,6 +83,8 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
+    WrapInFile,
     body_preamble_from_scalars,
     date_scalar_preamble,
     default_call_data_dependent_preamble,
@@ -119,31 +120,31 @@ _PERL_MAX_NUMERIC_TOKEN_LENGTH = 250
 
 
 @beartype
-def _format_perl_float_fixed(value: float) -> str:
+def _format_perl_float_fixed(value: float, /) -> str:
     """Keep tiny fixed-point values within Perl's token limit."""
-    rendered = format_float_fixed(value=value)
+    rendered = format_float_fixed(value)
     if len(rendered) > _PERL_MAX_NUMERIC_TOKEN_LENGTH:
-        return format_float_scientific(value=value)
+        return format_float_scientific(value)
     return rendered
 
 
 @beartype
-def _format_perl_string_multiline(value: str) -> str:
+def _format_perl_string_multiline(value: str, /) -> str:
     r"""Format *value* as a non-interpolating multiline Perl literal."""
     if (
         "\r" in value
         or "\0" in value
         or _TRAILING_LINE_WHITESPACE.search(string=value) is not None
     ):
-        return _format_perl_string_double(value=value)
+        return _format_perl_string_double(value)
     return format_string_backslash_single_minimal(value=value)
 
 
 @beartype
-def _format_perl_string_single(value: str) -> str:
+def _format_perl_string_single(value: str, /) -> str:
     """Fall back when a single-quoted source literal is not exact."""
     if "\0" in value or "\r" in value:
-        return _format_perl_string_double(value=value)
+        return _format_perl_string_double(value)
     return format_string_backslash_single_minimal(value=value)
 
 
@@ -202,7 +203,7 @@ def _perl_math_bigfloat_preamble(data: Value, /) -> tuple[str, ...]:
 
 
 @beartype
-def _format_perl_math_bigint_literal(value: int) -> str:
+def _format_perl_math_bigint_literal(value: int, /) -> str:
     """Format an integer as a Perl ``Math::BigInt->new("...")`` call.
 
     Used by the ``MATH_BIG_INT`` integer-width strategy for values
@@ -227,7 +228,7 @@ def _perl_math_bigint_preamble(data: Value, /) -> tuple[str, ...]:
 
 
 @beartype
-def _format_perl_string_double(value: str) -> str:
+def _format_perl_string_double(value: str, /) -> str:
     r"""Perl double-quoted string with non-ASCII escaped as ``\x{...}``.
 
     Without this, a non-ASCII character is emitted as its raw UTF-8
@@ -237,7 +238,7 @@ def _format_perl_string_double(value: str) -> str:
     of source-file encoding.
     """
     base = (
-        format_string_backslash(value=value)
+        format_string_backslash(value)
         .replace("$", r"\$")
         .replace("@", r"\@")
         .replace("\0", r"\x{0}")
@@ -254,7 +255,7 @@ def _format_perl_string_double(value: str) -> str:
 
 
 @beartype
-def _format_perl_string_double_utf8(value: str) -> str:
+def _format_perl_string_double_utf8(value: str, /) -> str:
     r"""Perl double-quoted string with non-ASCII emitted literally.
 
     Paired with a ``use utf8;`` preamble (see
@@ -264,7 +265,7 @@ def _format_perl_string_double_utf8(value: str) -> str:
     author would write in a UTF-8 source file.
     """
     return (
-        format_string_backslash(value=value)
+        format_string_backslash(value)
         .replace("$", r"\$")
         .replace("@", r"\@")
         .replace("\0", r"\x{0}")
@@ -303,7 +304,7 @@ def _perl_use_utf8_preamble(data: Value, /) -> tuple[str, ...]:
 
 
 @beartype
-def _format_datetime_perl(value: dt.datetime) -> str:
+def _format_datetime_perl(value: dt.datetime, /) -> str:
     """Format a datetime as a Perl ``DateTime`` constructor."""
     if value.tzinfo is not None:
         value = normalize_datetime_utc(value=value, language_name="Perl")
@@ -735,6 +736,7 @@ class Perl(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -873,7 +875,7 @@ class Perl(metaclass=LanguageCls):
     )
 
     @staticmethod
-    def validate_spec_for_data(data: Value) -> None:
+    def validate_spec_for_data(data: Value, /) -> None:
         """Reject mapping keys that collapse in Perl hashes."""
         reject_stringified_dict_key_collisions(
             data=data,
@@ -887,13 +889,11 @@ class Perl(metaclass=LanguageCls):
 
     wrap_calls_with_declarations = default_wrap_calls_with_declarations
 
-    wrap_in_file: ClassVar["staticmethod[[str, FileWrapperContext], str]"] = (
-        wrap_in_file_noop_static
-    )
+    wrap_in_file: ClassVar[WrapInFile] = wrap_in_file_noop_static
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = wrap_combined_in_file_noop_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        wrap_combined_in_file_noop_static
+    )
 
     date_format: DateFormats = DateFormats.PERL
     datetime_format: DatetimeFormats = DatetimeFormats.PERL
@@ -1120,7 +1120,7 @@ class Perl(metaclass=LanguageCls):
         formatter = self.float_format
 
         @beartype
-        def format_numeric_float(value: float) -> str:
+        def format_numeric_float(value: float, /) -> str:
             """Force Perl to retain the value's numeric identity."""
             if value == 0.0 and math.copysign(1.0, value) < 0:
                 return formatter(value)

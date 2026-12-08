@@ -71,6 +71,7 @@ from literalizer._language import (
     SetFormatConfig,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
     body_preamble_from_scalars,
     declares_binding,
     default_call_data_dependent_preamble,
@@ -551,7 +552,7 @@ class Hcl(metaclass=LanguageCls):
     )
 
     @staticmethod
-    def validate_spec_for_data(data: Value) -> None:
+    def validate_spec_for_data(data: Value, /) -> None:
         """Reject data this target cannot represent as written.
 
         HCL normalizes its source to NFC by specification, so a value
@@ -575,7 +576,7 @@ class Hcl(metaclass=LanguageCls):
         """
 
         @beartype
-        def _validate(value: Value) -> None:
+        def _validate(value: Value, /) -> None:
             """Reject an argument this target would normalize."""
             reject_non_nfc_strings(data=value, language_name="Hcl")
 
@@ -587,6 +588,7 @@ class Hcl(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -627,9 +629,9 @@ class Hcl(metaclass=LanguageCls):
             body_preamble=body_preamble,
         )
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = unsupported_wrap_combined_in_file_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        unsupported_wrap_combined_in_file_static
+    )
 
     date_format: DateFormats = DateFormats.ISO
     datetime_format: DatetimeFormats = DatetimeFormats.ISO

@@ -74,7 +74,7 @@ def _comment_lines(*, token: _Token) -> tuple[str, ...]:
     return tuple(line.strip() for line in text.splitlines())
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _CommentGroup:
     """Inline text and separately placed comment lines."""
 

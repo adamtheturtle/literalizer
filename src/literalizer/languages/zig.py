@@ -147,7 +147,7 @@ def _zig_discard_call_result(call: str, /) -> str:
 
 
 @beartype
-def _format_date_zig(value: dt.date) -> str:
+def _format_date_zig(value: dt.date, /) -> str:
     """Format a date as epoch seconds (midnight UTC)."""
     midnight = dt.datetime(
         year=value.year,
@@ -160,6 +160,7 @@ def _format_date_zig(value: dt.date) -> str:
 
 @beartype
 def _make_zig_integer_formatter(
+    *,
     base: Callable[[int], str],
 ) -> Callable[[int], str]:
     """Return a Zig formatter bounded by its native ``u64`` maximum.
@@ -170,7 +171,7 @@ def _make_zig_integer_formatter(
     """
 
     @beartype
-    def _format(value: int) -> str:
+    def _format(value: int, /) -> str:
         """Format *value*, rejecting positive values beyond ``u64``."""
         if value > U64_MAX:
             msg = (
@@ -643,7 +644,7 @@ _CALL_LITERAL_SYNTAX = CallLiteralSyntax(
 
 
 @beartype
-def _format_zig_call_assignment(name: str, value: str, _data: Value) -> str:
+def _format_zig_call_assignment(name: str, value: str, _data: Value, /) -> str:
     """Format a Zig reassignment binding a call result.
 
     The call-expression counterpart of
@@ -712,7 +713,7 @@ _STD_JSON_BODY_PREAMBLE: tuple[str, ...] = (
 
 
 @beartype
-def _format_zig_json_entry(original: Value, formatted: str) -> str:
+def _format_zig_json_entry(original: Value, formatted: str, /) -> str:
     """Preserve rendered containers and references, parsing other values.
 
     A set cannot contain a reference marker; parsing it retains the JSON
@@ -823,7 +824,7 @@ _STD_JSON_ORDERED_MAP_CONFIG = OrderedMapFormatConfig(
 
 
 @beartype
-def _zig_parse_expression(data: Value) -> str:
+def _zig_parse_expression(*, data: Value) -> str:
     """Render a ``std.json.parseFromSlice(...) catch unreachable`` call.
 
     ``catch unreachable`` (rather than ``try``) keeps the enclosing
@@ -852,24 +853,18 @@ def _zig_parse_expression(data: Value) -> str:
 
 @beartype
 def _format_zig_json_declaration(
-    name: str,
-    value: str,
-    data: Value,
-    _modifiers: frozenset[enum.Enum],
+    name: str, value: str, data: Value, _modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Bind a JSON value while retaining rendered reference
     expressions.
     """
-    formatted_json = _format_zig_json_entry(original=data, formatted=value)
+    formatted_json = _format_zig_json_entry(data, value)
     return f"const {name} = {formatted_json};"
 
 
 @beartype
 def _format_zig_json_var_declaration(
-    name: str,
-    value: str,
-    data: Value,
-    _modifiers: frozenset[enum.Enum],
+    name: str, value: str, data: Value, _modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Format a mutable JSON value binding preserving rendered references.
 
@@ -877,24 +872,22 @@ def _format_zig_json_var_declaration(
     with a subsequent assignment (the ``combined`` variable form); a
     plain ``const`` cannot be reassigned.
     """
-    formatted_json = _format_zig_json_entry(original=data, formatted=value)
+    formatted_json = _format_zig_json_entry(data, value)
     return f"var {name}: std.json.Value = {formatted_json};"
 
 
 @beartype
-def _format_zig_json_assignment(name: str, value: str, data: Value) -> str:
+def _format_zig_json_assignment(name: str, value: str, data: Value, /) -> str:
     """Assign a JSON value while retaining rendered reference
     expressions.
     """
-    return (
-        f"{name} = {_format_zig_json_entry(original=data, formatted=value)};"
-    )
+    return f"{name} = {_format_zig_json_entry(data, value)};"
 
 
 @beartype
-def _format_zig_json_call_arg(raw_value: Value, formatted: str) -> str:
+def _format_zig_json_call_arg(raw_value: Value, formatted: str, /) -> str:
     """Format a direct call argument as a ``std.json.Value`` literal."""
-    return _format_zig_json_entry(original=raw_value, formatted=formatted)
+    return _format_zig_json_entry(raw_value, formatted)
 
 
 @beartype
@@ -1182,6 +1175,7 @@ class Zig(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -1314,7 +1308,7 @@ class Zig(metaclass=LanguageCls):
         NON_KEBAB_REF_CASES
     )
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Raise if the spec cannot produce valid code for *data*.
 
         When :attr:`json_type` is active, walk *data* to reject non-string
@@ -1339,6 +1333,7 @@ class Zig(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -1460,7 +1455,7 @@ class Zig(metaclass=LanguageCls):
         if self._record_strategy_active:
 
             @beartype
-            def _identity(_original: Value, formatted: str) -> str:
+            def _identity(_original: Value, formatted: str, /) -> str:
                 """Pass the raw Zig literal through unchanged."""
                 return formatted
 
@@ -1470,7 +1465,7 @@ class Zig(metaclass=LanguageCls):
         datetime_type = self.datetime_format.value.type_produced
 
         @beartype
-        def _formatter(original: Value, formatted: str) -> str:
+        def _formatter(original: Value, formatted: str, /) -> str:
             """Adapt :func:`_format_zig_entry` to the positional
             entry-formatter interface.
             """
@@ -1512,7 +1507,7 @@ class Zig(metaclass=LanguageCls):
         format_entry = self._format_entry
 
         @beartype
-        def _format_assign(name: str, value: str, data: Value) -> str:
+        def _format_assign(name: str, value: str, data: Value, /) -> str:
             """Format a Zig assignment to an existing ``ZVal``
             variable.
             """
@@ -1818,7 +1813,7 @@ class Zig(metaclass=LanguageCls):
         )
 
         @beartype
-        def _wrap_scalar(raw_value: Scalar, formatted: str) -> str:
+        def _wrap_scalar(raw_value: Scalar, formatted: str, /) -> str:
             """Tag a scalar stored in a widened ``ZVal`` map."""
             if raw_value is None:
                 return ".nil"
@@ -1832,7 +1827,7 @@ class Zig(metaclass=LanguageCls):
             )
 
         @beartype
-        def _wrap_non_scalar(raw_value: Value, formatted: str) -> str:
+        def _wrap_non_scalar(raw_value: Value, formatted: str, /) -> str:
             """Tag a sequence payload stored in a widened ``ZVal`` map."""
             if isinstance(raw_value, list):
                 return f".{{ .arr = {formatted} }}"
@@ -2027,7 +2022,7 @@ class Zig(metaclass=LanguageCls):
             return self.sequence_format.value.sequence_open
 
         @beartype
-        def _open(items: list[Value]) -> str:
+        def _open(items: list[Value], /) -> str:
             """Return the slice opener, or the tuple opener for a
             heterogeneous list.
             """
@@ -2119,7 +2114,7 @@ class Zig(metaclass=LanguageCls):
         """Callable that formats a string value as a quoted literal."""
 
         @beartype
-        def _format(value: str) -> str:
+        def _format(value: str, /) -> str:
             """Format a string as a Zig quoted literal."""
             return format_string_backslash_control(
                 value=value,
@@ -2228,9 +2223,7 @@ class Zig(metaclass=LanguageCls):
     ) -> str:
         """Assign an existing JSON value without parsing a marker."""
         if self._json_type_active:
-            return _format_zig_call_assignment(
-                name=name, value=value, _data=data
-            )
+            return _format_zig_call_assignment(name, value, data)
         return self.format_variable_assignment(name, value, data)
 
     @cached_property
@@ -2265,6 +2258,7 @@ class Zig(metaclass=LanguageCls):
             value: str,
             data: Value,
             _modifiers: frozenset[enum.Enum],
+            /,
         ) -> str:
             """Format a Zig declaration.
 
@@ -2333,6 +2327,7 @@ class Zig(metaclass=LanguageCls):
             value: str,
             _data: Value,
             _modifiers: frozenset[enum.Enum],
+            /,
         ) -> str:
             """Format an inferred Zig declaration binding a call."""
             comments = _CALL_LITERAL_SYNTAX.split(value)
@@ -2408,8 +2403,9 @@ def _zig_json_document_is_plain(*, data: Value) -> bool:
 @beartype
 def _format_zig_document_fast(
     language: Language,
-    data: Value,
+    /,
     *,
+    data: Value,
     line_prefix: str,
     include_delimiters: bool,
     collection_layout: CollectionLayout,
@@ -2435,7 +2431,7 @@ def _format_zig_document_fast(
     ):
         return line_prefix + _zig_parse_expression(data=data)
     return format_json_native_document_fast(
-        language=language,
+        language,
         data=data,
         line_prefix=line_prefix,
         include_delimiters=include_delimiters,

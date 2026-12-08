@@ -10,7 +10,7 @@ from tests.integration.language_specs import make_golden_path
 from tests.integration.list_fixtures import CASES_DIR, fixture_paths
 
 
-def test_nested_fixture_module_names(tmp_path: Path) -> None:
+def test_nested_fixture_module_names(*, tmp_path: Path) -> None:
     """Stage a unique module and a public default from nested paths."""
     ordinary = CASES_DIR / "binary/goldens/haskell/ghc2021/base.hs"
     default = (
@@ -91,7 +91,7 @@ def test_nested_call_variant_fixture_selection() -> None:
     assert fixture_module_name(golden_path=fixture) == expected
 
 
-def test_new_case_has_a_path_before_generation(tmp_path: Path) -> None:
+def test_new_case_has_a_path_before_generation(*, tmp_path: Path) -> None:
     """Resolve the golden path before creating its case directory."""
     case_dir = tmp_path / "new_case"
     assert (

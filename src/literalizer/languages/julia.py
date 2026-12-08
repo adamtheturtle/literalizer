@@ -68,7 +68,6 @@ from literalizer._language import (
     DatetimeFormatEnum,
     DeclarationStyleConfig,
     DictFormatConfig,
-    FileWrapperContext,
     FloatSpecialsMixin,
     FormatValueMixin,
     HeterogeneousBehavior,
@@ -85,6 +84,8 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
+    WrapInFile,
     body_preamble_from_scalars,
     date_scalar_preamble,
     declares_binding,
@@ -138,7 +139,9 @@ def _mixed_numeric_set_opener(
 
 
 @beartype
-def _format_julia_signed_base(value: int, base: Callable[[int], str]) -> str:
+def _format_julia_signed_base(
+    *, value: int, base: Callable[[int], str]
+) -> str:
     """Render a Julia base literal as a signed machine integer."""
     if abs(value) >= 1 << 63:
         return f"{value}"
@@ -150,12 +153,13 @@ def _format_julia_signed_base(value: int, base: Callable[[int], str]) -> str:
 
 @beartype
 def _julia_signed_base(
+    *,
     base: Callable[[int], str],
 ) -> Callable[[int], str]:
     """Wrap an unsigned Julia base literal in ``Int``."""
 
     @beartype
-    def _format(value: int) -> str:
+    def _format(value: int, /) -> str:
         """Format *value* using the selected base."""
         return _format_julia_signed_base(value=value, base=base)
 
@@ -604,6 +608,7 @@ class Julia(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -731,13 +736,11 @@ class Julia(metaclass=LanguageCls):
 
     wrap_calls_with_declarations = default_wrap_calls_with_declarations
 
-    wrap_in_file: ClassVar["staticmethod[[str, FileWrapperContext], str]"] = (
-        wrap_in_file_noop_static
-    )
+    wrap_in_file: ClassVar[WrapInFile] = wrap_in_file_noop_static
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = wrap_combined_in_file_noop_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        wrap_combined_in_file_noop_static
+    )
 
     date_format: DateFormats = DateFormats.JULIA
     datetime_format: DatetimeFormats = DatetimeFormats.JULIA

@@ -246,6 +246,7 @@ def test_record_shape_names_reject_invalid_keys() -> None:
 
 @pytest.mark.parametrize(argnames="language_cls", argvalues=[Python])
 def test_custom_language_options_are_registered_at_class_creation(
+    *,
     language_cls: LanguageCls,
 ) -> None:
     """A custom option is recognized before the defining language is

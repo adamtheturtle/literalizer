@@ -60,6 +60,7 @@ _MULTILINE_CASES = [
     ],
 )
 def test_multiline_string_program_values(
+    *,
     case: VariantCase,
     cases_dir: Path,
 ) -> None:

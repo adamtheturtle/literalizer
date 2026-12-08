@@ -74,6 +74,7 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
     body_preamble_from_scalars,
     default_call_data_dependent_preamble,
     default_consumable_ref_value_inhibits_consuming_form,
@@ -239,7 +240,7 @@ def _wren_call_stub(
 
 
 @beartype
-def _wren_format_call_target(parts: Sequence[str]) -> str:
+def _wren_format_call_target(parts: Sequence[str], /) -> str:
     """Rewrite call target parts into Wren call syntax.
 
     Single-part names become ``name.call`` since Wren has no free
@@ -251,7 +252,7 @@ def _wren_format_call_target(parts: Sequence[str]) -> str:
 
 
 @beartype
-def _format_wren_set_entry(_original: Value, item: str) -> str:
+def _format_wren_set_entry(_original: Value, item: str, /) -> str:
     """Format a Wren set entry as a map key with a ``true`` value.
 
     Example: ``'"apple"'`` → ``'"apple": true'``.
@@ -267,7 +268,7 @@ def _reject_subnormal_float(
     """Wrap *base* to refuse a subnormal, which Wren cannot read."""
 
     @beartype
-    def _format(value: float) -> str:
+    def _format(value: float, /) -> str:
         """Reject a subnormal, then delegate to the wrapped formatter."""
         if 0 < abs(value) < sys.float_info.min:
             msg = (
@@ -670,6 +671,7 @@ class Wren(metaclass=LanguageCls):
 
     @staticmethod
     def wrap_in_file(
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -679,9 +681,9 @@ class Wren(metaclass=LanguageCls):
             context=context,
         )
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = wrap_combined_in_file_noop_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        wrap_combined_in_file_noop_static
+    )
 
     date_format: DateFormats = DateFormats.ISO
     datetime_format: DatetimeFormats = DatetimeFormats.ISO

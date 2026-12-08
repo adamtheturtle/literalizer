@@ -225,6 +225,7 @@ def _fsharp_call_target(parts: Sequence[str], /) -> str:
 
 @beartype
 def _format_fsharp_temporal_entry(
+    *,
     original: dt.date | dt.datetime | dt.time,
     formatted: str,
     prefix: str,
@@ -274,6 +275,7 @@ def _fsharp_float_entry(*, formatted: str, prefix: str) -> str:
 
 @beartype
 def _apply_fsharp_entry(
+    *,
     original: Value,
     formatted: str,
     prefix: str,
@@ -308,12 +310,12 @@ def _apply_fsharp_entry(
 
 @beartype
 def _build_fsharp_entry_formatter(
-    prefix: str, date_type: type[object], datetime_type: type[object]
+    *, prefix: str, date_type: type[object], datetime_type: type[object]
 ) -> Callable[[Value, str], str]:
     """Build an entry formatter that wraps values in F# constructors."""
 
     @beartype
-    def _format(original: Value, formatted: str) -> str:
+    def _format(original: Value, formatted: str, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_fsharp_entry(
             original=original,
@@ -339,6 +341,7 @@ _FSHARP_JSON_EMPTY_ARRAY = "JsonArray()"
 def _fsharp_anonymous_record_literal(
     original: dict[Scalar, Value],
     formatted_fields: Mapping[str, str],
+    /,
     *,
     empty_sequence_type: str,
 ) -> RenderedRecordLiteral:
@@ -367,7 +370,7 @@ def _fsharp_anonymous_record_shapes(
 
 
 @beartype
-def _fsharp_native_shape(data: Value) -> str:
+def _fsharp_native_shape(*, data: Value) -> str:
     """Describe the inferred type of a native F# record field."""
     if isinstance(data, dict):
         return repr(
@@ -390,7 +393,7 @@ def _fsharp_native_shape(data: Value) -> str:
 
 @beartype
 def _validate_fsharp_anonymous_record(
-    data: Value, reserved_fields: frozenset[str]
+    *, data: Value, reserved_fields: frozenset[str]
 ) -> None:
     """Reject values that cannot be represented as native records."""
     if isinstance(data, OrderedMap):
@@ -435,7 +438,7 @@ def _validate_fsharp_anonymous_record(
 
 
 @beartype
-def _fsharp_json_wrap(original: Value, formatted: str) -> str:
+def _fsharp_json_wrap(*, original: Value, formatted: str) -> str:
     """Coerce an F# expression to the ``JsonNode`` base class.
 
     ``JsonObject`` / ``JsonArray`` literals and ``null`` are already
@@ -462,7 +465,7 @@ class _JsonNodeReference(str):
 
 
 @beartype
-def _format_fsharp_json_entry(original: Value, formatted: str) -> str:
+def _format_fsharp_json_entry(original: Value, formatted: str, /) -> str:
     """Wrap a sequence / set / dict entry for ``JsonArray`` /
     ``JsonObject``.
     """
@@ -478,7 +481,7 @@ def _format_fsharp_json_call_arg(original: Value, formatted: str, /) -> str:
 
 
 @beartype
-def _fsharp_json_top_level(original: Value, formatted: str) -> str:
+def _fsharp_json_top_level(*, original: Value, formatted: str) -> str:
     """Render the top-level right-hand side of a ``JsonNode`` binding.
 
     Collection literals (``JsonObject(...)``, ``JsonArray(...)``) and
@@ -496,7 +499,9 @@ def _fsharp_json_top_level(original: Value, formatted: str) -> str:
 
 
 @beartype
-def _format_fsharp_json_assignment(name: str, value: str, data: Value) -> str:
+def _format_fsharp_json_assignment(
+    name: str, value: str, data: Value, /
+) -> str:
     """Assign a rendered literal to an F# ``JsonNode`` binding."""
     rhs = _fsharp_json_top_level(original=data, formatted=value)
     return f"let {name}: JsonNode = {rhs}"
@@ -510,7 +515,7 @@ def _build_fsharp_json_declaration_inner(
     """Build a new F# ``JsonNode`` declaration formatter."""
 
     @beartype
-    def _format(name: str, value: str, data: Value) -> str:
+    def _format(name: str, value: str, data: Value, /) -> str:
         """Format a JSON-backed declaration."""
         rhs = _fsharp_json_top_level(original=data, formatted=value)
         return f"{keyword} {name}: JsonNode = {rhs}"
@@ -520,6 +525,7 @@ def _build_fsharp_json_declaration_inner(
 
 @beartype
 def _build_fsharp_datetime_epoch(
+    *,
     prefix: str,
 ) -> Callable[[dt.datetime], str]:
     """Build a datetime formatter that produces ``{prefix}Int`` from
@@ -527,9 +533,9 @@ def _build_fsharp_datetime_epoch(
     """
 
     @beartype
-    def _format(value: dt.datetime) -> str:
+    def _format(value: dt.datetime, /) -> str:
         """Format epoch seconds with the F# integer constructor."""
-        formatted = format_datetime_epoch(value=value)
+        formatted = format_datetime_epoch(value)
         return _apply_fsharp_entry(
             original=int(formatted),
             formatted=formatted,
@@ -578,7 +584,7 @@ def _build_fsharp_declaration(
     """Build an F# variable declaration/assignment formatter."""
 
     @beartype
-    def _format(name: str, value: str, data: Value) -> str:
+    def _format(name: str, value: str, data: Value, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_fsharp_declaration(
             name=name,
@@ -1166,7 +1172,7 @@ class FSharp(metaclass=LanguageCls):
         NON_KEBAB_REF_CASES
     )
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Validate F#-specific data / format combinations.
 
         Under ``json_type`` only dict keys that are strings can be
@@ -1213,6 +1219,7 @@ class FSharp(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -1235,6 +1242,7 @@ class FSharp(metaclass=LanguageCls):
 
     def wrap_combined_in_file(
         self,
+        *,
         declaration: str,
         assignment: str,
         context: FileWrapperContext,
@@ -1388,7 +1396,7 @@ class FSharp(metaclass=LanguageCls):
         if isinstance(self.call_style.value, CommandCallStyle):
 
             @beartype
-            def _curried_arg(original: Value, formatted: str) -> str:
+            def _curried_arg(original: Value, formatted: str, /) -> str:
                 """Tag the value and parenthesize the curried argument."""
                 tagged = entry_formatter(original, formatted)
                 return _fsharp_format_call_arg(original, tagged)
@@ -1461,7 +1469,7 @@ class FSharp(metaclass=LanguageCls):
         base = self._entry_formatter
 
         @beartype
-        def _format(original: Value, formatted: str) -> str:
+        def _format(original: Value, formatted: str, /) -> str:
             """Wrap array entries in the matching union constructor."""
             if isinstance(original, list):
                 return f"{prefix}List ({formatted})"
@@ -1662,9 +1670,9 @@ class FSharp(metaclass=LanguageCls):
                 format_integer = self.format_integer
 
                 @beartype
-                def _format_json_epoch(value: dt.datetime) -> str:
+                def _format_json_epoch(value: dt.datetime, /) -> str:
                     """Return an epoch-seconds ``int64`` literal."""
-                    formatted = format_datetime_epoch(value=value)
+                    formatted = format_datetime_epoch(value)
                     return format_integer(int(formatted))
 
                 return _format_json_epoch
@@ -1673,10 +1681,10 @@ class FSharp(metaclass=LanguageCls):
             if self.datetime_format is type(self.datetime_format).EPOCH:
 
                 @beartype
-                def _format_record_epoch(value: dt.datetime) -> str:
+                def _format_record_epoch(value: dt.datetime, /) -> str:
                     """Render epoch seconds in a native record."""
                     return self.format_integer(
-                        int(format_datetime_epoch(value=value))
+                        int(format_datetime_epoch(value))
                     )
 
                 return _format_record_epoch
@@ -1719,7 +1727,7 @@ class FSharp(metaclass=LanguageCls):
             base = self.integer_format
 
             @beartype
-            def _format(value: int) -> str:
+            def _format(value: int, /) -> str:
                 """Return a json-mode integer literal."""
                 rendered = base(value)
                 if I64_MIN <= value <= I64_MAX:
@@ -1736,7 +1744,7 @@ class FSharp(metaclass=LanguageCls):
             return _format
 
         @beartype
-        def _native_integer(value: int) -> str:
+        def _native_integer(value: int, /) -> str:
             """Only decimal literals support F#'s ``bigint`` suffix."""
             if not I64_MIN <= value <= I64_MAX:
                 if (

@@ -124,7 +124,7 @@ def _collect_value_types(
 
 
 @beartype
-def _needs_annotation(val: Value) -> bool:
+def _needs_annotation(*, val: Value) -> bool:
     """Return True if *val* requires a type annotation.
 
     A collection needs annotation when it is empty (so type-checkers can

@@ -110,6 +110,7 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
     date_scalar_preamble,
     default_call_data_dependent_preamble,
     default_consumable_ref_value_inhibits_consuming_form,
@@ -342,7 +343,7 @@ def _haskell_format_call_arg(_original: Value, formatted: str, /) -> str:
 
 
 @beartype
-def _haskell_utc_time_expression(value: dt.datetime) -> str:
+def _haskell_utc_time_expression(value: dt.datetime, /) -> str:
     """Format a datetime as a native Haskell UTC time expression.
 
     Timezone-aware datetimes are converted to UTC first, since
@@ -364,13 +365,14 @@ def _haskell_utc_time_expression(value: dt.datetime) -> str:
 
 
 @beartype
-def _format_haskell_datetime(value: dt.datetime, prefix: str) -> str:
+def _format_haskell_datetime(*, value: dt.datetime, prefix: str) -> str:
     """Wrap a UTC time expression in the tagged datetime constructor."""
-    return f"{prefix}Datetime ({_haskell_utc_time_expression(value=value)})"
+    return f"{prefix}Datetime ({_haskell_utc_time_expression(value)})"
 
 
 @beartype
 def _build_haskell_datetime_formatter(
+    *,
     prefix: str,
 ) -> Callable[[dt.datetime], str]:
     """Build a datetime formatter that produces ``{prefix}Datetime``
@@ -378,7 +380,7 @@ def _build_haskell_datetime_formatter(
     """
 
     @beartype
-    def _format(value: dt.datetime) -> str:
+    def _format(value: dt.datetime, /) -> str:
         """Delegate to module-level implementation."""
         return _format_haskell_datetime(value=value, prefix=prefix)
 
@@ -422,7 +424,7 @@ def _haskell_native_field_identifier(key: str, /) -> str:
 
 @beartype
 def _validate_haskell_native_record(
-    data: Value, *, reserved_fields: frozenset[str]
+    *, data: Value, reserved_fields: frozenset[str]
 ) -> None:
     """Reject values outside the concrete Haskell record subset."""
     if isinstance(data, OrderedMap):
@@ -465,6 +467,7 @@ class _DateTimeFormatters:
 
 @beartype
 def _wrap_with_str_constructor_date(
+    *,
     value: dt.date,
     str_prefix: str,
     formatter: Callable[[dt.date], str],
@@ -475,6 +478,7 @@ def _wrap_with_str_constructor_date(
 
 @beartype
 def _wrap_with_str_constructor_datetime(
+    *,
     value: dt.datetime,
     str_prefix: str,
     formatter: Callable[[dt.datetime], str],
@@ -506,7 +510,7 @@ def _build_date_formatters(
             _str_pfx = f"{constructor_prefix}Str "
 
             @beartype
-            def _explicit_date(value: dt.date) -> str:
+            def _explicit_date(value: dt.date, /) -> str:
                 """Delegate to module-level implementation."""
                 return _wrap_with_str_constructor_date(
                     value=value, str_prefix=_str_pfx, formatter=date_formatter
@@ -527,7 +531,7 @@ def _build_date_formatters(
             _str_pfx_dt = f"{constructor_prefix}Str "
 
             @beartype
-            def _explicit_datetime(value: dt.datetime) -> str:
+            def _explicit_datetime(value: dt.datetime, /) -> str:
                 """Delegate to module-level implementation."""
                 return _wrap_with_str_constructor_datetime(
                     value=value,
@@ -559,6 +563,7 @@ class _StringFormatters:
 
 @beartype
 def _wrap_str_with_constructor(
+    *,
     value: str,
     string_constructor: str,
     base_format_string: Callable[[str], str],
@@ -569,6 +574,7 @@ def _wrap_str_with_constructor(
 
 @beartype
 def _wrap_bytes_with_constructor(
+    *,
     data: bytes,
     string_constructor: str,
     base_format_bytes: Callable[[bytes], str],
@@ -578,7 +584,7 @@ def _wrap_bytes_with_constructor(
 
 
 @beartype
-def _is_haskell_hex_control(character: str) -> bool:
+def _is_haskell_hex_control(*, character: str) -> bool:
     """Return whether *character* uses a greedy Haskell hex escape."""
     return (
         character <= "\x1f" and character not in "\t\n\r"
@@ -596,7 +602,7 @@ ordinary space separator such as U+00A0 is accepted (issue #3953).
 
 
 @beartype
-def _is_haskell_hex_escaped(character: str) -> bool:
+def _is_haskell_hex_escaped(*, character: str) -> bool:
     """Return whether *character* is written as a Haskell hex escape.
 
     The category lookup dominates rendering when it runs per character,
@@ -613,7 +619,7 @@ def _is_haskell_hex_escaped(character: str) -> bool:
 
 
 @beartype
-def _format_haskell_string_character(character: str) -> str:
+def _format_haskell_string_character(*, character: str) -> str:
     """Escape one character for a Haskell string literal."""
     if _is_haskell_hex_escaped(character=character):
         return f"\\x{ord(character):02x}"
@@ -642,7 +648,7 @@ def _build_string_formatters(
     """
 
     @beartype
-    def base_format_string(value: str) -> str:
+    def base_format_string(value: str, /) -> str:
         r"""Format a Haskell string with ``\x..`` control-char escapes."""
         has_greedy_hex_boundary = any(
             _is_haskell_hex_control(character=character)
@@ -684,7 +690,7 @@ def _build_string_formatters(
     string_constructor = f"{constructor_prefix}Str "
 
     @beartype
-    def _format_string(value: str) -> str:
+    def _format_string(value: str, /) -> str:
         """Delegate to module-level implementation."""
         return _wrap_str_with_constructor(
             value=value,
@@ -693,7 +699,7 @@ def _build_string_formatters(
         )
 
     @beartype
-    def _format_bytes(data: bytes) -> str:
+    def _format_bytes(data: bytes, /) -> str:
         """Delegate to module-level implementation."""
         return _wrap_bytes_with_constructor(
             data=data,
@@ -1163,10 +1169,7 @@ def _build_declaration_formatters(
 
     @beartype
     def _haskell_declaration(
-        name: str,
-        value: str,
-        data: Value,
-        modifiers: frozenset[enum.Enum],
+        name: str, value: str, data: Value, modifiers: frozenset[enum.Enum], /
     ) -> str:
         """Delegate to module-level implementation."""
         return _format_haskell_declaration(
@@ -1250,6 +1253,7 @@ def _build_preamble_setup(
 
 @beartype
 def _wrap_integer_with_constructor(
+    *,
     value: int,
     int_prefix: str,
     base_format_integer: Callable[[int], str],
@@ -1263,6 +1267,7 @@ def _wrap_integer_with_constructor(
 
 @beartype
 def _wrap_float_with_constructor(
+    *,
     value: float,
     float_prefix: str,
     base_format_float: Callable[[float], str],
@@ -1362,7 +1367,7 @@ _AESON_VALUE_ORDERED_MAP_CONFIG = OrderedMapFormatConfig(
 
 
 @beartype
-def _aeson_quasi_expression(data: Value) -> str:
+def _aeson_quasi_expression(*, data: Value) -> str:
     """Render ``[aesonQQ| <json> |]`` for *data*.
 
     The ``aesonQQ`` quasi-quote bracket from ``Data.Aeson.QQ`` parses JSON at
@@ -1464,10 +1469,7 @@ def _aeson_binding_expression(*, value: str, data: Value) -> str:
 
 @beartype
 def _format_haskell_json_declaration(
-    name: str,
-    value: str,
-    data: Value,
-    _modifiers: frozenset[enum.Enum],
+    name: str, value: str, data: Value, _modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Format a ``Value`` declaration backed by ``aesonQQ``."""
     expression = _aeson_binding_expression(value=value, data=data)
@@ -1476,9 +1478,7 @@ def _format_haskell_json_declaration(
 
 @beartype
 def _format_haskell_json_assignment(
-    name: str,
-    value: str,
-    data: Value,
+    name: str, value: str, data: Value, /
 ) -> str:
     """Format a ``Value`` assignment backed by ``aesonQQ``.
 
@@ -1494,7 +1494,7 @@ def _format_haskell_json_assignment(
 
 
 @beartype
-def _format_haskell_json_call_arg(raw_value: Value, formatted: str) -> str:
+def _format_haskell_json_call_arg(raw_value: Value, formatted: str, /) -> str:
     """Format a direct call argument as a ``Value`` quasi-quote.
 
     The ``aesonQQ`` brackets are self-delimiting so no surrounding
@@ -2290,7 +2290,7 @@ class Haskell(metaclass=LanguageCls):
         NON_KEBAB_REF_CASES
     )
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Reject data this spec cannot produce valid code for.
 
         A tuple sequence nested inside the generated ``Val`` ADT has
@@ -2366,6 +2366,7 @@ class Haskell(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -2415,6 +2416,7 @@ class Haskell(metaclass=LanguageCls):
 
     def wrap_calls_with_declarations(
         self,
+        *,
         declarations: tuple[str, ...],
         calls: str,
         context: FileWrapperContext,
@@ -2460,9 +2462,9 @@ class Haskell(metaclass=LanguageCls):
             + f"\n{self.indent}pure ()"
         )
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = unsupported_wrap_combined_in_file_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        unsupported_wrap_combined_in_file_static
+    )
 
     date_format: DateFormats = DateFormats.HASKELL
     datetime_format: DatetimeFormats = DatetimeFormats.HASKELL
@@ -2561,7 +2563,7 @@ class Haskell(metaclass=LanguageCls):
             return f"[{request.element_record_name}]"
         return self._native_value_type(data=request.value)
 
-    def _native_value_type(self, data: Value) -> str:
+    def _native_value_type(self, *, data: Value) -> str:
         """Return a concrete type for a native scalar or list."""
         if isinstance(data, list):
             if len(data) == 0:
@@ -2597,7 +2599,7 @@ class Haskell(metaclass=LanguageCls):
         msg = f"Haskell record mode cannot type {type(data).__name__}"
         raise UnrepresentableInputError(msg)
 
-    def _native_declared_type(self, data: Value) -> str:
+    def _native_declared_type(self, *, data: Value) -> str:
         """Name the record type of a bound value or infer its scalar
         type.
         """
@@ -2856,11 +2858,11 @@ class Haskell(metaclass=LanguageCls):
             _str_pfx = f"{self.constructor_prefix}Str "
 
             @beartype
-            def _explicit_time(value: dt.time) -> str:
+            def _explicit_time(value: dt.time, /) -> str:
                 """Wrap a bare ISO time literal with the HStr
                 constructor.
                 """
-                return f"{_str_pfx}{format_time_iso(value=value)}"
+                return f"{_str_pfx}{format_time_iso(value)}"
 
             return _explicit_time
         return format_time_iso
@@ -2876,7 +2878,7 @@ class Haskell(metaclass=LanguageCls):
             _base_format_float: Callable[[float], str] = self.float_format
 
             @beartype
-            def _wrap_float(value: float) -> str:
+            def _wrap_float(value: float, /) -> str:
                 """Delegate to module-level implementation."""
                 return _wrap_float_with_constructor(
                     value=value,
@@ -2887,7 +2889,7 @@ class Haskell(metaclass=LanguageCls):
             return _wrap_float
 
         @beartype
-        def _implicit_float(value: float) -> str:
+        def _implicit_float(value: float, /) -> str:
             """Evaluate special-float division inside Double, before
             constructing the tagged value.
             """
@@ -2912,7 +2914,7 @@ class Haskell(metaclass=LanguageCls):
             _base_format_integer: Callable[[int], str] = self.integer_format
 
             @beartype
-            def _wrap_integer(value: int) -> str:
+            def _wrap_integer(value: int, /) -> str:
                 """Delegate to module-level implementation."""
                 return _wrap_integer_with_constructor(
                     value=value,
@@ -2960,6 +2962,7 @@ class Haskell(metaclass=LanguageCls):
                 value: str,
                 data: Value,
                 modifiers: frozenset[enum.Enum],
+                /,
             ) -> str:
                 """Bind a native value with its concrete inferred type."""
                 self.validate_self_contained_assignment(name, data)

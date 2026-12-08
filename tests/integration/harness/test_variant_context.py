@@ -10,6 +10,7 @@ from tests.integration.reference_cases import (
 
 
 def test_call_and_reference_discovery_preserve_multiline_variants(
+    *,
     cases_dir: Path,
 ) -> None:
     """Both public API suites keep their declared multiline controls."""

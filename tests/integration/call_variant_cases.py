@@ -30,7 +30,7 @@ from .variant_cases import Variant, variants_for_axis
 from .variant_context import config_with_variant_layout
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class CallVariantCase:
     """A ``literalize_call`` golden-file case run with a non-default
     language spec (e.g. a ``TAGGED_ENUM`` strategy).

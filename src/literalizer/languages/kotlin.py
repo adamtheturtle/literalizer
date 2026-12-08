@@ -108,7 +108,6 @@ from literalizer._language import (
     DatetimeFormatEnum,
     DeclarationStyleConfig,
     DictFormatConfig,
-    FileWrapperContext,
     FloatSpecialsMixin,
     FormatValueMixin,
     HeterogeneousBehavior,
@@ -128,6 +127,8 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
+    WrapInFile,
     body_preamble_from_scalars,
     date_scalar_preamble,
     default_call_data_dependent_preamble,
@@ -208,14 +209,14 @@ in, so the compiler rejects the output (issue #4536).
 
 
 @beartype
-def _format_string_multiline(value: str) -> str:
+def _format_string_multiline(value: str, /) -> str:
     r"""Format *value* as a non-interpolating Kotlin raw string."""
     if (
         "\r" in value
         or "\0" in value
         or _TRAILING_LINE_WHITESPACE.search(string=value) is not None
     ):
-        return _format_string_backslash_dollar_nul(value=value)
+        return _format_string_backslash_dollar_nul(value)
     collected_escaped: list[str] = []
     for entry_char in value:
         if entry_char == "$":
@@ -230,7 +231,7 @@ def _format_string_multiline(value: str) -> str:
 
 
 @beartype
-def _format_kotlin_biginteger_literal(value: int) -> str:
+def _format_kotlin_biginteger_literal(value: int, /) -> str:
     """Format a value outside signed 64-bit range as a Kotlin
     ``java.math.BigInteger`` constructor call.
 
@@ -253,6 +254,7 @@ def _kotlin_biginteger_preamble(data: Value, /) -> tuple[str, ...]:
 
 @beartype
 def _kotlin_sequence_constructor(
+    *,
     element_type: type[object] | ListType | DictType,
 ) -> str | None:
     """Select the LIST constructor from the inferred element kind."""
@@ -280,7 +282,7 @@ def _kotlin_sequence_constructor(
 
 @beartype
 def _kotlin_type_to_opener(
-    element_type: type[object] | ListType | DictType,
+    element_type: type[object] | ListType | DictType, /
 ) -> str | None:
     """Spell the selected constructor for value-less type resolution."""
     constructor = _kotlin_sequence_constructor(element_type=element_type)
@@ -310,8 +312,8 @@ def _kotlin_array_type(*, element_name: str | None) -> str | None:
 
 @beartype
 def _kotlin_list_value_type_name(
-    element_type: ListType,
     *,
+    element_type: ListType,
     scalar_resolver: Callable[
         [type[object] | ListType | DictType], str | None
     ],
@@ -341,7 +343,7 @@ def _kotlin_list_value_type_name(
             # the literal falls back to ``listOf<Any?>(``.  Naming
             # ``Array<Long>`` for one would annotate a type the literal
             # is not, so defer to the generic value type instead.
-            if _kotlin_type_to_opener(element_type=inner) is None:
+            if _kotlin_type_to_opener(inner) is None:
                 return None
             scalar = scalar_resolver(inner)
             return _kotlin_array_type(element_name=scalar)
@@ -350,13 +352,13 @@ def _kotlin_list_value_type_name(
 @beartype
 def _format_kotlin_datetime_epoch(value: dt.datetime, /) -> str:
     """Format epoch seconds as a Kotlin ``Long`` literal."""
-    return f"{format_datetime_epoch(value=value)}L"
+    return f"{format_datetime_epoch(value)}L"
 
 
 @beartype
 def _kotlin_dict_value_type_name(
-    element_type: type[object] | ListType | DictType,
     *,
+    element_type: type[object] | ListType | DictType,
     base_resolver: Callable[[type[object] | ListType | DictType], str | None],
     list_resolver: Callable[[ListType], str | None],
     key_type: str,
@@ -632,13 +634,13 @@ _JSON_NODE_ORDERED_MAP_CONFIG = OrderedMapFormatConfig(
 
 
 @beartype
-def _kotlin_temporal_to_iso(data: dt.date | dt.time) -> str:
+def _kotlin_temporal_to_iso(*, data: dt.date | dt.time) -> str:
     """Return ISO-8601 text for a date / datetime / time value."""
     return data.isoformat()
 
 
 @beartype
-def _kotlin_to_jsonable(data: Value) -> JsonValue:
+def _kotlin_to_jsonable(*, data: Value) -> JsonValue:
     """Convert *data* into a value :func:`json.dumps` can serialize.
 
     Dates, datetimes, and times become ISO-8601 strings (JSON has no
@@ -667,7 +669,7 @@ def _kotlin_to_jsonable(data: Value) -> JsonValue:
 
 
 @beartype
-def _format_kotlin_json_value(data: Value) -> str:
+def _format_kotlin_json_value(*, data: Value) -> str:
     """Serialize *data* as a single-line JSON expression."""
     return json.dumps(
         obj=_kotlin_to_jsonable(data=data),
@@ -676,10 +678,10 @@ def _format_kotlin_json_value(data: Value) -> str:
 
 
 @beartype
-def _kotlin_parse_to_json_element_expression(data: Value) -> str:
+def _kotlin_parse_to_json_element_expression(*, data: Value) -> str:
     """Render ``Json.parseToJsonElement("...")`` for *data*."""
     json_text = _format_kotlin_json_value(data=data)
-    kotlin_literal = _format_string_backslash_dollar_nul(value=json_text)
+    kotlin_literal = _format_string_backslash_dollar_nul(json_text)
     return f"Json.parseToJsonElement({kotlin_literal})"
 
 
@@ -701,6 +703,7 @@ def _make_format_kotlin_json_declaration(
         _value: str,
         data: Value,
         _modifiers: frozenset[enum.Enum],
+        /,
     ) -> str:
         """Format the declaration with the bound *keyword*."""
         expression = _kotlin_parse_to_json_element_expression(data=data)
@@ -711,9 +714,7 @@ def _make_format_kotlin_json_declaration(
 
 @beartype
 def _format_kotlin_json_assignment(
-    name: str,
-    _value: str,
-    data: Value,
+    name: str, _value: str, data: Value, /
 ) -> str:
     """Format a JsonElement assignment backed by
     ``parseToJsonElement``.
@@ -722,7 +723,7 @@ def _format_kotlin_json_assignment(
 
 
 @beartype
-def _format_kotlin_json_call_arg(raw_value: Value, _formatted: str) -> str:
+def _format_kotlin_json_call_arg(raw_value: Value, _formatted: str, /) -> str:
     """Format a direct call argument as a JsonElement literal."""
     return _kotlin_parse_to_json_element_expression(data=raw_value)
 
@@ -1103,7 +1104,7 @@ class Kotlin(metaclass=LanguageCls):
             )
         )
 
-        def __call__(self, default_type: str) -> SetFormatConfig:
+        def __call__(self, *, default_type: str) -> SetFormatConfig:
             """Create a set format config for the given type."""
             return self.value(default_type)
 
@@ -1194,6 +1195,7 @@ class Kotlin(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -1267,6 +1269,7 @@ class Kotlin(metaclass=LanguageCls):
                 value: str,
                 data: Value,
                 modifiers: frozenset[enum.Enum],
+                /,
             ) -> str:
                 """Adapt :func:`_format_kotlin_typed_declaration` to the
                 positional formatter interface.
@@ -1382,13 +1385,11 @@ class Kotlin(metaclass=LanguageCls):
 
     wrap_calls_with_declarations = default_wrap_calls_with_declarations
 
-    wrap_in_file: ClassVar["staticmethod[[str, FileWrapperContext], str]"] = (
-        wrap_in_file_noop_static
-    )
+    wrap_in_file: ClassVar[WrapInFile] = wrap_in_file_noop_static
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = wrap_combined_in_file_noop_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        wrap_combined_in_file_noop_static
+    )
 
     date_format: DateFormats = DateFormats.KOTLIN
     datetime_format: DatetimeFormats = DatetimeFormats.KOTLIN
@@ -1541,7 +1542,7 @@ class Kotlin(metaclass=LanguageCls):
             case _:
                 return
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Validate the spec against the data.
 
         When :attr:`json_type` is active, walk *data* to reject non-
@@ -2025,7 +2026,7 @@ class Kotlin(metaclass=LanguageCls):
             return config
 
         @beartype
-        def _narrow_empty(siblings: Sequence[list[Value]]) -> str:
+        def _narrow_empty(siblings: Sequence[list[Value]], /) -> str:
             """Keep empty bindings typed independently of their uses."""
             items = [item for sibling in siblings for item in sibling]
             selected = self._kotlin_sequence_type(items)
@@ -2315,7 +2316,7 @@ class Kotlin(metaclass=LanguageCls):
         )
 
         @beartype
-        def resolve_list(element_type: ListType) -> str | None:
+        def resolve_list(element_type: ListType, /) -> str | None:
             """Map a list value to its rendered Kotlin type name."""
             if not renders_arrays:
                 return None
@@ -2326,7 +2327,7 @@ class Kotlin(metaclass=LanguageCls):
 
         @beartype
         def resolve(
-            element_type: type[object] | ListType | DictType,
+            element_type: type[object] | ListType | DictType, /
         ) -> str | None:
             """Map an element type to its rendered Kotlin type name."""
             return _kotlin_dict_value_type_name(
@@ -2456,7 +2457,7 @@ class Kotlin(metaclass=LanguageCls):
         )
 
         @beartype
-        def format_signed(value: int) -> str:
+        def format_signed(value: int, /) -> str:
             """Format the signed minimum using its named constant."""
             if value == I64_MIN:
                 return "Long.MIN_VALUE"
@@ -2478,10 +2479,10 @@ class Kotlin(metaclass=LanguageCls):
         base = self.integer_format.get_formatter(
             numeric_separator=self.numeric_separator,
         )
-        suffixed = make_long_suffix_formatter(base=base)
+        suffixed = make_long_suffix_formatter(base)
 
         @beartype
-        def format_signed(value: int) -> str:
+        def format_signed(value: int, /) -> str:
             """Format the signed minimum using its named constant."""
             if value == I64_MIN:
                 return "Long.MIN_VALUE"
@@ -2623,6 +2624,7 @@ class Kotlin(metaclass=LanguageCls):
             value: str,
             data: Value,
             modifiers: frozenset[enum.Enum],
+            /,
         ) -> str:
             """Reject data whose explicit type hint Kotlin cannot
             represent.

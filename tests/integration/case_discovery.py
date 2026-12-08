@@ -90,6 +90,7 @@ def _case_data(*, input_info: CaseInput) -> CaseData:
 @functools.cache
 @beartype
 def cases_with_special_floats(
+    *,
     cases_dir: Path,
 ) -> frozenset[str]:
     """Return case directory names whose input contains a non-finite

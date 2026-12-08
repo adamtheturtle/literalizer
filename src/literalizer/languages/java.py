@@ -197,7 +197,7 @@ _PASCAL_CASE_IDENTIFIER = re.compile(pattern=r"^[A-Z][A-Za-z0-9_]*$")
 
 
 @beartype
-def _escape_spaces(match: re.Match[str]) -> str:
+def _escape_spaces(match: re.Match[str], /) -> str:
     r"""Return one ``\s`` escape per character of the whitespace run
     *match*.
     """
@@ -205,7 +205,7 @@ def _escape_spaces(match: re.Match[str]) -> str:
 
 
 @beartype
-def _format_string_multiline(value: str) -> str:
+def _format_string_multiline(value: str, /) -> str:
     r"""Format *value* as an exact Java text block."""
     escaped = (
         value.replace("\\", "\\\\")
@@ -332,7 +332,7 @@ def _java_call_stub(
 
 
 @beartype
-def _format_java_biginteger_literal(value: int) -> str:
+def _format_java_biginteger_literal(value: int, /) -> str:
     """Format a value outside signed 64-bit range as a Java
     ``new BigInteger(...)`` expression.
 
@@ -362,7 +362,7 @@ UTC instant rather than as code that throws (issue #4517).
 
 
 @beartype
-def _within_java_zone_offset(value: dt.datetime) -> dt.datetime:
+def _within_java_zone_offset(*, value: dt.datetime) -> dt.datetime:
     """Preserve the instant when ``ZoneOffset`` cannot hold its offset.
 
     Java supports whole-second offsets within eighteen hours. Normalize
@@ -377,7 +377,7 @@ def _within_java_zone_offset(value: dt.datetime) -> dt.datetime:
 
 
 @beartype
-def _format_datetime_java_zoned(value: dt.datetime) -> str:
+def _format_datetime_java_zoned(value: dt.datetime, /) -> str:
     """Format a datetime as a Java ``ZonedDateTime.of(...)`` call."""
     value = _within_java_zone_offset(value=value)
     raw_timezone_name = value.tzname()
@@ -393,7 +393,7 @@ def _format_datetime_java_zoned(value: dt.datetime) -> str:
 
 
 @beartype
-def _format_datetime_java_instant(value: dt.datetime) -> str:
+def _format_datetime_java_instant(value: dt.datetime, /) -> str:
     """Format a datetime as a Java ``Instant.parse(...)`` call.
 
     ``Instant.parse`` rejects strings without a timezone offset, so a
@@ -411,7 +411,7 @@ def _format_datetime_java_instant(value: dt.datetime) -> str:
 
 
 @beartype
-def _list_of_open(items: list[Value]) -> str:
+def _list_of_open(items: list[Value], /) -> str:
     """Return ``List.of(`` after checking for null elements.
 
     Java's ``List.of()`` throws ``NullPointerException`` on null elements.
@@ -427,7 +427,7 @@ def _list_of_open(items: list[Value]) -> str:
 
 
 @beartype
-def _validate_no_null_map_values(data: Value) -> None:
+def _validate_no_null_map_values(data: Value, /) -> None:
     """Reject null-valued map entries unsupported by ``Map.entry``."""
     match data:
         case dict():
@@ -438,16 +438,16 @@ def _validate_no_null_map_values(data: Value) -> None:
                         "remove the null-valued entry"
                     )
                     raise UnrepresentableInputError(msg)
-                _validate_no_null_map_values(data=value)
+                _validate_no_null_map_values(value)
         case list() | set():
             for value in data:
-                _validate_no_null_map_values(data=value)
+                _validate_no_null_map_values(value)
         case _:
             return
 
 
 @beartype
-def _validate_no_null_collection_keys(data: Value) -> None:
+def _validate_no_null_collection_keys(*, data: Value) -> None:
     """Reject null keys and set members unsupported by Java factories."""
     match data:
         case dict():
@@ -483,7 +483,7 @@ def _walk_java_ordered_map_values(
 
 
 @beartype
-def _java_box(type_name: str) -> str:
+def _java_box(*, type_name: str) -> str:
     """Return the boxed wrapper type for a Java primitive, or the type
     itself for reference types.
     """
@@ -686,6 +686,7 @@ def _java_type_hint(
 
 @beartype
 def _reject_conflicting_java_modifiers(
+    *,
     modifiers: frozenset[enum.Enum],
 ) -> None:
     """Reject modifier combinations that would not compile.
@@ -712,7 +713,7 @@ def _reject_conflicting_java_modifiers(
 
 
 @beartype
-def _java_modifier_prefix(modifiers: frozenset[enum.Enum]) -> str:
+def _java_modifier_prefix(*, modifiers: frozenset[enum.Enum]) -> str:
     """Return the ``public static final `` prefix for a Java
     declaration, including a trailing space when non-empty.
 
@@ -747,7 +748,7 @@ _CALL_LITERAL_SYNTAX = CallLiteralSyntax(
 
 
 @beartype
-def _java_split_trailing_line_comments(value: str) -> _JavaTerminatedValue:
+def _java_split_trailing_line_comments(*, value: str) -> _JavaTerminatedValue:
     """Keep a statement terminator ahead of trailing ``//`` comments."""
     comments = _CALL_LITERAL_SYNTAX.split(value)
     return _JavaTerminatedValue(
@@ -757,10 +758,7 @@ def _java_split_trailing_line_comments(value: str) -> _JavaTerminatedValue:
 
 @beartype
 def _format_java_var_declaration(
-    name: str,
-    value: str,
-    _data: Value,
-    _modifiers: frozenset[enum.Enum],
+    name: str, value: str, _data: Value, _modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Format a ``var`` declaration."""
     terminated = _java_split_trailing_line_comments(value=value)
@@ -768,11 +766,7 @@ def _format_java_var_declaration(
 
 
 @beartype
-def _format_java_assignment(
-    name: str,
-    value: str,
-    _data: Value,
-) -> str:
+def _format_java_assignment(name: str, value: str, _data: Value, /) -> str:
     """Format a Java assignment."""
     terminated = _java_split_trailing_line_comments(value=value)
     return f"{name} = {terminated.code};{terminated.trailing}"
@@ -863,10 +857,7 @@ def _object_nil_declaration(
 
     @beartype
     def _format(
-        name: str,
-        value: str,
-        data: Value,
-        modifiers: frozenset[enum.Enum],
+        name: str, value: str, data: Value, modifiers: frozenset[enum.Enum], /
     ) -> str:
         """Delegate to module-level implementation."""
         return _apply_java_object_nil_declaration(
@@ -944,10 +935,10 @@ _JSON_NODE_ORDERED_MAP_CONFIG = OrderedMapFormatConfig(
 
 
 @beartype
-def _java_read_tree_expression(data: Value) -> str:
+def _java_read_tree_expression(*, data: Value) -> str:
     """Render ``new ObjectMapper().readTree("...")`` for *data*."""
     json_text = format_json_value_text(data=data)
-    java_literal = format_string_backslash_nul_octal(value=json_text)
+    java_literal = format_string_backslash_nul_octal(json_text)
     mapper = "new ObjectMapper()"
     if data_has_special_float(data=data):
         mapper = (
@@ -960,10 +951,7 @@ def _java_read_tree_expression(data: Value) -> str:
 
 @beartype
 def _format_java_json_declaration(
-    name: str,
-    _value: str,
-    data: Value,
-    modifiers: frozenset[enum.Enum],
+    name: str, _value: str, data: Value, modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Format a local JsonNode declaration backed by ``readTree``.
 
@@ -988,16 +976,14 @@ def _format_java_json_declaration(
 
 @beartype
 def _format_java_json_assignment(
-    name: str,
-    _value: str,
-    data: Value,
+    name: str, _value: str, data: Value, /
 ) -> str:
     """Format a JsonNode assignment backed by ``readTree``."""
     return f"{name} = {_java_read_tree_expression(data=data)};"
 
 
 @beartype
-def _format_java_json_call_arg(raw_value: Value, _formatted: str) -> str:
+def _format_java_json_call_arg(raw_value: Value, _formatted: str, /) -> str:
     """Format a direct call argument as a JsonNode literal."""
     return _java_read_tree_expression(data=raw_value)
 
@@ -1561,6 +1547,7 @@ class Java(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -1809,7 +1796,7 @@ class Java(metaclass=LanguageCls):
                 raise InvalidRecordNameError(msg)
             seen_names.add(name)
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Raise if the spec cannot produce valid code for *data*.
 
         Under the ``RECORD`` heterogeneous strategy a list-valued
@@ -1851,6 +1838,7 @@ class Java(metaclass=LanguageCls):
     @staticmethod
     def _validate_record_null_map_values(
         data: Value,
+        /,
         *,
         compute_record_shapes: Callable[[Value], Mapping[int, RecordShape]],
         record_name_for_value: Callable[[Value], str | None],
@@ -1861,7 +1849,7 @@ class Java(metaclass=LanguageCls):
         _ = compute_record_shapes(data)
 
         @beartype
-        def _walk(value: Value) -> None:
+        def _walk(value: Value, /) -> None:
             """Walk nested values and distinguish records from maps."""
             match value:
                 case OrderedMap():
@@ -1877,14 +1865,14 @@ class Java(metaclass=LanguageCls):
                                 "values; remove the null-valued entry"
                             )
                             raise UnrepresentableInputError(msg)
-                        _walk(value=item)
+                        _walk(item)
                 case list() | set():
                     for item in value:
-                        _walk(value=item)
+                        _walk(item)
                 case _:
                     return
 
-        _walk(value=data)
+        _walk(data)
 
     @cached_property
     @beartype
@@ -1942,6 +1930,7 @@ class Java(metaclass=LanguageCls):
                 value: str,
                 data: Value,
                 modifiers: frozenset[enum.Enum],
+                /,
             ) -> str:
                 """Adapt :func:`_format_java_typed_declaration` to the
                 positional formatter interface.
@@ -1978,16 +1967,17 @@ class Java(metaclass=LanguageCls):
                     value: str,
                     data: Value,
                     modifiers: frozenset[enum.Enum],
+                    /,
                 ) -> str:
                     """Annotate when inference would widen unsafely
                     (empty collection).
                     """
                     if _java_inference_widens_unsafely(data=data):
                         return typed(
-                            name=name,
-                            value=value,
-                            data=data,
-                            modifiers=modifiers,
+                            name,
+                            value,
+                            data,
+                            modifiers,
                         )
                     return auto_with_nil(name, value, data, modifiers)
 
@@ -2033,6 +2023,7 @@ class Java(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -2079,6 +2070,7 @@ class Java(metaclass=LanguageCls):
 
     def wrap_combined_in_file(
         self,
+        *,
         declaration: str,
         assignment: str,
         context: FileWrapperContext,
@@ -2531,7 +2523,7 @@ class Java(metaclass=LanguageCls):
         lookup = self._record_strategy.record_name_for_value
 
         @beartype
-        def _infer(items: list[Value]) -> CollectionType:
+        def _infer(items: list[Value], /) -> CollectionType:
             """Resolve records or the shared scalar/collection element
             type.
             """
@@ -2622,7 +2614,7 @@ class Java(metaclass=LanguageCls):
             numeric_separator=self.numeric_separator,
         )
         return make_overflow_fallback_formatter(
-            base=make_long_suffix_formatter(base=base_int_formatter),
+            base=make_long_suffix_formatter(base_int_formatter),
             fallback=_format_java_biginteger_literal,
             min_value=I64_MIN,
             max_value=I64_MAX,
@@ -2645,7 +2637,7 @@ class Java(metaclass=LanguageCls):
         )
         suffixed: Callable[[int], str]
         if self._suffix_is_auto:
-            suffixed = make_long_suffix_formatter(base=base_int_formatter)
+            suffixed = make_long_suffix_formatter(base_int_formatter)
         else:
             suffixed = make_overflow_suffix_formatter(
                 base=base_int_formatter,
@@ -2698,9 +2690,7 @@ class Java(metaclass=LanguageCls):
     ) -> str:
         """Type the call result according to its stub's Object return."""
         if len(modifiers) == 0 and (self.variable_type_hints.name != "ALWAYS"):
-            return _format_java_var_declaration(
-                name=name, value=value, _data=_data, _modifiers=modifiers
-            )
+            return _format_java_var_declaration(name, value, _data, modifiers)
         prefix = _java_modifier_prefix(modifiers=modifiers)
         terminated = _java_split_trailing_line_comments(value=value)
         return (
@@ -2802,6 +2792,7 @@ class Java(metaclass=LanguageCls):
             value: str,
             data: Value,
             modifiers: frozenset[enum.Enum],
+            /,
         ) -> str:
             """Use the record name retained by the literal renderer."""
             record_name = record_name_for_value(data)

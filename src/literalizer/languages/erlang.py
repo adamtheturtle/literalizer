@@ -76,6 +76,7 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
     body_preamble_from_scalars,
     declares_binding,
     default_call_data_dependent_preamble,
@@ -125,24 +126,24 @@ _format_quoted_string = make_backslash_string_formatter(
 
 
 @beartype
-def _format_string(value: str) -> str:
+def _format_string(value: str, /) -> str:
     """Format an Erlang char-list without illegal non-character tokens."""
     if "\ufffe" in value or "\uffff" in value:
         return (
             f"[{', '.join(str(object=ord(character)) for character in value)}]"
         )
-    return _format_quoted_string(value=value)
+    return _format_quoted_string(value)
 
 
 @beartype
-def _format_bytes(value: bytes) -> str:
+def _format_bytes(value: bytes, /) -> str:
     """Format bytes as an Erlang binary literal."""
     parts = ", ".join(f"{b}" for b in value)
     return f"<<{parts}>>"
 
 
 @beartype
-def _wrap_utf8_binary(quoted: str) -> str:
+def _wrap_utf8_binary(*, quoted: str) -> str:
     """Wrap an already-double-quoted literal in ``<<".."/utf8>>``.
 
     Erlang's standard ``json:encode/1`` rejects the default ``"..."``
@@ -158,16 +159,16 @@ def _wrap_utf8_binary(quoted: str) -> str:
 
 
 @beartype
-def _format_string_otp_json(value: str) -> str:
+def _format_string_otp_json(value: str, /) -> str:
     """Format a string as an Erlang UTF-8 binary literal."""
     if "\ufffe" in value or "\uffff" in value:
         segments = ", ".join(f"{ord(character)}/utf8" for character in value)
         return f"<<{segments}>>"
-    return _wrap_utf8_binary(quoted=_format_quoted_string(value=value))
+    return _wrap_utf8_binary(quoted=_format_quoted_string(value))
 
 
 @beartype
-def _format_bytes_otp_json(value: bytes) -> str:
+def _format_bytes_otp_json(value: bytes, /) -> str:
     """Format bytes as a base64-encoded UTF-8 binary literal.
 
     The default :func:`_format_bytes` emits a raw byte binary
@@ -176,25 +177,25 @@ def _format_bytes_otp_json(value: bytes) -> str:
     encoding that round-trips arbitrary bytes through any JSON
     transport.
     """
-    return _wrap_utf8_binary(quoted=format_bytes_base64(value=value))
+    return _wrap_utf8_binary(quoted=format_bytes_base64(value))
 
 
 @beartype
-def _format_date_otp_json(value: dt.date) -> str:
+def _format_date_otp_json(value: dt.date, /) -> str:
     """Format a date as an ISO 8601 UTF-8 binary literal."""
-    return _wrap_utf8_binary(quoted=format_date_iso(value=value))
+    return _wrap_utf8_binary(quoted=format_date_iso(value))
 
 
 @beartype
-def _format_datetime_otp_json(value: dt.datetime) -> str:
+def _format_datetime_otp_json(value: dt.datetime, /) -> str:
     """Format a datetime as an ISO 8601 UTF-8 binary literal."""
-    return _wrap_utf8_binary(quoted=format_datetime_iso(value=value))
+    return _wrap_utf8_binary(quoted=format_datetime_iso(value))
 
 
 @beartype
-def _format_time_otp_json(value: dt.time) -> str:
+def _format_time_otp_json(value: dt.time, /) -> str:
     """Format a time as an ISO 8601 UTF-8 binary literal."""
-    return _wrap_utf8_binary(quoted=format_time_iso(value=value))
+    return _wrap_utf8_binary(quoted=format_time_iso(value))
 
 
 @beartype
@@ -228,10 +229,7 @@ def _validate_erlang_otp_json_data(*, data: Value) -> None:
 
 @beartype
 def _format_variable_declaration(
-    name: str,
-    value: str,
-    _data: Value,
-    _modifiers: frozenset[enum.Enum],
+    name: str, value: str, _data: Value, _modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Format an Erlang variable declaration.
 
@@ -245,13 +243,13 @@ def _format_variable_declaration(
 
 
 @beartype
-def _format_date_erlang(value: dt.date) -> str:
+def _format_date_erlang(value: dt.date, /) -> str:
     """Format a date as an Erlang ``{Year, Month, Day}`` tuple."""
     return f"{{{value.year}, {value.month}, {value.day}}}"
 
 
 @beartype
-def _format_datetime_erlang(value: dt.datetime) -> str:
+def _format_datetime_erlang(value: dt.datetime, /) -> str:
     """Format a datetime as an Erlang ``{{Y, M, D}, {H, Min, S}}``
     tuple.
     """
@@ -799,6 +797,7 @@ class Erlang(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -861,6 +860,7 @@ class Erlang(metaclass=LanguageCls):
 
     def wrap_call_variable_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -888,9 +888,9 @@ class Erlang(metaclass=LanguageCls):
         parts.append(f"{self.indent}{erlang_varname}.")
         return "\n".join(parts)
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = unsupported_wrap_combined_in_file_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        unsupported_wrap_combined_in_file_static
+    )
 
     date_format: DateFormats = DateFormats.ISO
     datetime_format: DatetimeFormats = DatetimeFormats.ISO
@@ -958,7 +958,7 @@ class Erlang(metaclass=LanguageCls):
             return "null"
         return "undefined"
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Validate Erlang-specific data/format combinations.
 
         Under :attr:`json_type` every dict key must be a string so the

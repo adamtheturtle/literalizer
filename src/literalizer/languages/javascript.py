@@ -83,6 +83,7 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
     body_preamble_from_scalars,
     default_call_data_dependent_preamble,
     default_consumable_ref_value_inhibits_consuming_form,
@@ -197,32 +198,32 @@ _format_string_single_base = make_backslash_string_formatter(
 
 
 @beartype
-def _escape_es2015_string_line_separators(value: str) -> str:
+def _escape_es2015_string_line_separators(*, value: str) -> str:
     """Escape line terminators forbidden in ES2015 string literals."""
     return value.replace("\u2028", r"\u2028").replace("\u2029", r"\u2029")
 
 
 @beartype
-def _format_string_double(value: str) -> str:
+def _format_string_double(value: str, /) -> str:
     """Format an ES2015-compatible double-quoted string."""
     return _escape_es2015_string_line_separators(
-        value=_format_string_double_base(value=value)
+        value=_format_string_double_base(value)
     )
 
 
 @beartype
-def _format_string_single(value: str) -> str:
+def _format_string_single(value: str, /) -> str:
     """Format an ES2015-compatible single-quoted string."""
     return _escape_es2015_string_line_separators(
-        value=_format_string_single_base(value=value)
+        value=_format_string_single_base(value)
     )
 
 
 @beartype
-def _format_string_multiline(value: str) -> str:
+def _format_string_multiline(value: str, /) -> str:
     r"""Format *value* as a non-interpolating template literal."""
     if "\r" in value:
-        return _format_string_double(value=value)
+        return _format_string_double(value)
     escaped = (
         value.replace("\\", "\\\\")
         .replace("\0", "\\x00")
@@ -546,6 +547,7 @@ class JavaScript(metaclass=LanguageCls):
 
         def wrap_formatter(
             self,
+            *,
             formatter: Callable[[str, str, Value, frozenset[enum.Enum]], str],
         ) -> Callable[[str, str, Value, frozenset[enum.Enum]], str]:
             """Wrap a formatter to match this statement terminator
@@ -560,6 +562,7 @@ class JavaScript(metaclass=LanguageCls):
                 value: str,
                 data: Value,
                 modifiers: frozenset[enum.Enum],
+                /,
             ) -> str:
                 """Format without a trailing semicolon."""
                 return formatter(name, value, data, modifiers).removesuffix(
@@ -683,6 +686,7 @@ class JavaScript(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -799,6 +803,7 @@ class JavaScript(metaclass=LanguageCls):
 
     @staticmethod
     def wrap_in_file(
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -811,9 +816,9 @@ class JavaScript(metaclass=LanguageCls):
             context=context,
         )
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = wrap_combined_in_file_noop_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        wrap_combined_in_file_noop_static
+    )
 
     date_format: DateFormats = DateFormats.JS
     datetime_format: DatetimeFormats = DatetimeFormats.JS

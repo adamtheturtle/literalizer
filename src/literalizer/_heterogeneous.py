@@ -17,7 +17,7 @@ from literalizer._types import OrderedMap, Scalar, Value
 
 
 @beartype
-def _scalar_bucket(value: Value) -> type[object] | None:
+def _scalar_bucket(*, value: Value) -> type[object] | None:
     """Return the scalar-bucket type for *value*, or ``None`` for
     non-scalars.
 
@@ -44,7 +44,7 @@ def _scalar_bucket(value: Value) -> type[object] | None:
 
 
 @beartype
-def _all_scalars_mixed_buckets(values: Sequence[Value]) -> bool:
+def _all_scalars_mixed_buckets(*, values: Sequence[Value]) -> bool:
     """Return ``True`` when *values* are all scalars spanning more than
     one type bucket.
     """
@@ -79,7 +79,7 @@ def _siblings_mixed_ids(
 
 
 @beartype
-def _collect_from_dict(data: dict[Scalar, Value]) -> frozenset[int]:
+def _collect_from_dict(*, data: dict[Scalar, Value]) -> frozenset[int]:
     """Return container ids for a dict, its sibling-list values, and
     descendants.
     """
@@ -102,7 +102,7 @@ def _collect_from_dict(data: dict[Scalar, Value]) -> frozenset[int]:
 
 
 @beartype
-def _collect_from_list(data: list[Value]) -> frozenset[int]:
+def _collect_from_list(*, data: list[Value]) -> frozenset[int]:
     """Return container ids for a list, its sibling children, and
     descendants.
     """

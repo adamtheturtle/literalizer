@@ -201,14 +201,14 @@ _CPP_RAW_STRING_DELIMITER_CHARACTERS = frozenset(
 )
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _CppRecordListShape:
     """The distinct element shapes in a C++ record list."""
 
     elements: tuple["_CppRecordValueShape", ...]
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _CppRecordShape:
     """The keys and value shapes in a C++ record."""
 
@@ -219,7 +219,7 @@ class _CppRecordShape:
 type _CppRecordValueShape = str | _CppRecordListShape | _CppRecordShape
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _CppArrayShape:
     """The size and distinct element shapes in a C++ array."""
 
@@ -227,7 +227,7 @@ class _CppArrayShape:
     elements: tuple["_CppArrayNestedShape", ...]
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _CppArrayMapShape:
     """The value shapes in a map nested within a C++ array."""
 
@@ -322,7 +322,7 @@ def _reject_incompatible_nested_cpp_arrays(data: Value, /) -> None:
 
 
 @beartype
-def _format_string_cpp_escaped(value: str) -> str:
+def _format_string_cpp_escaped(value: str, /) -> str:
     r"""Format *value* without embedding a null byte in a C++ literal."""
     if has_bidi_formatting_character(value=value):
         entries = format_string_c_utf8_characters(value=value)
@@ -331,9 +331,9 @@ def _format_string_cpp_escaped(value: str) -> str:
         )
     segments = value.split(sep="\0")
     if len(segments) == 1:
-        return format_string_backslash_nul_octal(value=value)
+        return format_string_backslash_nul_octal(value)
     formatted_segments = [
-        format_string_backslash_nul_octal(value=part) for part in segments
+        format_string_backslash_nul_octal(part) for part in segments
     ]
     return " + '\\0' + ".join(
         [f"std::string{{{formatted_segments[0]}}}", *formatted_segments[1:]],
@@ -359,8 +359,8 @@ def _raw_string_delimiters(*, base: str) -> itertools.chain[str]:
 
 @beartype
 def _format_string_multiline_with_delimiter_base(
-    value: str,
     *,
+    value: str,
     delimiter_base: str,
 ) -> str:
     r"""Format *value* as a C++ raw string with a safe delimiter."""
@@ -370,15 +370,15 @@ def _format_string_multiline_with_delimiter_base(
         or "\r" in value
         or _TRAILING_LINE_WHITESPACE.search(string=value) is not None
     ):
-        return _format_string_cpp_escaped(value=value)
+        return _format_string_cpp_escaped(value)
     for delimiter in _raw_string_delimiters(base=delimiter_base):
         if f'){delimiter}"' not in value:
             return f'R"{delimiter}({value}){delimiter}"'
-    return _format_string_cpp_escaped(value=value)
+    return _format_string_cpp_escaped(value)
 
 
 @beartype
-def _format_string_multiline(value: str) -> str:
+def _format_string_multiline(value: str, /) -> str:
     """Format *value* with the default multiline delimiter base."""
     return _format_string_multiline_with_delimiter_base(
         value=value,
@@ -421,7 +421,7 @@ def _make_cpp_i32_min_safe_formatter(
     """Keep the Int32 minimum expression typed as ``int``."""
 
     @beartype
-    def _format(value: int) -> str:
+    def _format(value: int, /) -> str:
         """Avoid a positive operand outside the signed Int32 range."""
         if value == _INT32_MIN:
             return f"({base(_INT32_MIN + 1)} - 1)"
@@ -431,7 +431,7 @@ def _make_cpp_i32_min_safe_formatter(
 
 
 @beartype
-def _narrowest_cpp_int_type(values: list[int]) -> str:
+def _narrowest_cpp_int_type(values: list[int], /) -> str:
     """Return the narrowest C++ integer type holding every value in
     *values*: ``int`` when every value fits in 32 bits, ``long long``
     when every value fits in signed 64 bits, else
@@ -461,11 +461,11 @@ def _narrowest_cpp_int_type(values: list[int]) -> str:
 
 
 @beartype
-def _static_int_resolver(int_type: str) -> _IntTypeResolver:
+def _static_int_resolver(*, int_type: str) -> _IntTypeResolver:
     """Return a resolver that always yields *int_type*."""
 
     @beartype
-    def _resolve(_values: list[int]) -> str:
+    def _resolve(_values: list[int], /) -> str:
         """Return the fixed int type, ignoring values."""
         return int_type
 
@@ -518,7 +518,7 @@ def _collect_int_leaves(
 
 
 @beartype
-def _collect_direct_ints(items: list[Value]) -> list[int]:
+def _collect_direct_ints(*, items: list[Value]) -> list[int]:
     """Collect int values that are direct items (not nested in
     sub-collections).  Excludes booleans.
     """
@@ -530,7 +530,7 @@ def _collect_direct_ints(items: list[Value]) -> list[int]:
 
 
 @beartype
-def _format_date_cpp(value: dt.date) -> str:
+def _format_date_cpp(value: dt.date, /) -> str:
     """Format a date as a C++ chrono year_month_day literal."""
     code = (
         f"std::chrono::year_month_day{{"
@@ -542,9 +542,9 @@ def _format_date_cpp(value: dt.date) -> str:
 
 
 @beartype
-def _format_datetime_cpp(value: dt.datetime) -> str:
+def _format_datetime_cpp(value: dt.datetime, /) -> str:
     """Format a datetime as a C++ chrono time_point construction."""
-    ymd = _format_date_cpp(value=value)
+    ymd = _format_date_cpp(value)
     parts = [f"std::chrono::sys_days{{{ymd}}}"]
     if value.hour != 0:
         parts.append(f"std::chrono::hours{{{value.hour}}}")
@@ -943,7 +943,7 @@ def _build_cpp_array_open(
     """
 
     @beartype
-    def _open(items: list[Value]) -> str:
+    def _open(items: list[Value], /) -> str:
         """Return the typed ``std::array`` opener, or ``{`` on
         fallback.
         """
@@ -1063,9 +1063,7 @@ class _NumericLiteralSuffixConfig:
 
 
 @beartype
-def _identity_wrapper(
-    base: Callable[[int], str],
-) -> Callable[[int], str]:
+def _identity_wrapper(base: Callable[[int], str], /) -> Callable[[int], str]:
     """Return the formatter unchanged."""
     return base
 
@@ -1350,11 +1348,11 @@ def _compute_element_type_for_items(
 
 @beartype
 def _items_need_variant(
+    *,
     items: list[Value],
     element_to_type: Callable[
         [type[object] | ListType | DictType], str | None
     ],
-    *,
     type_ctx: _CppTypeCtx,
     tuple_list_ids: frozenset[int],
     record_dict_ids: frozenset[int],
@@ -1409,11 +1407,11 @@ def _items_need_variant(
 
 @beartype
 def _needs_variant_type(
+    *,
     data: Value,
     element_to_type: Callable[
         [type[object] | ListType | DictType], str | None
     ],
-    *,
     type_ctx: _CppTypeCtx,
     tuple_list_ids: frozenset[int],
     record_dict_ids: frozenset[int],
@@ -1475,7 +1473,7 @@ def _needs_variant_type(
 
 
 @beartype
-def _has_empty_collection(data: Value) -> bool:
+def _has_empty_collection(*, data: Value) -> bool:
     """Check whether *data* contains any empty list/dict/set/omap.
 
     Empty collections produce ``std::nullptr_t`` placeholders, which
@@ -1656,7 +1654,7 @@ def _build_tuple_preamble(
     @beartype
     def _tuple_preamble(data: Value, /) -> tuple[str, ...]:
         """Return the variant headers plus ``<tuple>`` when needed."""
-        tuple_list_ids = _cpp_tuple_list_ids(data=data)
+        tuple_list_ids = _cpp_tuple_list_ids(data)
         # C++14 tuple output uses the separate record-preamble builder.
         # This path infers native std::variant headers for nested values.
         variant_preamble = _build_variant_preamble(
@@ -1675,8 +1673,7 @@ def _build_tuple_preamble(
 
 @beartype
 def _render_cpp_tuple(
-    value: list[Value],
-    elements: Sequence[str],
+    value: list[Value], elements: Sequence[str], /
 ) -> RenderedTupleLiteral:
     """Render a heterogeneous scalar array as ``std::make_tuple(...)``.
 
@@ -1779,7 +1776,7 @@ def _is_cpp_tuple_eligible(*, value: list[Value]) -> bool:
 
 
 @beartype
-def _cpp_tuple_list_ids(data: Value) -> frozenset[int]:
+def _cpp_tuple_list_ids(data: Value, /) -> frozenset[int]:
     """Return C++ tuple-eligible lists at every nesting level.
 
     Unlike the shared tuple strategy, C++ can use a nested tuple as a
@@ -1790,7 +1787,7 @@ def _cpp_tuple_list_ids(data: Value) -> frozenset[int]:
     ids: set[int] = set()
 
     @beartype
-    def _collect(value: Value) -> None:
+    def _collect(*, value: Value) -> None:
         """Collect tuple-eligible lists reachable from *value*."""
         match value:
             case list():
@@ -2030,7 +2027,7 @@ def _cpp14_explicit_variant_behavior(
         return base_ids
 
     @beartype
-    def _wrap_scalar(value: Scalar, formatted: str) -> str:
+    def _wrap_scalar(value: Scalar, formatted: str, /) -> str:
         """Retain a homogeneous fallback map's concrete scalar type."""
         if base.wrap_scalar is not None:
             wrapped = base.wrap_scalar(value, formatted)
@@ -2145,7 +2142,7 @@ def _cpp_narrow_widened_map_value_type(
             data=data,
             type_ctx=type_ctx,
             excluded_ids=frozenset(collect_record_shapes(data=data))
-            | _cpp_tuple_list_ids(data=data),
+            | _cpp_tuple_list_ids(data),
         )
     ):
         return None
@@ -2622,7 +2619,7 @@ def _build_cpp_record_preamble(
         # A list the active behavior wraps in the carrier is rendered
         # as a carrier-typed vector rather than a tuple, so it still
         # asks for the carrier declaration (issue #4568).
-        tuple_list_ids = _cpp_tuple_list_ids(data=data) - carrier_ids
+        tuple_list_ids = _cpp_tuple_list_ids(data) - carrier_ids
         effective_tuple_list_ids_2 = tuple_list_ids
         if type_ctx.variant_type_name == "std::variant":
             effective_tuple_list_ids_2 = frozenset[int]()
@@ -2701,6 +2698,7 @@ def _build_cpp_record_preamble(
 
 @beartype
 def _cpp_singleton_constructor(
+    *,
     items: list[Value],
 ) -> InitializerDelimiters | None:
     """Keep deep vector construction out of shared initializer-list trees.
@@ -2801,7 +2799,7 @@ def _build_variant_sequence_open(
     """
 
     @beartype
-    def _open(items: list[Value]) -> str:
+    def _open(items: list[Value], /) -> str:
         """Delegate to module-level implementation."""
         return _apply_cpp_variant_sequence_open(items=items, type_ctx=type_ctx)
 
@@ -2833,7 +2831,7 @@ def _build_variant_dict_open(
     """
 
     @beartype
-    def _open(items: dict[Scalar, Value]) -> str:
+    def _open(items: dict[Scalar, Value], /) -> str:
         """Delegate to module-level implementation."""
         return _apply_cpp_variant_dict_open(
             items=items,
@@ -2870,7 +2868,7 @@ def _build_variant_ordered_map_open(
     """
 
     @beartype
-    def _open(data: dict[Scalar, Value]) -> str:
+    def _open(data: dict[Scalar, Value], /) -> str:
         """Delegate to module-level implementation."""
         return _apply_cpp_variant_ordered_map_open(
             data=data,
@@ -2897,7 +2895,7 @@ def _build_ordered_map_config(
 
 
 @beartype
-def _cpp_modifier_prefix(modifiers: frozenset[enum.Enum]) -> str:
+def _cpp_modifier_prefix(*, modifiers: frozenset[enum.Enum]) -> str:
     """Return the ``static const `` prefix for a C++ declaration,
     including a trailing space when non-empty.
 
@@ -3133,7 +3131,7 @@ def _cpp_nlohmann_json_value_expression(
 
 
 @beartype
-def _format_cpp_json_call_arg(raw_value: Value, formatted: str) -> str:
+def _format_cpp_json_call_arg(raw_value: Value, formatted: str, /) -> str:
     """Format a direct call argument as structural ``nlohmann::json``."""
     return _cpp_nlohmann_json_value_expression(raw_value, formatted)
 
@@ -3202,7 +3200,7 @@ _NLOHMANN_INLINE_ORDERED_MAP_CONFIG = OrderedMapFormatConfig(
 
 
 @beartype
-def _format_json_document_string(value: str) -> str:
+def _format_json_document_string(value: str, /) -> str:
     """Format a string as a JSON string literal.
 
     The literal is embedded in a C++ raw string, which applies no
@@ -3213,7 +3211,7 @@ def _format_json_document_string(value: str) -> str:
 
 
 @beartype
-def _format_nlohmann_json_parse_overflow_int(value: int) -> str:
+def _format_nlohmann_json_parse_overflow_int(value: int, /) -> str:
     """Format an integer outside the signed 64-bit range as a bare
     JSON number when ``nlohmann::json::parse`` can hold it exactly.
 
@@ -3232,7 +3230,7 @@ def _format_nlohmann_json_parse_overflow_int(value: int) -> str:
 
 
 @beartype
-def _validate_json_integer_token(value: int, token: str) -> str:
+def _validate_json_integer_token(*, value: int, token: str) -> str:
     """Return *token* when it is an integer in JSON number grammar."""
     if _JSON_INTEGER_TOKEN.fullmatch(string=token) is not None:
         return token
@@ -3261,7 +3259,9 @@ def _cpp_nlohmann_json_parse_expression(value: str, /) -> str:
 
 
 @beartype
-def _format_cpp_json_inline_call_arg(_raw_value: Value, formatted: str) -> str:
+def _format_cpp_json_inline_call_arg(
+    _raw_value: Value, formatted: str, /
+) -> str:
     """Format a direct call argument as a parsed inline JSON document."""
     return _cpp_nlohmann_json_parse_expression(formatted)
 
@@ -3788,6 +3788,7 @@ class Cpp(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -3816,6 +3817,7 @@ class Cpp(metaclass=LanguageCls):
 
         def wrap_integer_formatter(
             self,
+            *,
             base: Callable[[int], str],
         ) -> Callable[[int], str]:
             """Wrap the base integer formatter."""
@@ -4108,7 +4110,7 @@ class Cpp(metaclass=LanguageCls):
             )
             raise IncompatibleFormatsError(msg)
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Validate C++-specific data/format combinations."""
         if self._record_strategy_active:
             _check_cpp_record_naming(node=data)
@@ -4238,6 +4240,7 @@ class Cpp(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -4281,6 +4284,7 @@ class Cpp(metaclass=LanguageCls):
 
     def wrap_combined_in_file(
         self,
+        *,
         declaration: str,
         assignment: str,
         context: FileWrapperContext,
@@ -4435,7 +4439,7 @@ class Cpp(metaclass=LanguageCls):
                 return _format_string_multiline
 
             @beartype
-            def _formatter(value: str) -> str:
+            def _formatter(value: str, /) -> str:
                 """Render with this C++ spec's delimiter base."""
                 return _format_string_multiline_with_delimiter_base(
                     value=value,
@@ -4445,7 +4449,7 @@ class Cpp(metaclass=LanguageCls):
             return _formatter
 
         @beartype
-        def _non_multiline_formatter(value: str) -> str:
+        def _non_multiline_formatter(value: str, /) -> str:
             """Render with the selected non-multiline string format."""
             return self.string_format(value)
 
@@ -4473,7 +4477,7 @@ class Cpp(metaclass=LanguageCls):
         if self._json_type_active:
 
             @beartype
-            def _formatter(name: str, value: str, data: Value) -> str:
+            def _formatter(name: str, value: str, data: Value, /) -> str:
                 """Assign a ``nlohmann::json`` value to an existing
                 binding.
                 """
@@ -4498,7 +4502,7 @@ class Cpp(metaclass=LanguageCls):
             return identity_call_arg
 
         @beartype
-        def _formatter(raw_value: Value, formatted: str) -> str:
+        def _formatter(raw_value: Value, formatted: str, /) -> str:
             """Give a fallback array initializer its deducible type."""
             type_name = self._call_array_initializer_type(raw_value)
             if type_name is None:
@@ -4551,6 +4555,7 @@ class Cpp(metaclass=LanguageCls):
             params: Sequence[str],
             stub_return: StubReturn,
             args: Sequence[Value],
+            /,
         ) -> tuple[str, ...]:
             """Render a stub in the selected C++ language mode."""
             return _cpp_call_stub(
@@ -4932,7 +4937,7 @@ class Cpp(metaclass=LanguageCls):
             return wrap_ids
 
         @beartype
-        def _wrap_scalar(_raw_value: Scalar, formatted: str) -> str:
+        def _wrap_scalar(_raw_value: Scalar, formatted: str, /) -> str:
             """Construct the shared value carrier for a widened map.
 
             When every widened scalar shares one concrete C++ type the
@@ -4978,7 +4983,7 @@ class Cpp(metaclass=LanguageCls):
         """
 
         @beartype
-        def _field_type(request: RecordFieldType) -> str:
+        def _field_type(request: RecordFieldType, /) -> str:
             """Resolve a tuple-eligible record field positionally."""
             value = request.value
             if isinstance(value, list) and is_tuple_eligible(value=value):
@@ -5118,7 +5123,7 @@ class Cpp(metaclass=LanguageCls):
         )
 
         @beartype
-        def _open(items: list[Value]) -> str:
+        def _open(items: list[Value], /) -> str:
             """Return the typed C++14 record-list opener when needed,
             else the record or base inferred opener.
             """
@@ -5268,7 +5273,7 @@ class Cpp(metaclass=LanguageCls):
         if self._json_inline_document_active:
 
             @beartype
-            def format_json_integer(value: int) -> str:
+            def format_json_integer(value: int, /) -> str:
                 """Format and validate an integer for the JSON
                 document.
                 """
@@ -5361,7 +5366,7 @@ class Cpp(metaclass=LanguageCls):
             )
 
         @beartype
-        def _record_aware_open(data: dict[Scalar, Value]) -> str:
+        def _record_aware_open(data: dict[Scalar, Value], /) -> str:
             """Type ordered-map values from rendered record lists."""
             values = list(data.values())
             record_lists = [
@@ -5804,6 +5809,7 @@ class Cpp(metaclass=LanguageCls):
                 value: str,
                 data: Value,
                 modifiers: frozenset[enum.Enum],
+                /,
             ) -> str:
                 """Render an ``auto``-deduced ``nlohmann::json``
                 declaration.
@@ -5831,6 +5837,7 @@ class Cpp(metaclass=LanguageCls):
             value: str,
             data: Value,
             modifiers: frozenset[enum.Enum],
+            /,
         ) -> str:
             """Adapt :func:`_format_variable_declaration` to the
             positional formatter interface.

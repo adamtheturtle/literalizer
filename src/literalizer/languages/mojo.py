@@ -475,6 +475,7 @@ def _mojo_typed_param_list(
 @beartype
 def _mojo_cross_call_scalar_wrap_ids(
     slot_values: Sequence[Value],
+    /,
     *,
     datetime_type: str,
 ) -> frozenset[int]:
@@ -509,7 +510,7 @@ def _mojo_cross_call_scalar_wrap_ids(
 
 
 @beartype
-def _mojo_init_expr(parts: Sequence[str]) -> str:
+def _mojo_init_expr(*, parts: Sequence[str]) -> str:
     """Return the constructor expression for a multi-part call target.
 
     For a 2-part target like ``throttler.check``, returns
@@ -674,9 +675,7 @@ def _mojo_call_preamble_stub(
 
 @beartype
 def _format_mojo_ordered_map_entry(
-    key: str,
-    _raw_value: Value,
-    formatted_value: str,
+    key: str, _raw_value: Value, formatted_value: str, /
 ) -> str:
     """Format one Mojo ordered-map entry as a ``Tuple(key, value)``."""
     return f"Tuple({key}, {formatted_value})"
@@ -831,14 +830,14 @@ def _build_variant_behavior(
     """VARIANT strategy: wrap scalars and skip scalar checks."""
 
     @beartype
-    def _compute(data: Value) -> frozenset[int]:
+    def _compute(data: Value, /) -> frozenset[int]:
         """Return container ids whose scalar children should wrap."""
         return collect_heterogeneous_container_ids(
             data=data
         ) | collect_sibling_map_wrap_ids(data=data)
 
     @beartype
-    def _wrap(raw_value: Scalar, formatted: str) -> str:
+    def _wrap(raw_value: Scalar, formatted: str, /) -> str:
         """Wrap a scalar as ``{variant_name}({payload})`` where the
         payload comes from the signature's ``payload_template`` (with
         ``{value}`` substituted by the formatted scalar).
@@ -1012,7 +1011,7 @@ def _build_variant_preamble(
 
 
 @beartype
-def _mojo_list_open(items: list[Value]) -> str:
+def _mojo_list_open(items: list[Value], /) -> str:
     """Return an explicit ``List([`` after checking for null elements.
 
     Mojo 1.0 changed a bare list expression such as ``[1, 2]`` to
@@ -1034,10 +1033,7 @@ def _mojo_list_open(items: list[Value]) -> str:
 
 @beartype
 def _mojo_format_variable_declaration(
-    name: str,
-    value: str,
-    _data: Value,
-    _modifiers: frozenset[enum.Enum],
+    name: str, value: str, _data: Value, _modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Format a plain Mojo ``var name = value`` declaration."""
     return f"var {name} = {value}"
@@ -1045,8 +1041,8 @@ def _mojo_format_variable_declaration(
 
 @beartype
 def _mojo_element_renders_as_string(
-    item: Value,
     *,
+    item: Value,
     date_renders_as_string: bool,
     datetime_renders_as_string: bool,
 ) -> bool:
@@ -1340,7 +1336,7 @@ class Mojo(metaclass=LanguageCls):
 
         LIST = _SequenceEnumMember(value=_mojo_list_format)
 
-        def __call__(self, default_type: str) -> SequenceFormatConfig:
+        def __call__(self, *, default_type: str) -> SequenceFormatConfig:
             """Create a sequence format config for the given type."""
             return self.value(default_type)
 
@@ -1361,7 +1357,7 @@ class Mojo(metaclass=LanguageCls):
             )
         )
 
-        def __call__(self, default_type: str) -> SetFormatConfig:
+        def __call__(self, *, default_type: str) -> SetFormatConfig:
             """Create a set format config for the given type."""
             return self.value(default_type)
 
@@ -1406,8 +1402,8 @@ class Mojo(metaclass=LanguageCls):
 
         def __call__(
             self,
-            default_type: str,
             *,
+            default_type: str,
             default_key_type: str = "String",
         ) -> DictFormatConfig:
             """Create a dict format config for the given type."""
@@ -1591,6 +1587,7 @@ class Mojo(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -1608,6 +1605,7 @@ class Mojo(metaclass=LanguageCls):
 
     def wrap_combined_in_file(
         self,
+        *,
         declaration: str,
         assignment: str,
         context: FileWrapperContext,
@@ -2021,7 +2019,7 @@ class Mojo(metaclass=LanguageCls):
         )
 
         @beartype
-        def _narrowed_empty(siblings: Sequence[Value]) -> str:
+        def _narrowed_empty(siblings: Sequence[Value], /) -> str:
             """Resolve the engine's populated same-kind sibling pool."""
             values = list(siblings)
             type_name = _mojo_collection_type(
@@ -2120,6 +2118,7 @@ class Mojo(metaclass=LanguageCls):
             value: str,
             data: Value,
             modifiers: frozenset[enum.Enum],
+            /,
         ) -> str:
             """Format the declaration, annotating string lists."""
             if (

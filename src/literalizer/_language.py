@@ -750,8 +750,8 @@ class DictFormatBuilder(typing.Protocol):
 
     def __call__(
         self,
-        default_type: str,
         *,
+        default_type: str,
         default_key_type: str,
     ) -> DictFormatConfig:
         """Build a dict format configuration."""
@@ -2931,7 +2931,7 @@ class Language(typing.Protocol):
         ...
 
     def sequence_binding_declarations(
-        self, declarations: tuple[str, ...]
+        self, *, declarations: tuple[str, ...]
     ) -> str:
         """Combine the per-binding ``bare_code`` snippets of a
         multi-binding file into one body.
@@ -3530,6 +3530,7 @@ class Language(typing.Protocol):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -3538,6 +3539,7 @@ class Language(typing.Protocol):
 
     def wrap_combined_in_file(
         self,
+        *,
         declaration: str,
         assignment: str,
         context: FileWrapperContext,
@@ -3547,6 +3549,7 @@ class Language(typing.Protocol):
 
     def wrap_calls_with_declarations(
         self,
+        *,
         declarations: tuple[str, ...],
         calls: str,
         context: FileWrapperContext,
@@ -3566,7 +3569,7 @@ class Language(typing.Protocol):
         """
         ...
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Raise if the spec cannot produce valid code for *data*.
 
         Languages whose output depends on format/data combinations that
@@ -3680,7 +3683,7 @@ no_type_hint_preamble: Callable[[frozenset[type[object]]], tuple[str, ...]] = (
 
 @beartype
 def _default_format_call_arg_ref_identifier(
-    self: "Language",
+    self: "Language", /
 ) -> Callable[[str, Value | None], str]:
     """Use the language's ref formatter for call arguments."""
     return self.format_call_ref_identifier
@@ -3693,7 +3696,9 @@ default_format_call_arg_ref_identifier: property = property(
 
 
 @beartype
-def _default_format_call_statement(self: "Language") -> Callable[[str], str]:
+def _default_format_call_statement(
+    self: "Language", /
+) -> Callable[[str], str]:
     """Use the shared identity call-statement formatter."""
     del self
     return identity_call_statement
@@ -3707,7 +3712,7 @@ default_format_call_statement: property = property(
 
 @beartype
 def _default_format_call_stub(
-    self: "Language",
+    self: "Language", /
 ) -> Callable[
     [Sequence[str], Sequence[str], StubReturn, Sequence[Value]],
     tuple[str, ...],
@@ -3722,7 +3727,7 @@ default_format_call_stub: property = property(fget=_default_format_call_stub)
 
 
 @beartype
-def _default_validate_call_arg(self: "Language") -> Callable[[Value], None]:
+def _default_validate_call_arg(self: "Language", /) -> Callable[[Value], None]:
     """Use the shared no-op call-argument validation."""
     del self
     return no_validate_call_arg
@@ -3734,7 +3739,7 @@ default_validate_call_arg: property = property(fget=_default_validate_call_arg)
 
 @beartype
 def _default_format_call_target(
-    self: "Language",
+    self: "Language", /
 ) -> Callable[[Sequence[str]], str]:
     """Use the shared dotted call-target formatter."""
     del self
@@ -3749,7 +3754,7 @@ default_format_call_target: property = property(
 
 @beartype
 def _default_format_call_ref_identifier(
-    self: "Language",
+    self: "Language", /
 ) -> Callable[[str, Value | None], str]:
     """Use the shared unchanged ref-identifier formatter."""
     del self
@@ -3764,7 +3769,7 @@ default_format_call_ref_identifier: property = property(
 
 @beartype
 def _default_type_hint_collection_preamble_lines(
-    self: "Language",
+    self: "Language", /
 ) -> Callable[[frozenset[type[object]]], tuple[str, ...]]:
     """Use the shared no-op collection type-hint preamble."""
     del self
@@ -3781,7 +3786,7 @@ preamble.
 
 @beartype
 def _default_format_call_arg_ref_identifier_consumable(
-    self: "Language",
+    self: "Language", /
 ) -> Callable[[str, Value | None], str]:
     """Use the ordinary call-argument ref formatter for consumable
     refs.
@@ -3797,7 +3802,7 @@ default_format_call_arg_ref_identifier_consumable: property = property(
 
 @beartype
 def _default_consumable_ref_value_inhibits_consuming_form(
-    self: "Language",
+    self: "Language", /
 ) -> Callable[[Value], bool]:
     """Allow the consuming form for every referenced value."""
     del self
@@ -3824,7 +3829,7 @@ no_data_preamble: Callable[[Value], tuple[str, ...]] = _no_data_preamble
 
 @beartype
 def _default_call_data_dependent_preamble(
-    self: "Language",
+    self: "Language", /
 ) -> Callable[[Value], tuple[str, ...]]:
     """Use the language's data-dependent preamble for calls too."""
     return self.data_dependent_preamble
@@ -3846,7 +3851,7 @@ def _no_leading_preamble_callable(
 
 
 @beartype
-def _no_leading_preamble(self: "Language") -> LeadingPreamble:
+def _no_leading_preamble(self: "Language", /) -> LeadingPreamble:
     """Default ``leading_preamble`` -- no preamble lines that must
     precede :attr:`Language.static_preamble`.
     """
@@ -3885,7 +3890,7 @@ no_pygments_name: _NoPygmentsName = _NoPygmentsName()
 
 
 @beartype
-def _no_validate_spec_for_data(self: "Language", data: Value) -> None:
+def _no_validate_spec_for_data(self: "Language", data: Value, /) -> None:
     """Default ``validate_spec_for_data`` — no spec/data constraints."""
     del self, data
 
@@ -3956,8 +3961,10 @@ def reject_nulls(*, data: Value, language_name: str) -> None:
 
 
 @beartype
-def _default_wrap_calls_with_declarations(
+def default_wrap_calls_with_declarations(
     self: "Language",
+    /,
+    *,
     declarations: tuple[str, ...],
     calls: str,
     context: FileWrapperContext,
@@ -3975,17 +3982,8 @@ def _default_wrap_calls_with_declarations(
     )
 
 
-default_wrap_calls_with_declarations: Callable[
-    ["Language", tuple[str, ...], str, FileWrapperContext], str
-] = _default_wrap_calls_with_declarations
-"""Shared callable for languages whose call-mode :meth:`wrap_in_file`
-already accepts the declarations spliced in front of the call
-expressions.
-"""
-
-
 @beartype
-def _no_format_integer_widened(self: "Language") -> None:
+def _no_format_integer_widened(self: "Language", /) -> None:
     """Default ``format_integer_widened`` -- no mixed-magnitude integer
     widening, so the renderer keeps the normal integer formatter.
     """
@@ -4000,7 +3998,7 @@ falls back to the language's normal integer formatter.
 
 
 @beartype
-def _no_format_integer_beyond_i64(self: "Language") -> None:
+def _no_format_integer_beyond_i64(self: "Language", /) -> None:
     """Default ``format_integer_beyond_i64`` -- no beyond-i64 integer
     widening, so the renderer keeps the normal integer formatter.
     """
@@ -4018,7 +4016,7 @@ falls back to the language's normal integer formatter.
 
 @beartype
 def _default_format_call_variable_declaration(
-    self: "Language",
+    self: "Language", /
 ) -> Callable[[str, str, Value, frozenset[enum.Enum]], str]:
     """Default ``format_call_variable_declaration`` -- reuse the
     literal-binding declaration formatter unchanged.
@@ -4036,7 +4034,7 @@ formatted exactly like a literal binding (no value-type tag to drop).
 
 @beartype
 def _default_format_call_variable_assignment(
-    self: "Language",
+    self: "Language", /
 ) -> Callable[[str, str, Value], str]:
     """Default ``format_call_variable_assignment`` -- reuse the
     literal-binding assignment formatter unchanged.
@@ -4054,13 +4052,13 @@ formatted exactly like a literal binding (no value-type tag to drop).
 
 @beartype
 def _line_comment_call_variable_declaration(
-    self: "Language", *, syntax: CallLiteralSyntax
+    *, self: "Language", syntax: CallLiteralSyntax
 ) -> Callable[[str, str, Value, frozenset[enum.Enum]], str]:
     """Terminate C-style call bindings before trailing line comments."""
 
     @beartype
     def _format(
-        name: str, value: str, data: Value, modifiers: frozenset[enum.Enum]
+        name: str, value: str, data: Value, modifiers: frozenset[enum.Enum], /
     ) -> str:
         """Bind the expression, then preserve its final comments."""
         comments = syntax.split(value)
@@ -4082,7 +4080,7 @@ def line_comment_call_variable_declaration(
 
     @beartype
     def _get(
-        self: "Language",
+        self: "Language", /
     ) -> Callable[[str, str, Value, frozenset[enum.Enum]], str]:
         """Return the declaration formatter for this language."""
         return _line_comment_call_variable_declaration(
@@ -4094,14 +4092,14 @@ def line_comment_call_variable_declaration(
 
 @beartype
 def _line_comment_call_variable_assignment(
-    self: "Language", *, syntax: CallLiteralSyntax
+    *, self: "Language", syntax: CallLiteralSyntax
 ) -> Callable[[str, str, Value], str]:
     """Terminate C-style call assignments before trailing line
     comments.
     """
 
     @beartype
-    def _format(name: str, value: str, data: Value) -> str:
+    def _format(name: str, value: str, data: Value, /) -> str:
         """Assign the expression, then preserve its final comments."""
         comments = syntax.split(value)
         return (
@@ -4119,7 +4117,7 @@ def line_comment_call_variable_assignment(
     """Build a call assignment descriptor with its literal syntax."""
 
     @beartype
-    def _get(self: "Language") -> Callable[[str, str, Value], str]:
+    def _get(self: "Language", /) -> Callable[[str, str, Value], str]:
         """Return the assignment formatter for this language."""
         return _line_comment_call_variable_assignment(self=self, syntax=syntax)
 
@@ -4127,8 +4125,11 @@ def line_comment_call_variable_assignment(
 
 
 @beartype
-def _default_sequence_binding_declarations(
-    self: "Language", declarations: tuple[str, ...]
+def default_sequence_binding_declarations(
+    self: "Language",
+    /,
+    *,
+    declarations: tuple[str, ...],
 ) -> str:
     """Default ``sequence_binding_declarations`` -- join the per-binding
     snippets with newlines.
@@ -4137,16 +4138,8 @@ def _default_sequence_binding_declarations(
     return "\n".join(declarations)
 
 
-default_sequence_binding_declarations: Callable[
-    ["Language", tuple[str, ...]], str
-] = _default_sequence_binding_declarations
-"""Shared callable for languages that concatenate multi-binding
-``bare_code`` snippets with plain newlines.
-"""
-
-
 @beartype
-def _no_call_binding_body_preamble(self: "Language") -> tuple[str, ...]:
+def _no_call_binding_body_preamble(self: "Language", /) -> tuple[str, ...]:
     """Default ``format_call_binding_body_preamble`` -- no extra body
     preamble lines for an inference-bound call result.
     """
@@ -4161,7 +4154,7 @@ no_call_binding_body_preamble: Callable[["Language"], tuple[str, ...]] = (
 
 
 @beartype
-def _no_call_binding_file_pragmas(self: "Language") -> tuple[str, ...]:
+def _no_call_binding_file_pragmas(self: "Language", /) -> tuple[str, ...]:
     """Default ``format_call_binding_file_pragmas`` -- no file-level
     compiler-pragma line for an inference-bound call result.
     """
@@ -4176,7 +4169,7 @@ no_call_binding_file_pragmas: Callable[["Language"], tuple[str, ...]] = (
 
 
 @beartype
-def value_contains(data: Value, predicate: Callable[[Value], bool]) -> bool:
+def value_contains(*, data: Value, predicate: Callable[[Value], bool]) -> bool:
     """Return ``True`` if any element of *data* satisfies *predicate*.
 
     Walks the data tree and invokes *predicate* on every node (scalars
@@ -4202,6 +4195,7 @@ def value_contains(data: Value, predicate: Callable[[Value], bool]) -> bool:
 
 @beartype
 def prepend_body_preamble(
+    *,
     content: str,
     body_preamble: tuple[str, ...],
 ) -> str:
@@ -4213,6 +4207,7 @@ def prepend_body_preamble(
 
 @beartype
 def wrap_in_file_noop(
+    *,
     content: str,
     context: FileWrapperContext,
 ) -> str:
@@ -4240,6 +4235,7 @@ def parenthesize_bare_object(
 
 @beartype
 def _wrap_combined_in_file_noop(
+    *,
     declaration: str,
     assignment: str,
     context: FileWrapperContext,
@@ -4253,41 +4249,36 @@ def _wrap_combined_in_file_noop(
     )
 
 
-# Reuse static descriptors without losing their class and instance call
-# signatures. Language classes still opt in to each wrapper explicitly.
-# Type checkers use TYPE_CHECKING branches to retain precise ``staticmethod``
-# descriptor types for assignments to language classes. At runtime, the else
-# branches create the same descriptors with Callable annotations, which
-# Beartype supports. Its import hook evaluates annotations, and Python 3.14's
-# ``staticmethod[...]`` hints cannot be hashed even when quoted:
-# https://github.com/beartype/beartype/issues/704
-_wrap_in_file_noop_callable: Callable[[str, FileWrapperContext], str] = (
-    wrap_in_file_noop
+class WrapInFile(typing.Protocol):
+    """The signature of a shared static file wrapper."""
+
+    def __call__(self, *, content: str, context: FileWrapperContext) -> str:
+        """Wrap content for the configured file context."""
+        ...
+
+
+class WrapCombinedInFile(typing.Protocol):
+    """The signature of a shared static wrapper for combined forms."""
+
+    def __call__(
+        self, *, declaration: str, assignment: str, context: FileWrapperContext
+    ) -> str:
+        """Wrap a declaration and assignment in the configured file context."""
+        ...
+
+
+# Share static descriptors while preserving the wrapper signatures.
+wrap_in_file_noop_static: WrapInFile = staticmethod(wrap_in_file_noop)
+wrap_combined_in_file_noop_static: WrapCombinedInFile = staticmethod(
+    _wrap_combined_in_file_noop
 )
-#: Static descriptor for the shared file wrapper.
-if TYPE_CHECKING:
-    wrap_in_file_noop_static: "staticmethod[[str, FileWrapperContext], str]"
-else:
-    wrap_in_file_noop_static: Callable[[str, FileWrapperContext], str] = (
-        staticmethod(_wrap_in_file_noop_callable)
-    )
-_wrap_combined_in_file_noop_callable: Callable[
-    [str, str, FileWrapperContext], str
-] = _wrap_combined_in_file_noop
-#: Static descriptor for the shared combined file wrapper.
-if TYPE_CHECKING:
-    wrap_combined_in_file_noop_static: (
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    )
-else:
-    wrap_combined_in_file_noop_static: Callable[
-        [str, str, FileWrapperContext], str
-    ] = staticmethod(_wrap_combined_in_file_noop_callable)
 
 
 @beartype
-def _default_wrap_combined_in_file(
+def default_wrap_combined_in_file(
     self: "Language",
+    /,
+    *,
     declaration: str,
     assignment: str,
     context: FileWrapperContext,
@@ -4299,16 +4290,9 @@ def _default_wrap_combined_in_file(
     )
 
 
-default_wrap_combined_in_file: Callable[
-    ["Language", str, str, FileWrapperContext], str
-] = _default_wrap_combined_in_file
-"""Shared combined wrapper that delegates to the language's file
-wrapper.
-"""
-
-
 @beartype
 def _unsupported_wrap_combined_in_file(
+    *,
     declaration: str,
     assignment: str,
     context: FileWrapperContext,
@@ -4318,18 +4302,9 @@ def _unsupported_wrap_combined_in_file(
     raise WrapCombinedInFileNotSupportedError
 
 
-_unsupported_wrap_combined_in_file_callable: Callable[
-    [str, str, FileWrapperContext], str
-] = _unsupported_wrap_combined_in_file
-#: Static descriptor rejecting unsupported combined variable forms.
-if TYPE_CHECKING:
-    unsupported_wrap_combined_in_file_static: (
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    )
-else:
-    unsupported_wrap_combined_in_file_static: Callable[
-        [str, str, FileWrapperContext], str
-    ] = staticmethod(_unsupported_wrap_combined_in_file_callable)
+unsupported_wrap_combined_in_file_static: WrapCombinedInFile = staticmethod(
+    _unsupported_wrap_combined_in_file
+)
 
 
 @beartype

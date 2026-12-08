@@ -150,7 +150,7 @@ def _format_haxe_typed_declaration(
 
 
 @beartype
-def _haxe_params(params: Sequence[str]) -> str:
+def _haxe_params(*, params: Sequence[str]) -> str:
     """Render a stub parameter list, typing every parameter
     ``Dynamic``.
     """
@@ -264,11 +264,11 @@ _HAXE_RESERVED: frozenset[str] = frozenset(
 
 
 @beartype
-def _format_haxe_hex(value: int) -> str:
+def _format_haxe_hex(value: int, /) -> str:
     """Use hexadecimal only where Haxe preserves a signed ``Int``."""
     if value < -(1 << 31) or value >= 1 << 31:
         return f"{value}"
-    return format_integer_hex(value=value)
+    return format_integer_hex(value)
 
 
 # Work around https://github.com/astral-sh/ty/issues/4573.
@@ -590,7 +590,7 @@ class Haxe(metaclass=LanguageCls):
             )
         )
 
-        def __call__(self, default_type: str) -> SetFormatConfig:
+        def __call__(self, *, default_type: str) -> SetFormatConfig:
             """Create a set format config for the given type."""
             return self.value(default_type)
 
@@ -733,6 +733,7 @@ class Haxe(metaclass=LanguageCls):
                 value: str,
                 data: Value,
                 modifiers: frozenset[enum.Enum],
+                /,
             ) -> str:
                 """Adapt :func:`_format_haxe_typed_declaration` to the
                 positional formatter interface.
@@ -821,6 +822,7 @@ class Haxe(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:

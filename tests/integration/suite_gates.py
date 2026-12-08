@@ -43,14 +43,14 @@ class SuiteGateError(ValueError):
 # Rendering behaviors a case manifest can require of a strategy.
 BEHAVIOR_FLAGS: Mapping[str, Callable[[literalizer.Language], bool]] = {
     "declaration_disallows_redefinition": (
-        lambda spec: (
+        lambda spec, /: (
             not redefinition_config(
                 spec.declaration_style
             ).supports_redefinition
         )
     ),
     "sequence_supports_heterogeneity": (
-        lambda spec: spec.sequence_format_config.supports_heterogeneity
+        lambda spec, /: spec.sequence_format_config.supports_heterogeneity
     ),
 }
 

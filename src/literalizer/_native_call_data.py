@@ -254,7 +254,7 @@ def invocation_from_data(
     return NativeInvocation(target=target, arguments=arguments)
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _SourceRows:
     """Rows and their corresponding zip companions."""
 

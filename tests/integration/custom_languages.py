@@ -37,7 +37,7 @@ def callback_language(
     the native implementation supplies valid language delimiters.
     """
 
-    def native_spec(spec: literalizer.Language) -> literalizer.Language:
+    def native_spec(*, spec: literalizer.Language) -> literalizer.Language:
         """Rebuild the caller's complete native configuration."""
         return lang_cls(
             **{
@@ -48,15 +48,15 @@ def callback_language(
         )
 
     def sequence_open(
-        self: literalizer.Language,
+        self: literalizer.Language, /
     ) -> Callable[[list[Value]], str]:
         """Expose an ordinary sequence callback."""
         native = native_spec(spec=self)
         if plain_callbacks:
-            return lambda items: str(object=native.sequence_open(items))
+            return lambda items, /: str(object=native.sequence_open(items))
 
         def _type_open(
-            _element_type: type[object] | ListType | DictType,
+            _element_type: type[object] | ListType | DictType, /
         ) -> str:
             """Provide the extension's integer collection opener."""
             return str(object=native.sequence_open([1]))
@@ -66,7 +66,7 @@ def callback_language(
             fallback=str(object=native.sequence_open([])),
         )
 
-    def dict_format_config(self: literalizer.Language) -> DictFormatConfig:
+    def dict_format_config(self: literalizer.Language, /) -> DictFormatConfig:
         """Expose an ordinary mapping callback."""
         native = native_spec(spec=self)
 
@@ -99,12 +99,12 @@ def existing_suffix_cpp(*, base_suffix: str) -> literalizer.LanguageCls:
     base.
     """
 
-    def format_integer(_self: Cpp) -> Callable[[int], str]:
+    def format_integer(_self: Cpp, /) -> Callable[[int], str]:
         """Keep the factory's actual expression in the native program."""
 
-        def base(value: int) -> str:
+        def base(value: int, /) -> str:
             """Supply the caller-owned suffix before composition."""
-            return format_integer_hex(value=value) + base_suffix
+            return format_integer_hex(value) + base_suffix
 
         return make_negative_nondecimal_i64_formatter(
             base=base, suffix="LL", base_suffix=base_suffix

@@ -29,7 +29,7 @@ _LANGUAGE_CLASS = TypeAdapter[LanguageCls](
     params=_LANGUAGE_CLASSES,
     ids=_language_id,
 )
-def language_cls(request: pytest.FixtureRequest) -> LanguageCls:
+def language_cls(*, request: pytest.FixtureRequest) -> LanguageCls:
     """Run shared error contracts against every target implementation."""
     params: Mapping[str, object] = vars(request)
     return _LANGUAGE_CLASS.validate_python(params["param"], strict=True)

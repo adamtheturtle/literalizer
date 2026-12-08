@@ -221,9 +221,7 @@ def _run_formatter(*, case: RejectionCase, call: CallSpec) -> str:
     member = case.option_member
     if call.api == "sequence_type_annotation":
         assert isinstance(member, SequenceTypeAnnotation)
-        return member.format_type_annotation(
-            element_type=call.element_type, length=call.length
-        )
+        return member.format_type_annotation(call.element_type, call.length)
     assert member is not None
     payload = declaration_style_config(member=member)
     assert payload is not None
@@ -488,6 +486,7 @@ def _accepted_output(
     ids=[manifest.name for manifest in _MANIFESTS],
 )
 def test_rejection_messages(
+    *,
     manifest: RejectionManifest,
     file_regression: FileRegressionFixture,
 ) -> None:
@@ -548,6 +547,7 @@ def test_rejection_messages(
     argvalues=[{}, {"variable_form": "none"}],
 )
 def test_explicit_absence_preserves_omitted_default(
+    *,
     declaration: dict[str, str],
     language_cls: literalizer.LanguageCls,
 ) -> None:
@@ -579,7 +579,9 @@ def test_explicit_absence_preserves_omitted_default(
 
 
 @pytest.mark.parametrize(argnames="limit", argvalues=[None, 0, 640])
-def test_integer_digit_limit_restores_after_error(limit: int | None) -> None:
+def test_integer_digit_limit_restores_after_error(
+    *, limit: int | None
+) -> None:
     """A failed scenario cannot change the following scenario's limit."""
     original = sys.get_int_max_str_digits()
     with _integer_digit_limit(limit=limit):

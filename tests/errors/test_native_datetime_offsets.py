@@ -15,7 +15,7 @@ from literalizer.languages import Toml, Yaml
     argvalues=[1_000_000, -1_000_000, 1, -1, 19_815_000_001, -19_815_000_001],
 )
 def test_native_document_subminute_offset(
-    language: literalizer.Language, offset_microseconds: int
+    *, language: literalizer.Language, offset_microseconds: int
 ) -> None:
     """Reject seconds and microseconds outside the timestamp grammar."""
     stamp = dt.datetime(

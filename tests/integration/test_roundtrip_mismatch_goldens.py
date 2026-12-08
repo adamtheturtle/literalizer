@@ -54,6 +54,7 @@ _EMIT = (
     ids=[case.name for case in _CASES.mismatches],
 )
 def test_native_golden_roundtrip_mismatch(
+    *,
     case: _MismatchCase,
     version: enum.Enum,
     cases_dir: Path,

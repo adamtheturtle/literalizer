@@ -33,6 +33,7 @@ class _JsonnetWithoutVariableNames(Jsonnet):
     ],
 )
 def test_call_binding_requires_variable_name_support(
+    *,
     variable_form: NewVariable | ExistingVariable,
 ) -> None:
     """Call syntax alone cannot enable result bindings.

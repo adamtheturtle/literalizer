@@ -67,7 +67,6 @@ from literalizer._language import (
     DatetimeFormatEnum,
     DeclarationStyleConfig,
     DictFormatConfig,
-    FileWrapperContext,
     FloatSpecialsMixin,
     FormatValueMixin,
     HeterogeneousBehavior,
@@ -85,6 +84,8 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
+    WrapInFile,
     body_preamble_from_scalars,
     declares_binding,
     default_call_data_dependent_preamble,
@@ -117,13 +118,13 @@ from literalizer.exceptions import UnrepresentableInputError
 
 
 @beartype
-def _format_date_php(value: dt.date) -> str:
+def _format_date_php(value: dt.date, /) -> str:
     """Format a date at a deterministic UTC midnight."""
     return f'new DateTime("{value.isoformat()}", new DateTimeZone("UTC"))'
 
 
 @beartype
-def _format_datetime_php(value: dt.datetime) -> str:
+def _format_datetime_php(value: dt.datetime, /) -> str:
     """Format a datetime without consulting PHP's default time zone.
 
     PHP parses whole-second offsets. Normalize fractional offsets to
@@ -144,7 +145,7 @@ _INTEGER_STRING_KEY = re.compile(pattern=r"(?:0|-[1-9][0-9]*|[1-9][0-9]*)\Z")
 
 
 @beartype
-def _reject_numeric_string_key(key: Scalar) -> None:
+def _reject_numeric_string_key(*, key: Scalar) -> None:
     """Reject one string key that PHP converts to an integer."""
     if (
         isinstance(key, str)
@@ -158,7 +159,7 @@ def _reject_numeric_string_key(key: Scalar) -> None:
 
 
 @beartype
-def _reject_numeric_string_keys(data: Value) -> None:
+def _reject_numeric_string_keys(*, data: Value) -> None:
     """Reject mapping keys that PHP arrays coerce from strings to integers."""
     stack = [data]
     while len(stack) > 0:
@@ -175,7 +176,7 @@ def _reject_numeric_string_keys(data: Value) -> None:
 
 
 @beartype
-def _php_dict_open(data: dict[Scalar, Value]) -> str:
+def _php_dict_open(data: dict[Scalar, Value], /) -> str:
     """Validate the actual mapping before emitting its PHP array opener.
 
     Call validation removes opaque references, which can leave an empty
@@ -204,7 +205,7 @@ def _php_integer_formatter(
     )
 
     @beartype
-    def _format(value: int) -> str:
+    def _format(value: int, /) -> str:
         """Format one PHP integer."""
         if value == I64_MIN:
             return "PHP_INT_MIN"
@@ -214,7 +215,7 @@ def _php_integer_formatter(
 
 
 @beartype
-def _format_string_multiline_fallback(value: str) -> str:
+def _format_string_multiline_fallback(*, value: str) -> str:
     r"""Format *value* as an interpolation-safe escaped PHP string."""
     escaped = format_string_backslash_control(
         value=value,
@@ -225,7 +226,7 @@ def _format_string_multiline_fallback(value: str) -> str:
 
 
 @beartype
-def _format_string_multiline(value: str) -> str:
+def _format_string_multiline(value: str, /) -> str:
     r"""Format *value* as a non-interpolating multiline PHP string."""
     if (
         _UNSAFE_MULTILINE_CONTROL.search(string=value) is not None
@@ -236,17 +237,17 @@ def _format_string_multiline(value: str) -> str:
 
 
 @beartype
-def _format_string_single(value: str) -> str:
+def _format_string_single(value: str, /) -> str:
     """Fall back when a single-quoted source literal is not exact."""
     if "\0" in value or "\r" in value:
-        return format_string_backslash_dollar_nul_hex(value=value)
+        return format_string_backslash_dollar_nul_hex(value)
     return format_string_backslash_single_minimal(value=value)
 
 
 @beartype
-def _format_string_double(value: str) -> str:
+def _format_string_double(value: str, /) -> str:
     r"""Format *value* as an interpolation-safe double-quoted PHP string."""
-    return format_string_backslash_dollar_nul_hex(value=value)
+    return format_string_backslash_dollar_nul_hex(value)
 
 
 @beartype
@@ -1326,6 +1327,7 @@ class Php(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -1454,7 +1456,7 @@ class Php(metaclass=LanguageCls):
     )
 
     @staticmethod
-    def validate_spec_for_data(data: Value) -> None:
+    def validate_spec_for_data(data: Value, /) -> None:
         """Reject mapping shapes that PHP arrays cannot preserve."""
         reject_empty_dicts(data=data, language_name="PHP")
         _reject_numeric_string_keys(data=data)
@@ -1465,13 +1467,11 @@ class Php(metaclass=LanguageCls):
 
     wrap_calls_with_declarations = default_wrap_calls_with_declarations
 
-    wrap_in_file: ClassVar["staticmethod[[str, FileWrapperContext], str]"] = (
-        wrap_in_file_noop_static
-    )
+    wrap_in_file: ClassVar[WrapInFile] = wrap_in_file_noop_static
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = wrap_combined_in_file_noop_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        wrap_combined_in_file_noop_static
+    )
 
     date_format: DateFormats = DateFormats.PHP
     datetime_format: DatetimeFormats = DatetimeFormats.PHP

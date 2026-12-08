@@ -147,7 +147,7 @@ def _ada_special_float_kinds(*, data: Value) -> frozenset[str]:
 
 
 @beartype
-def _ada_narrowed_empty_form(_siblings: Sequence[list[Value]]) -> str:
+def _ada_narrowed_empty_form(_siblings: Sequence[list[Value]], /) -> str:
     """Ada's structured empty literal beside typed siblings.
 
     ``A_Stub.A_Val`` carries the Ada 2022 ``Aggregate`` aspect, so an
@@ -159,7 +159,7 @@ def _ada_narrowed_empty_form(_siblings: Sequence[list[Value]]) -> str:
 
 @beartype
 def _format_ada_entry(
-    original: Value, formatted: str, *, datetime_as_int: bool
+    *, original: Value, formatted: str, datetime_as_int: bool
 ) -> str:
     """Wrap a formatted entry in the appropriate Ada ``A_Val`` constructor."""
     match original:
@@ -187,7 +187,7 @@ def _build_ada_entry_formatter(
     """Build an entry formatter from datetime output metadata."""
 
     @beartype
-    def _format(original: Value, formatted: str) -> str:
+    def _format(original: Value, formatted: str, /) -> str:
         """Wrap one Ada value."""
         return _format_ada_entry(
             original=original,
@@ -206,10 +206,7 @@ def _build_ada_variable_declaration(
 
     @beartype
     def _format(
-        name: str,
-        value: str,
-        data: Value,
-        _modifiers: frozenset[enum.Enum],
+        name: str, value: str, data: Value, _modifiers: frozenset[enum.Enum], /
     ) -> str:
         """Wrap and declare one Ada value."""
         wrapped = format_entry(data, value)
@@ -225,7 +222,7 @@ def _build_ada_variable_assignment(
     """Build an Ada assignment formatter."""
 
     @beartype
-    def _format(name: str, value: str, data: Value) -> str:
+    def _format(name: str, value: str, data: Value, /) -> str:
         """Wrap and assign one Ada value."""
         wrapped = format_entry(data, value)
         return f"{name} := {wrapped};"
@@ -238,10 +235,7 @@ _format_ada_entry_iso = _build_ada_entry_formatter(datetime_as_int=False)
 
 @beartype
 def _format_ada_call_declaration(
-    name: str,
-    value: str,
-    _data: Value,
-    _modifiers: frozenset[enum.Enum],
+    name: str, value: str, _data: Value, _modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Format an Ada object declaration binding a call result.
 
@@ -267,7 +261,7 @@ def _format_ada_call_declaration(
 
 
 @beartype
-def _format_ada_call_assignment(name: str, value: str, _data: Value) -> str:
+def _format_ada_call_assignment(name: str, value: str, _data: Value, /) -> str:
     """Format an Ada assignment binding a call result.
 
     The call-expression counterpart of
@@ -767,7 +761,7 @@ class Ada(metaclass=LanguageCls):
     )
 
     @staticmethod
-    def validate_spec_for_data(data: Value) -> None:
+    def validate_spec_for_data(data: Value, /) -> None:
         """Reject inputs containing an empty mapping on Ada.
 
         The Ada runtime stub renders empty container aggregates
@@ -796,6 +790,7 @@ class Ada(metaclass=LanguageCls):
 
     def wrap_calls_with_declarations(
         self,
+        *,
         declarations: tuple[str, ...],
         calls: str,
         context: FileWrapperContext,
@@ -832,6 +827,7 @@ class Ada(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -880,6 +876,7 @@ class Ada(metaclass=LanguageCls):
 
     def wrap_combined_in_file(
         self,
+        *,
         declaration: str,
         assignment: str,
         context: FileWrapperContext,
@@ -1181,7 +1178,7 @@ class Ada(metaclass=LanguageCls):
         )
 
         @beartype
-        def _format(value: str) -> str:
+        def _format(value: str, /) -> str:
             """Widen a bare ``Character'Val(N)`` result to ``String``."""
             formatted = inner(value)
             if len(value) == 1 and (
@@ -1199,7 +1196,7 @@ class Ada(metaclass=LanguageCls):
         """Callable that formats a float value as a literal."""
 
         @beartype
-        def _format(value: float) -> str:
+        def _format(value: float, /) -> str:
             """Parse subnormal values without compile-time underflow
             warnings.
             """

@@ -94,7 +94,7 @@ def golden_artifacts(*, cases_dir: Path) -> Iterator[GoldenArtifact]:
 
 
 @beartype
-def owned_paths(cases_dir: Path) -> set[Path]:
+def owned_paths(*, cases_dir: Path) -> set[Path]:
     """Project generated artifacts and authored files onto owned paths."""
     return {
         *authored_paths(cases_dir=cases_dir),

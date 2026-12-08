@@ -61,6 +61,7 @@ _WITH_RESERVED_VARIABLE_NAMES = tuple(
     ],
 )
 def test_all_declared_reserved_names_raise(
+    *,
     language_cls: LanguageCls,
 ) -> None:
     """Every language-specific reserved declaration name is rejected.

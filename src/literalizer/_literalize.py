@@ -5270,7 +5270,7 @@ def _literalize_pre_form_impl(
         ref_key=ref_key,
     )
 
-    language.validate_spec_for_data(data=data)
+    language.validate_spec_for_data(data)
 
     effective_raw_yaml_data = None
     if isinstance(parsed, ParsedYaml) and parsed.needs_comment_resolve:
@@ -5371,7 +5371,7 @@ def _literalize_pre_form_impl(
         )
         data_for_preamble = resolution.inference_value()
         has_preamble_value = resolution.include
-        language.validate_spec_for_data(data=data_for_preamble)
+        language.validate_spec_for_data(data_for_preamble)
 
     return _PreFormState(
         data=data,
@@ -6145,7 +6145,7 @@ def literalize_bound_refs(
                 language.validate_reference_binding_hint(
                     bound_value, explicit_hint_values[name]
                 )
-        language.validate_spec_for_data(data=bound_value)
+        language.validate_spec_for_data(bound_value)
         converted_name = name
         if ref_case is not None:
             converted_name = ref_case.convert(name=name)
@@ -9465,7 +9465,7 @@ def _resolve_zip_literals(
     literals: list[str] = []
     values: list[Value] = []
     for value in zip_values:
-        language.validate_spec_for_data(data=value)
+        language.validate_spec_for_data(value)
         values.append(value)
         literals.append(
             _render_zip_literal(

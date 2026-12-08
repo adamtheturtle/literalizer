@@ -792,24 +792,7 @@ forbidden_modules = [
 
 [tool.strict_kwargs]
 select = [ "ALL" ]
-definition_paths = [
-    "src/literalizer/__init__.py",
-    "src/literalizer/_comment_types.py",
-    "src/literalizer/_comments_resolve.py",
-    "src/literalizer/_dictionary_keys.py",
-    "src/literalizer/_enums.py",
-    "src/literalizer/_formatters/__init__.py",
-    "src/literalizer/_formatters/call_stubs.py",
-    "src/literalizer/_formatters/fallbacks.py",
-    "src/literalizer/_formatters/preamble_roles.py",
-    "src/literalizer/_literalize.py",
-    "src/literalizer/_parsing.py",
-    "src/literalizer/_statements.py",
-    "src/literalizer/api.py",
-    "src/literalizer/callable_descriptions.py",
-    "src/literalizer/exceptions.py",
-    "src/literalizer/languages/__init__.py",
-    "src/literalizer/languages/clojure.py",
-    "src/literalizer/languages/norg.py",
-    "src/literalizer/native_calls.py",
-]
+definition_paths = [ "src", "tests", "conftest.py" ]
+# Generated Python programs are checked by their native golden runners.
+extend_exclude = [ "/tests/integration/cases/*/goldens/" ]
+force_exclude = true

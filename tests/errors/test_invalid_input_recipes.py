@@ -38,7 +38,7 @@ _CASES = TypeAdapter(type=_RecipeErrors).validate_python(
     argvalues=_CASES.cases,
     ids=[case.name for case in _CASES.cases],
 )
-def test_invalid_input_recipe(case: _RecipeError, tmp_path: Path) -> None:
+def test_invalid_input_recipe(*, case: _RecipeError, tmp_path: Path) -> None:
     """Invalid construction requests fail before invoking Literalizer."""
     manifest_path = tmp_path / "rejection.toml"
     _ = manifest_path.write_text(

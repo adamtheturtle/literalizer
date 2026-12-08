@@ -31,7 +31,7 @@ class TypedCollectionOpen(str):
         return self._declared_type
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class InitializerDelimiters:
     """Opening and closing source text for a collection initializer."""
 

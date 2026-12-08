@@ -57,22 +57,22 @@ _SEQUENCE_FORMAT = OPTIONS["sequence_format"]
 
 def named(*, suffix: str) -> Name:
     """Append a fixed suffix to the language name."""
-    return lambda target, _label: f"{target.name}_{suffix}"
+    return lambda target, _label, /: f"{target.name}_{suffix}"
 
 
 def named_choice(*, suffix: str) -> Name:
     """Append a suffix and the selected label to the language name."""
-    return lambda target, label: f"{target.name}_{suffix}_{label}"
+    return lambda target, label, /: f"{target.name}_{suffix}_{label}"
 
 
 def fixed_options(**kwargs: object) -> Override:
     """Apply constructor options that are the same for every target."""
-    return lambda _target: kwargs
+    return lambda _target, /: kwargs
 
 
 def has_option(*, option: str) -> Admission:
     """Check whether the spec exposes an optional constructor field."""
-    return lambda target: (
+    return lambda target, /: (
         option
         in {
             field.name
@@ -85,7 +85,7 @@ def has_option(*, option: str) -> Admission:
 
 def has_member(*, option: Option, name: str) -> Admission:
     """Check whether the language offers a named member of an option."""
-    return lambda target: (
+    return lambda target, /: (
         find_enum_member(
             enum_cls=option.get_members(target.default_spec), name=name
         )
@@ -95,7 +95,7 @@ def has_member(*, option: Option, name: str) -> Admission:
 
 def member(*, option: Option, name: str) -> Override:
     """Select the named option member from each language enum."""
-    return lambda target: {
+    return lambda target, /: {
         option.kwarg: enum_member_by_name(
             enum_cls=option.get_members(target.default_spec), name=name
         )
@@ -105,7 +105,7 @@ def member(*, option: Option, name: str) -> Override:
 def pin(*, option: Option, name: str) -> Override:
     """Exercise a specific member wherever the language offers it."""
 
-    def select(target: AxisTarget) -> Options | None:
+    def select(target: AxisTarget, /) -> Options | None:
         """Resolve the pin, excluding languages that lack the member."""
         value = find_enum_member(
             enum_cls=option.get_members(target.default_spec), name=name
@@ -117,7 +117,7 @@ def pin(*, option: Option, name: str) -> Override:
 
 def has_sample(*, kwarg: str) -> Admission:
     """Check whether the language provides a sample constructor value."""
-    return lambda target: kwarg in target.metadata.non_default_kwargs
+    return lambda target, /: kwarg in target.metadata.non_default_kwargs
 
 
 def sample_value(*, target: AxisTarget, kwarg: str) -> str:
@@ -131,7 +131,7 @@ def sample_value(*, target: AxisTarget, kwarg: str) -> str:
 
 def sample(*, kwarg: str) -> Override:
     """Select the language's sample value for a constructor option."""
-    return lambda target: {kwarg: sample_value(target=target, kwarg=kwarg)}
+    return lambda target, /: {kwarg: sample_value(target=target, kwarg=kwarg)}
 
 
 def metadata_member(  # noqa: NOD001
@@ -142,7 +142,7 @@ def metadata_member(  # noqa: NOD001
 ) -> Callable[[AxisTarget], Options]:
     """Choose an enum member by the name supplied in language metadata."""
 
-    def select(target: AxisTarget) -> Options:
+    def select(target: AxisTarget, /) -> Options:
         """Resolve the declared member for the current language."""
         name = read(target.metadata)
         if name is None:
@@ -167,7 +167,7 @@ def member_with_behavior(
 ) -> Override:
     """Select the first member whose effective spec has the behavior."""
 
-    def select(target: AxisTarget) -> Options | None:
+    def select(target: AxisTarget, /) -> Options | None:
         """Find an option member that enables the requested behavior."""
         for candidate in option.get_members(target.default_spec):
             kwargs = {option.kwarg: candidate}
@@ -202,7 +202,7 @@ def sequence_format_override(
 
 
 def declaration_sequence(
-    target: AxisTarget, declaration_style: enum.Enum
+    target: AxisTarget, declaration_style: enum.Enum, /
 ) -> Options:
     """Apply a declaration style's accompanying sequence format."""
     return sequence_format_override(
@@ -216,16 +216,16 @@ def members(  # noqa: NOD001
     *,
     option: Option,
     include_default: bool = False,
-    accepts: Callable[[enum.Enum], bool] = lambda _member: True,
+    accepts: Callable[[enum.Enum], bool] = lambda _member, /: True,
     unset: str | None = None,
     label: Callable[[AxisTarget, enum.Enum], str] = (
-        lambda _target, selected: selected.name.lower()
+        lambda _target, selected, /: selected.name.lower()
     ),
     extra_options: Callable[[AxisTarget, enum.Enum], Options] | None = None,
 ) -> Choices:
     """Select named option values, usually omitting the default member."""
 
-    def select(target: AxisTarget) -> Iterable[Choice]:
+    def select(target: AxisTarget, /) -> Iterable[Choice]:
         """Yield the option choices the language supports."""
         default = option.get_default(target.default_spec)
         if unset is not None and default is not None:
@@ -244,13 +244,13 @@ def members(  # noqa: NOD001
 
 def values(*, kwarg: str, **choices: str) -> Choices:
     """Exercise explicitly named values for one constructor parameter."""
-    return lambda _target: (
+    return lambda _target, /: (
         Choice(label=label, kwargs={kwarg: value})
         for label, value in choices.items()
     )
 
 
-def single_choice(_target: AxisTarget) -> tuple[Choice, ...]:
+def single_choice(_target: AxisTarget, /) -> tuple[Choice, ...]:
     """Exercise only the axis's fixed options."""
     return (Choice(label="", kwargs={}),)
 
@@ -260,7 +260,7 @@ def cross(*, primary: Choices, **secondaries: Choices) -> Choices:
     choices.
     """
 
-    def select(target: AxisTarget) -> Iterable[Choice]:
+    def select(target: AxisTarget, /) -> Iterable[Choice]:
         """Yield pairings in primary, tag and secondary order."""
         for first in primary(target):
             for tag, choices in secondaries.items():

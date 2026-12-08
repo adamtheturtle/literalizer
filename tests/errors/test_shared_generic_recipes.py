@@ -22,12 +22,13 @@ _UNSUPPORTED: list[LanguageCls] = sorted(
         for cls in ALL_LANGUAGES
         if isinstance(cls().call_style_config, CallSupport)
     ),
-    key=lambda cls: cls.__name__,
+    key=lambda cls, /: cls.__name__,
 )
 
 
 @pytest.mark.parametrize(argnames="language_cls", argvalues=_UNSUPPORTED)
 def test_shared_recipe_rejects_unsupported_calls(
+    *,
     language_cls: LanguageCls,
 ) -> None:
     """Call-language and call-tool failures keep their original types."""

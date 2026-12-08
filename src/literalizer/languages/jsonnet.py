@@ -72,6 +72,7 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
     body_preamble_from_scalars,
     default_call_data_dependent_preamble,
     default_consumable_ref_value_inhibits_consuming_form,
@@ -165,9 +166,7 @@ class _JsonnetOrderedMapFormatConfig(OrderedMapFormatConfig):
 
 @beartype
 def _format_jsonnet_dict_entry(
-    key: str,
-    _raw_value: Value,
-    formatted_value: str,
+    key: str, _raw_value: Value, formatted_value: str, /
 ) -> str:
     """Format a Jsonnet dict entry as ``key: value``."""
     return f"{key}: {formatted_value}"
@@ -203,10 +202,7 @@ else:
 
 @beartype
 def _jsonnet_variable_declaration(
-    name: str,
-    value: str,
-    _data: Value,
-    _modifiers: frozenset[enum.Enum],
+    name: str, value: str, _data: Value, _modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Terminate a local binding before its trailing line comments."""
     lines = value.split(sep="\n")
@@ -598,6 +594,7 @@ class Jsonnet(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -636,9 +633,9 @@ class Jsonnet(metaclass=LanguageCls):
         ]
         return preamble_str + "[\n" + "\n".join(elements) + "\n]"
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = unsupported_wrap_combined_in_file_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        unsupported_wrap_combined_in_file_static
+    )
 
     date_format: DateFormats = DateFormats.ISO
     datetime_format: DatetimeFormats = DatetimeFormats.ISO
@@ -850,7 +847,7 @@ class Jsonnet(metaclass=LanguageCls):
         """Callable that formats a string value as a quoted literal."""
 
         @beartype
-        def _format(value: str) -> str:
+        def _format(value: str, /) -> str:
             """Format a string as a Jsonnet quoted literal."""
             return format_string_backslash_control(
                 value=value,

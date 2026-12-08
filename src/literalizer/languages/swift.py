@@ -81,7 +81,6 @@ from literalizer._language import (
     DeclarationStyleConfig,
     DictFormatBuilder,
     DictFormatConfig,
-    FileWrapperContext,
     FloatSpecialsMixin,
     FormatValueMixin,
     HeterogeneousBehavior,
@@ -99,6 +98,8 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
+    WrapInFile,
     body_preamble_from_scalars,
     date_scalar_preamble,
     default_call_data_dependent_preamble,
@@ -137,7 +138,7 @@ _NESTED_TUPLE_RECORD_DEPTH = 2
 _ARRAY_INFERENCE_CHUNK_DEPTH = 8
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _SingletonArray:
     """The nesting depth and terminal element of an array chain."""
 
@@ -146,7 +147,7 @@ class _SingletonArray:
 
 
 @beartype
-def _singleton_array_leaf(data: Value) -> _SingletonArray:
+def _singleton_array_leaf(*, data: Value) -> _SingletonArray:
     """Find the depth and terminal value of a singleton-array chain."""
     depth = 0
     leaf = data
@@ -179,7 +180,7 @@ def _array_sequence_entry(data: Value, value: str, /) -> str:
 
 
 @beartype
-def _reject_date_midnight_collisions(data: Value) -> None:
+def _reject_date_midnight_collisions(*, data: Value) -> None:
     """Reject Swift ``Date`` keys that can denote the same instant."""
     match data:
         case dict() | set():
@@ -215,7 +216,7 @@ def _reject_date_midnight_collisions(data: Value) -> None:
 
 
 @beartype
-def _format_string_escaped(value: str) -> str:
+def _format_string_escaped(value: str, /) -> str:
     r"""Format *value* as an escaped Swift string literal."""
     formatted = format_string_backslash_control(
         value=value,
@@ -226,7 +227,7 @@ def _format_string_escaped(value: str) -> str:
 
 
 @beartype
-def _format_string_multiline(value: str) -> str:
+def _format_string_multiline(value: str, /) -> str:
     r"""Format *value* as an exact Swift raw multiline string.
 
     Swift removes the source line breaks immediately after the opening
@@ -243,7 +244,7 @@ def _format_string_multiline(value: str) -> str:
         len(line) > 0 and line[-1].isspace() for line in value.split(sep="\n")
     )
     if has_unsafe_control or has_trailing_line_whitespace:
-        return _format_string_escaped(value=value)
+        return _format_string_escaped(value)
 
     hashes = "#"
     while f'"""{hashes}' in value or f"\\{hashes}" in value:
@@ -258,7 +259,7 @@ _SWIFT_GREGORIAN_REFORM_END = dt.date(year=1582, month=10, day=15).toordinal()
 
 
 @beartype
-def _format_date_swift(value: dt.date) -> str:
+def _format_date_swift(value: dt.date, /) -> str:
     """Format a date as a Swift ``Date`` at Gregorian UTC midnight."""
     if value.toordinal() <= _SWIFT_GREGORIAN_REFORM_END:
         seconds = (
@@ -275,7 +276,7 @@ def _format_date_swift(value: dt.date) -> str:
 
 
 @beartype
-def _format_datetime_swift(value: dt.datetime) -> str:
+def _format_datetime_swift(value: dt.datetime, /) -> str:
     """Format a datetime as a native Swift ``Date`` expression.
 
     Normalize offsets that ``TimeZone(secondsFromGMT:)`` cannot hold
@@ -310,7 +311,7 @@ def _format_datetime_swift(value: dt.datetime) -> str:
 
 
 @beartype
-def _tuple_sequence_entry(original: Value, entry: str) -> str:
+def _tuple_sequence_entry(original: Value, entry: str, /) -> str:
     """Format a tuple sequence entry, casting nil to Any? for Swift."""
     if original is None:
         return "nil as Any?"
@@ -445,7 +446,7 @@ class _SwiftTypeKind(enum.Enum):
     OPTIONAL_ANY = enum.auto()
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class _SwiftTypeHint:
     """A target type and the inference facts retained by its producer."""
 
@@ -457,7 +458,7 @@ class _SwiftTypeHint:
 
 
 @beartype
-def _swift_named_hint(name: str) -> _SwiftTypeHint:
+def _swift_named_hint(*, name: str) -> _SwiftTypeHint:
     """Describe a selected scalar or caller-provided element type."""
     return _SwiftTypeHint(
         code=name,
@@ -472,7 +473,7 @@ def _swift_named_hint(name: str) -> _SwiftTypeHint:
 
 
 @beartype
-def _swift_collapse(types: list[_SwiftTypeHint]) -> _SwiftTypeHint:
+def _swift_collapse(*, types: list[_SwiftTypeHint]) -> _SwiftTypeHint:
     """Retain a uniform element type or select an erased fallback."""
     unique = {hint.code: hint for hint in types}
     if len(unique) == 1:
@@ -1062,7 +1063,7 @@ class Swift(metaclass=LanguageCls):
             )
         )
 
-        def __call__(self, default_type: str) -> SequenceFormatConfig:
+        def __call__(self, *, default_type: str) -> SequenceFormatConfig:
             """Create a sequence format config for the given type."""
             return self.value(default_type)
 
@@ -1091,7 +1092,7 @@ class Swift(metaclass=LanguageCls):
             )
         )
 
-        def __call__(self, default_type: str) -> SetFormatConfig:
+        def __call__(self, *, default_type: str) -> SetFormatConfig:
             """Create a set format config for the given type."""
             return self.value(default_type)
 
@@ -1148,8 +1149,8 @@ class Swift(metaclass=LanguageCls):
 
         def __call__(
             self,
-            default_type: str,
             *,
+            default_type: str,
             default_key_type: str = "String",
         ) -> DictFormatConfig:
             """Create a dict format config for the given type."""
@@ -1206,6 +1207,7 @@ class Swift(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -1286,6 +1288,7 @@ class Swift(metaclass=LanguageCls):
                     value: str,
                     data: Value,
                     modifiers: frozenset[enum.Enum],
+                    /,
                 ) -> str:
                     """Annotate only values Swift cannot infer safely."""
                     hint = _swift_type_hint(
@@ -1344,6 +1347,7 @@ class Swift(metaclass=LanguageCls):
                 value: str,
                 data: Value,
                 modifiers: frozenset[enum.Enum],
+                /,
             ) -> str:
                 """Adapt :func:`_format_swift_typed_declaration` to the
                 positional formatter interface.
@@ -1444,7 +1448,7 @@ class Swift(metaclass=LanguageCls):
         NON_KEBAB_REF_CASES
     )
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Reject target collisions and unsupported tuple record
         fields.
         """
@@ -1467,13 +1471,11 @@ class Swift(metaclass=LanguageCls):
 
     wrap_calls_with_declarations = default_wrap_calls_with_declarations
 
-    wrap_in_file: ClassVar["staticmethod[[str, FileWrapperContext], str]"] = (
-        wrap_in_file_noop_static
-    )
+    wrap_in_file: ClassVar[WrapInFile] = wrap_in_file_noop_static
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = wrap_combined_in_file_noop_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        wrap_combined_in_file_noop_static
+    )
 
     date_format: DateFormats = DateFormats.SWIFT
     datetime_format: DatetimeFormats = DatetimeFormats.SWIFT
@@ -1771,7 +1773,7 @@ class Swift(metaclass=LanguageCls):
         """Callable that formats a float value as a literal."""
 
         @beartype
-        def _format(value: float) -> str:
+        def _format(value: float, /) -> str:
             """Construct subnormal doubles from their exact bit
             patterns.
             """
@@ -1898,6 +1900,7 @@ class Swift(metaclass=LanguageCls):
             value: str,
             data: Value,
             modifiers: frozenset[enum.Enum],
+            /,
         ) -> str:
             """Keep native record declarations consistent with their
             values.

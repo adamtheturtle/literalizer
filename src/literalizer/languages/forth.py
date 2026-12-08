@@ -43,7 +43,6 @@ from literalizer._language import (
     DatetimeFormatEnum,
     DeclarationStyleConfig,
     DictFormatConfig,
-    FileWrapperContext,
     FloatSpecialsMixin,
     FormatValueMixin,
     HeterogeneousBehavior,
@@ -59,6 +58,8 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
+    WrapInFile,
     body_preamble_from_scalars,
     declares_binding,
     default_call_data_dependent_preamble,
@@ -91,7 +92,7 @@ from literalizer._types import Value
 
 
 @beartype
-def _format_string_forth(value: str) -> str:
+def _format_string_forth(value: str, /) -> str:
     r"""Format a string as a Forth ``s\"`` literal.
 
     Example: ``"hello"`` -> ``s\" hello"``.
@@ -108,7 +109,7 @@ def _format_string_forth(value: str) -> str:
 
 
 @beartype
-def _format_float_forth(value: float) -> str:
+def _format_float_forth(value: float, /) -> str:
     """Format a float as a Forth floating-point literal.
 
     Forth requires the ``e`` exponent marker to distinguish floats
@@ -117,14 +118,14 @@ def _format_float_forth(value: float) -> str:
 
     Example: ``1.5`` -> ``1.5e0``.
     """
-    result = format_float_repr(value=value)
+    result = format_float_repr(value)
     if "e" not in result:
         return f"{result}e0"
     return result
 
 
 @beartype
-def _format_date_forth(value: dt.date) -> str:
+def _format_date_forth(value: dt.date, /) -> str:
     r"""Format a date as a Forth ``s\"`` ISO 8601 string.
 
     Example: ``datetime.date(2024, 1, 15)`` -> ``s\" 2024-01-15"``.
@@ -133,7 +134,7 @@ def _format_date_forth(value: dt.date) -> str:
 
 
 @beartype
-def _format_datetime_forth(value: dt.datetime) -> str:
+def _format_datetime_forth(value: dt.datetime, /) -> str:
     r"""Format a datetime as a Forth ``s\"`` ISO 8601 string.
 
     Example: ``datetime.datetime(2024, 1, 15, 12, 30)`` ->
@@ -143,7 +144,7 @@ def _format_datetime_forth(value: dt.datetime) -> str:
 
 
 @beartype
-def _format_time_forth(value: dt.time) -> str:
+def _format_time_forth(value: dt.time, /) -> str:
     r"""Format a time as a Forth ``s\"`` ISO 8601 string.
 
     Example: ``datetime.time(9, 30)`` -> ``s\" 09:30:00"``.
@@ -152,7 +153,7 @@ def _format_time_forth(value: dt.time) -> str:
 
 
 @beartype
-def _format_bytes_hex_forth(value: bytes) -> str:
+def _format_bytes_hex_forth(value: bytes, /) -> str:
     r"""Format bytes as a Forth hex ``s\"`` string.
 
     Example: ``b"Hello"`` -> ``s\" 48656c6c6f"``.
@@ -161,7 +162,7 @@ def _format_bytes_hex_forth(value: bytes) -> str:
 
 
 @beartype
-def _format_bytes_base64_forth(value: bytes) -> str:
+def _format_bytes_base64_forth(value: bytes, /) -> str:
     r"""Format bytes as a Forth base64 ``s\"`` string.
 
     Example: ``b"Hello"`` -> ``s\" SGVsbG8="``.
@@ -171,7 +172,7 @@ def _format_bytes_base64_forth(value: bytes) -> str:
 
 
 @beartype
-def _forth_scalar_marker(value: Value, *, datetime_as_int: bool) -> str:
+def _forth_scalar_marker(*, value: Value, datetime_as_int: bool) -> str:
     """Return the visitor marker word from source and format metadata."""
     match value:
         case bool():
@@ -190,7 +191,7 @@ def _forth_scalar_marker(value: Value, *, datetime_as_int: bool) -> str:
 
 @beartype
 def _forth_mark_value(
-    value: Value, formatted: str, *, datetime_as_int: bool
+    *, value: Value, formatted: str, datetime_as_int: bool
 ) -> str:
     r"""Append a visitor marker after a formatted leaf value.
 
@@ -220,7 +221,7 @@ def _build_forth_value_formatter(
     """Build a value formatter from datetime output metadata."""
 
     @beartype
-    def _format(value: Value, formatted: str) -> str:
+    def _format(value: Value, formatted: str, /) -> str:
         """Append the matching visitor marker."""
         return _forth_mark_value(
             value=value,
@@ -239,10 +240,7 @@ def _build_forth_declaration(
 
     @beartype
     def _format(
-        name: str,
-        value: str,
-        data: Value,
-        _modifiers: frozenset[enum.Enum],
+        name: str, value: str, data: Value, _modifiers: frozenset[enum.Enum], /
     ) -> str:
         """Format a Forth colon definition emitting a visitor stream."""
         body = format_value(data, value)
@@ -261,7 +259,7 @@ def _build_forth_dict_entry(
     """Build a Forth key/value entry formatter."""
 
     @beartype
-    def _format(key: str, raw_value: Value, formatted_value: str) -> str:
+    def _format(key: str, raw_value: Value, formatted_value: str, /) -> str:
         """Format a ``+key`` token followed by a marked value."""
         marked = format_value(raw_value, formatted_value)
         return f"{key} +key {marked}"
@@ -673,13 +671,11 @@ class Forth(metaclass=LanguageCls):
 
     wrap_calls_with_declarations = default_wrap_calls_with_declarations
 
-    wrap_in_file: ClassVar["staticmethod[[str, FileWrapperContext], str]"] = (
-        wrap_in_file_noop_static
-    )
+    wrap_in_file: ClassVar[WrapInFile] = wrap_in_file_noop_static
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = wrap_combined_in_file_noop_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        wrap_combined_in_file_noop_static
+    )
 
     date_format: DateFormats = DateFormats.ISO
     datetime_format: DatetimeFormats = DatetimeFormats.ISO
