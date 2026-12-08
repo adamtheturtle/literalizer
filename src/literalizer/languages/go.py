@@ -73,7 +73,7 @@ from literalizer._formatters.type_inference import (
     ListType,
     single_concrete_type,
 )
-from literalizer._heterogeneous import iter_wrapped_values
+from literalizer._heterogeneous import WidenedMapNarrowing, iter_wrapped_values
 from literalizer._language import (
     NO_CALL_PARAMETER_LIMIT,
     NO_HETEROGENEOUS_BEHAVIOR,
@@ -432,24 +432,6 @@ def _go_record_literal(
         closer="}",
         compact_pad="",
     )
-
-
-@beartype
-@dataclasses.dataclass(frozen=False)
-class _GoWidenedMapNarrowing:
-    """Per-pass cache of the widened fallback maps' narrow value type.
-
-    ``value_type`` holds the single concrete Go type shared by every
-    scalar inside the maps the ``RECORD`` strategy widened out of the
-    record-shape mapping, or ``None`` when those scalars mix Go types
-    and the ``map[string]any`` top type is required (issue #3608).
-    Refreshed by the strategy's ``compute_wrap_ids`` hook, which the
-    shared data checks run before any rendering; the widened-map opener
-    and the record field-type hook read the cached decision within the
-    same pass.
-    """
-
-    value_type: str | None
 
 
 @beartype
@@ -1362,9 +1344,9 @@ class Go(metaclass=LanguageCls):
 
     @cached_property
     @beartype
-    def _derecordized_map_narrowing(self) -> _GoWidenedMapNarrowing:
+    def _derecordized_map_narrowing(self) -> WidenedMapNarrowing:
         """Per-pass narrow-value-type cache for widened fallback maps."""
-        return _GoWidenedMapNarrowing(value_type=None)
+        return WidenedMapNarrowing()
 
     @cached_property
     @beartype

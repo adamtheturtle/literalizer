@@ -16,6 +16,20 @@ from beartype import beartype
 from literalizer._types import OrderedMap, Scalar, Value
 
 
+class WidenedMapNarrowing:
+    """Share the current render pass's widened map type across callbacks.
+
+    The wrap-ID hook refreshes the type before rendering. A value of
+    ``None`` tells the renderer to use its heterogeneous fallback type.
+    """
+
+    __slots__ = ("value_type",)
+
+    def __init__(self) -> None:
+        """Start a render pass without a narrow map type."""
+        self.value_type: str | None = None
+
+
 @beartype
 def _scalar_bucket(*, value: Value) -> type[object] | None:
     """Return the scalar-bucket type for *value*, or ``None`` for

@@ -98,7 +98,7 @@ from literalizer._formatters.type_inference import (
     record_shape_for_dict,
     replace_positional_empty_lists,
 )
-from literalizer._heterogeneous import iter_wrapped_values
+from literalizer._heterogeneous import WidenedMapNarrowing, iter_wrapped_values
 from literalizer._json_native_document import (
     register_json_native_document_fast,
 )
@@ -2100,24 +2100,6 @@ _CPP_SCALAR_FIELD_TYPES: frozenset[str] = frozenset(
 
 _CPP_RECORD_MAP_VALUE = "LiteralizerRecordValue"
 _CPP_RECORD_MAP_TYPE = f"std::map<std::string, {_CPP_RECORD_MAP_VALUE}>"
-
-
-@beartype
-@dataclasses.dataclass(frozen=False)
-class _CppWidenedMapNarrowing:
-    """Per-pass cache of the widened fallback maps' narrow value type.
-
-    ``value_type`` holds the single concrete C++ type shared by every
-    scalar inside the maps the ``RECORD`` strategy widened out of the
-    record-shape mapping, or ``None`` when those scalars mix C++ types
-    and the ``LiteralizerRecordValue`` alias carrier is required (issue
-    #3605).  Refreshed by the strategy's ``compute_wrap_ids`` hook,
-    which the shared data checks run before any rendering; the alias
-    preamble, the widened-map opener, and the record field-type hook
-    all read the cached decision within the same pass.
-    """
-
-    value_type: str | None
 
 
 @beartype
@@ -4907,9 +4889,9 @@ class Cpp(metaclass=LanguageCls):
 
     @cached_property
     @beartype
-    def _record_map_narrowing(self) -> _CppWidenedMapNarrowing:
+    def _record_map_narrowing(self) -> WidenedMapNarrowing:
         """Per-pass narrow-value-type cache for widened fallback maps."""
-        return _CppWidenedMapNarrowing(value_type=None)
+        return WidenedMapNarrowing()
 
     @cached_property
     @beartype
