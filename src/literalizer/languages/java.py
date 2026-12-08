@@ -693,6 +693,9 @@ def _reject_conflicting_java_modifiers(
     A field has exactly one visibility, so emitting more than one
     produces source such as ``public private int x``.
 
+    Args:
+        modifiers: The requested declaration modifiers.
+
     Raises:
         ConflictingVariableModifiersError: If several visibility modifiers
             are given.
@@ -966,6 +969,15 @@ def _format_java_json_declaration(
     modifiers: frozenset[enum.Enum],
 ) -> str:
     """Format a local JsonNode declaration backed by ``readTree``.
+
+    Args:
+        name: The declared variable name.
+        _value: The pre-rendered value, unused by this formatter.
+        data: The value to encode as JSON.
+        modifiers: The requested declaration modifiers.
+
+    Returns:
+        The local Java declaration.
 
     Raises:
         IncompatibleFormatsError: If modifiers require field scope,

@@ -257,6 +257,9 @@ def _reject_conflicting_csharp_modifiers(
     ``private protected`` level with two keywords. ``const`` is implicitly
     static and immutable so it cannot also be ``readonly``.
 
+    Args:
+        modifiers: The requested declaration modifiers.
+
     Raises:
         ConflictingVariableModifiersError: If a group has several members.
     """

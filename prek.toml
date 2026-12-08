@@ -737,3 +737,29 @@ hooks = [
     require_serial = true,
   },
 ]
+
+[[repos]]
+repo = "local"
+hooks = [
+  {
+    id = "pydoclint",
+    name = "Check Python docstrings",
+    entry = "uv run --group=dev pydoclint src",
+    language = "python",
+    pass_filenames = false,
+    additional_dependencies = ["uv==0.13.0"],
+    stages = ["pre-commit"],
+    files = { glob = ["src/**", "prek.toml", ".pre-commit-config.yaml", "pyproject.toml"] },
+    groups = ["fast"],
+  },
+  {
+    id = "sphinx-coverage",
+    name = "Report Sphinx Python API coverage",
+    entry = "uv run --group=dev sphinx-build -M coverage docs/source docs/build -d docs/build/.doctrees-coverage",
+    language = "python",
+    pass_filenames = false,
+    additional_dependencies = ["uv==0.13.0"],
+    stages = ["manual"],
+    groups = ["docs"],
+  },
+]
