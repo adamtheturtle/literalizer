@@ -125,7 +125,7 @@ _HCL_STRING_TRANSITIONS = {
 
 
 @beartype
-@dataclasses.dataclass(frozen=False)
+@dataclasses.dataclass(frozen=True)
 class _HclScanState:
     """Track the lexical context and bracket depth across HCL lines."""
 
@@ -133,31 +133,32 @@ class _HclScanState:
     mode: _HclScanMode
 
     @beartype
-    def advance(self, *, line: str) -> None:
-        """Scan a line for brackets, strings, escapes, and comments."""
+    def advance(self, *, line: str) -> "_HclScanState":
+        """Return the state after scanning a line."""
+        depth = self.depth
+        mode: _HclScanMode = self.mode
         index = 0
         while index < len(line):
             char = line[index]
             index += 1
-            match self.mode:
+            match mode:
                 case _HclScanMode.STRING_ESCAPE:
-                    self.mode = _HclScanMode.STRING
+                    mode = _HclScanMode.STRING
                 case _HclScanMode.STRING:
-                    self.mode = _HCL_STRING_TRANSITIONS.get(
+                    mode = _HCL_STRING_TRANSITIONS.get(
                         char, _HclScanMode.STRING
                     )
                 case _:
                     match char:
                         case '"':
-                            self.mode = _HclScanMode.STRING
+                            mode = _HclScanMode.STRING
                         case "#":
-                            return
+                            break
                         case "/" if line.startswith("*", index):
                             index = line.index("*/", index + 1) + 2
                         case _:
-                            self.depth += _HCL_BRACKET_DEPTH_CHANGE.get(
-                                char, 0
-                            )
+                            depth += _HCL_BRACKET_DEPTH_CHANGE.get(char, 0)
+        return _HclScanState(depth=depth, mode=mode)
 
 
 @beartype
@@ -174,7 +175,7 @@ def _split_top_level_statements(*, content: str) -> list[str]:
     state = _HclScanState(depth=0, mode=_HclScanMode.CODE)
     for line in content.split(sep="\n"):
         current.append(line)
-        state.advance(line=line)
+        state = state.advance(line=line)
         if state.depth == 0 and state.mode is _HclScanMode.CODE:
             statements.append("\n".join(current))
             current = []
