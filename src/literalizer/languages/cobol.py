@@ -500,9 +500,9 @@ _DATA_NAME_LINE_RE = re.compile(
 
 
 @beartype
-@dataclasses.dataclass(frozen=False)
+@dataclasses.dataclass(frozen=True)
 class _NameScope:
-    """Mutable record of the data names already used in one COBOL group.
+    """Data names already used in one COBOL group.
 
     ``level`` is the group header's level number; ``used`` holds the
     direct-child names emitted so far so a colliding sibling can be given
