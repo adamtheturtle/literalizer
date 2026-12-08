@@ -794,10 +794,12 @@ modules = [
 
 [[tool.importlinter.contracts]]
 id = "formatters-without-registry"
-name = "Shared formatters stay independent of concrete language registrations"
+name = "Shared language, rendering, and formatting code stays independent of concrete languages"
 type = "forbidden"
 source_modules = [
     "literalizer._formatters",
+    "literalizer._language",
+    "literalizer._literalize",
 ]
 forbidden_modules = [
     "literalizer.languages",
