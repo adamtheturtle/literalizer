@@ -13,7 +13,7 @@ from literalizer import (
 from literalizer.exceptions import LiteralizerError
 from literalizer.languages import ALL_LANGUAGES, JavaScript, ObjectiveC, Python
 
-_LANGUAGES = sorted(ALL_LANGUAGES, key=lambda cls: cls.__name__)
+_LANGUAGES = sorted(ALL_LANGUAGES, key=lambda cls, /: cls.__name__)
 
 
 @pytest.mark.parametrize(
@@ -24,7 +24,7 @@ _LANGUAGES = sorted(ALL_LANGUAGES, key=lambda cls: cls.__name__)
         (ObjectiveC(), "allowRequestFromUser:timestamp: -> BOOL"),
     ],
 )
-def test_shared_description(language: Language, expected: str) -> None:
+def test_shared_description(*, language: Language, expected: str) -> None:
     """Overrides replace spelling while the recipe stays unchanged."""
     recipe: dict[str, object] = {
         "default": {
@@ -61,7 +61,7 @@ def test_shared_description(language: Language, expected: str) -> None:
 )
 @pytest.mark.parametrize(argnames="language_cls", argvalues=_LANGUAGES)
 def test_direct_description(
-    description: dict[str, object], expected: str, language_cls: LanguageCls
+    *, description: dict[str, object], expected: str, language_cls: LanguageCls
 ) -> None:
     """Compact callable references are portable display contracts."""
     assert (
@@ -74,7 +74,7 @@ def test_direct_description(
     argnames="language_cls",
     argvalues=[cls for cls in _LANGUAGES if cls.supports_native_invocations],
 )
-def test_zero_argument_selector(language_cls: LanguageCls) -> None:
+def test_zero_argument_selector(*, language_cls: LanguageCls) -> None:
     """Native-capable backends can describe a selector without
     arguments.
     """
@@ -108,7 +108,7 @@ def test_zero_argument_selector(language_cls: LanguageCls) -> None:
 )
 @pytest.mark.parametrize(argnames="language_cls", argvalues=_LANGUAGES)
 def test_invalid_description(
-    override: dict[str, object], language_cls: LanguageCls
+    *, override: dict[str, object], language_cls: LanguageCls
 ) -> None:
     """Invalid metadata fails even when no sample values exist."""
     with pytest.raises(expected_exception=LiteralizerError):
@@ -126,7 +126,7 @@ def test_invalid_description(
     argvalues=[cls for cls in _LANGUAGES if cls.supports_native_invocations],
 )
 def test_invalid_native_selector(
-    selector: str, language_cls: LanguageCls
+    *, selector: str, language_cls: LanguageCls
 ) -> None:
     """Selector grammar and arity are checked where native messages
     apply.
@@ -143,7 +143,7 @@ def test_invalid_native_selector(
 
 
 @pytest.mark.parametrize(argnames="language_cls", argvalues=_LANGUAGES)
-def test_missing_field(language_cls: LanguageCls) -> None:
+def test_missing_field(*, language_cls: LanguageCls) -> None:
     """Required parameter metadata is never inferred."""
     with pytest.raises(expected_exception=LiteralizerError):
         _ = describe_callable(
@@ -157,7 +157,7 @@ def test_missing_field(language_cls: LanguageCls) -> None:
         cls for cls in _LANGUAGES if not cls.supports_native_invocations
     ],
 )
-def test_selector_capability(language_cls: LanguageCls) -> None:
+def test_selector_capability(*, language_cls: LanguageCls) -> None:
     """Positional backends cannot silently emit message selectors."""
     with pytest.raises(
         expected_exception=NativeCallError, match="native message selectors"
@@ -172,7 +172,7 @@ def test_selector_capability(language_cls: LanguageCls) -> None:
         )
 
 
-def _rename(value: str) -> str:
+def _rename(value: str, /) -> str:
     """Keep renamed function names valid for languages requiring lowercase."""
     return "renamed_" + value
 
@@ -194,8 +194,8 @@ def _rename(value: str) -> str:
 )
 @pytest.mark.parametrize(argnames="language_cls", argvalues=_LANGUAGES)
 def test_renamers(
-    language_cls: LanguageCls,
     *,
+    language_cls: LanguageCls,
     shared: bool,
     name_renamer: Callable[[str], str] | None,
     parameter_renamer: Callable[[str], str] | None,
@@ -242,7 +242,7 @@ def test_renamers(
     ],
 )
 def test_overrides_after_renaming(
-    override: dict[str, object], expected: str
+    *, override: dict[str, object], expected: str
 ) -> None:
     """Language-specific spellings, selectors and annotations remain exact."""
     assert (
@@ -263,7 +263,7 @@ def test_overrides_after_renaming(
     )
 
 
-def _invalid_name(value: str) -> str:
+def _invalid_name(value: str, /) -> str:
     """Return an invalid identifier through a well-typed callback."""
     return value + " invalid"
 
@@ -273,7 +273,7 @@ def _invalid_name(value: str) -> str:
 )
 @pytest.mark.parametrize(argnames="language_cls", argvalues=_LANGUAGES)
 def test_invalid_renamed_identifier(
-    field: str, language_cls: LanguageCls
+    *, field: str, language_cls: LanguageCls
 ) -> None:
     """Callback results receive the same validation as explicit names."""
     with pytest.raises(expected_exception=LiteralizerError):

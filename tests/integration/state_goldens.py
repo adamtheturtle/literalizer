@@ -11,7 +11,7 @@ from .golden_renderings import GoldenRendering
 _CASES_DIR = Path(__file__).with_name(name="cases")
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class StateGolden:
     """One source document and its existing complete native program."""
 

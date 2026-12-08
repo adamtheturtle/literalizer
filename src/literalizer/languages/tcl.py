@@ -50,7 +50,6 @@ from literalizer._language import (
     DatetimeFormatEnum,
     DeclarationStyleConfig,
     DictFormatConfig,
-    FileWrapperContext,
     FloatSpecialsMixin,
     FormatValueMixin,
     HeterogeneousBehavior,
@@ -66,6 +65,8 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
+    WrapInFile,
     body_preamble_from_scalars,
     declares_binding,
     default_call_data_dependent_preamble,
@@ -120,7 +121,7 @@ _format_string = make_backslash_string_formatter(
 
 
 @beartype
-def _add_tcl_continuation(value: str) -> str:
+def _add_tcl_continuation(value: str, /) -> str:
     r"""Add ``\`` line-continuation to non-last lines.
 
     Inside Tcl ``[...]`` command substitution, newlines act as command
@@ -143,22 +144,16 @@ def _add_tcl_continuation(value: str) -> str:
 
 @beartype
 def _format_tcl_declaration(
-    name: str,
-    value: str,
-    _data: Value,
-    _modifiers: frozenset[enum.Enum],
+    name: str, value: str, _data: Value, _modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Format a Tcl ``set`` variable declaration with continuation."""
-    continued = _add_tcl_continuation(value=value)
+    continued = _add_tcl_continuation(value)
     return f"set {name} {continued}"
 
 
 @beartype
 def _format_tcl_call_declaration(
-    name: str,
-    value: str,
-    _data: Value,
-    _modifiers: frozenset[enum.Enum],
+    name: str, value: str, _data: Value, _modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Format a Tcl ``set`` binding whose right-hand side is a call.
 
@@ -169,7 +164,7 @@ def _format_tcl_call_declaration(
     the only binding form in this language, so an assignment to an
     existing variable uses this same template.
     """
-    continued = _add_tcl_continuation(value=value)
+    continued = _add_tcl_continuation(value)
     return f"set {name} [{continued}]"
 
 
@@ -190,7 +185,7 @@ def _tcl_call_stub(
 
 
 @beartype
-def _format_tcl_set_entry(_original: Value, item: str) -> str:
+def _format_tcl_set_entry(_original: Value, item: str, /) -> str:
     """Format a set entry as a dict key with a ``1`` value.
 
     Sets are represented as dicts mapping elements to ``1``.
@@ -202,9 +197,7 @@ def _format_tcl_set_entry(_original: Value, item: str) -> str:
 
 @beartype
 def _format_tcl_dict_entry(
-    key: str,
-    _raw_value: Value,
-    formatted_value: str,
+    key: str, _raw_value: Value, formatted_value: str, /
 ) -> str:
     """Format a dict entry as ``key value``."""
     return f"{key} {formatted_value}"
@@ -592,7 +585,7 @@ class Tcl(metaclass=LanguageCls):
     )
 
     @staticmethod
-    def validate_spec_for_data(data: Value) -> None:
+    def validate_spec_for_data(data: Value, /) -> None:
         """Reject null, which Tcl conflates with the empty string."""
         reject_nulls(data=data, language_name="Tcl")
         reject_stringified_dict_key_collisions(data=data, language_name="Tcl")
@@ -613,13 +606,11 @@ class Tcl(metaclass=LanguageCls):
 
     wrap_calls_with_declarations = default_wrap_calls_with_declarations
 
-    wrap_in_file: ClassVar["staticmethod[[str, FileWrapperContext], str]"] = (
-        wrap_in_file_noop_static
-    )
+    wrap_in_file: ClassVar[WrapInFile] = wrap_in_file_noop_static
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = wrap_combined_in_file_noop_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        wrap_combined_in_file_noop_static
+    )
 
     date_format: DateFormats = DateFormats.ISO
     datetime_format: DatetimeFormats = DatetimeFormats.ISO

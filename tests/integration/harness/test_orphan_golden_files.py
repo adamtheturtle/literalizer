@@ -40,7 +40,7 @@ def _check_golden_inventory(*, cases_dir: Path, expected: set[Path]) -> None:
     assert dead_files == []
 
 
-def test_no_dead_golden_files(cases_dir: Path) -> None:
+def test_no_dead_golden_files(*, cases_dir: Path) -> None:
     """Every file under ``cases/`` must be referenced by a parameterized
     test.  Orphaned golden files silently rot and waste repository space.
     """
@@ -68,7 +68,7 @@ def test_rejected_call_renderings_do_not_own_goldens(
     )
 
 
-def test_base_cases_own_effective_golden(cases_dir: Path) -> None:
+def test_base_cases_own_effective_golden(*, cases_dir: Path) -> None:
     """A declared success case must not silently skip every target."""
     empty = [
         manifest.case_dir.name
@@ -92,7 +92,7 @@ def _literal_paths_in_temp_case(*, case_dir: Path) -> set[Path]:
     }
 
 
-def test_effective_language_version_owns_golden(tmp_path: Path) -> None:
+def test_effective_language_version_owns_golden(*, tmp_path: Path) -> None:
     """Pinned Java RECORD covers JDK16; C++ retains all actual
     versions.
     """
@@ -136,6 +136,7 @@ def test_effective_language_version_owns_golden(tmp_path: Path) -> None:
 
 
 def test_variant_version_inventory_preserves_coverage_and_rejects_phantoms(
+    *,
     tmp_path: Path,
 ) -> None:
     """Multi-version options own real files; a version selection owns
@@ -181,7 +182,7 @@ def test_variant_version_inventory_preserves_coverage_and_rejects_phantoms(
 
 
 def test_literal_inventory_reads_selected_corpus(
-    tmp_path: Path, cases_dir: Path
+    *, tmp_path: Path, cases_dir: Path
 ) -> None:
     """Select inputs, scenarios, and fixture layout from the same root."""
     # Seed the alternate corpus with the inputs owned by singleton
@@ -249,7 +250,7 @@ def test_reference_versions_follow_selected_options() -> None:
     ) == tuple(Cpp.VersionFormats)
 
 
-def test_reference_inventory_reads_selected_corpus(tmp_path: Path) -> None:
+def test_reference_inventory_reads_selected_corpus(*, tmp_path: Path) -> None:
     """Resolve reference outcomes and paths from the same manifests."""
     cases_dir = tmp_path / "custom_corpus"
     case_dir = cases_dir / "custom_references"

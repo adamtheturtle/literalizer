@@ -80,7 +80,7 @@ def _declares_immutable_call_binding(lang_cls: LanguageCls, /) -> bool:
 
 _IMMUTABLE_CALL_LANGUAGES = [
     cls
-    for cls in sorted(ALL_LANGUAGES, key=lambda cls: cls.__name__)
+    for cls in sorted(ALL_LANGUAGES, key=lambda cls, /: cls.__name__)
     if _declares_immutable_call_binding(cls)
 ]
 

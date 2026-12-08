@@ -384,7 +384,7 @@ def required_capabilities(
 
 
 @beartype
-def validate_unique_variant_targets(cases: list[VariantCase]) -> None:
+def validate_unique_variant_targets(*, cases: list[VariantCase]) -> None:
     """Fail when two inventory entries resolve to one golden path."""
     targets: dict[tuple[str, str, str, object], VariantCase] = {}
     for case in cases:

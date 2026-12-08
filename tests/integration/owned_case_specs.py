@@ -45,6 +45,7 @@ class OwnedCaseSpec(
         cls,
         data: Mapping[str, object],
         info: ValidationInfo[Mapping[str, str] | None],
+        /,
     ) -> Mapping[str, object]:
         """Add the owning case directory name from the load context."""
         raw_context = info.context

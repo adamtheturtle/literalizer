@@ -17,7 +17,7 @@ def reject_special_floats(
     """Wrap a finite-float formatter with a clear special-float error."""
 
     @beartype
-    def _format(value: float) -> str:
+    def _format(value: float, /) -> str:
         """Reject a special float before delegating finite values."""
         if not math.isfinite(value):
             msg = f"{language_name} cannot represent special float {value!r}."
@@ -53,7 +53,7 @@ def data_has_special_float(*, data: Value) -> bool:
 
 
 @beartype
-def format_float_repr(value: float) -> str:
+def format_float_repr(value: float, /) -> str:
     """Format a finite float using Python's ``repr``.
 
     This produces the shortest representation that round-trips:
@@ -78,7 +78,7 @@ def format_float_repr(value: float) -> str:
 
 
 @beartype
-def format_float_scientific(value: float) -> str:
+def format_float_scientific(value: float, /) -> str:
     """Format a finite float in scientific notation.
 
     Example: ``1500.0`` -> ``"1.5e3"``, ``0.001`` -> ``"1e-3"``.
@@ -104,7 +104,7 @@ def format_float_scientific(value: float) -> str:
 
 
 @beartype
-def format_float_fixed(value: float) -> str:
+def format_float_fixed(value: float, /) -> str:
     """Format a finite float in round-tripping fixed-point notation.
 
     Example: ``1500.0`` -> ``"1500.000000"``, ``1e-9`` -> ``"0.000000001"``.

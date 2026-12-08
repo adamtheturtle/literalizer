@@ -57,7 +57,6 @@ from literalizer._language import (
     DatetimeFormatEnum,
     DeclarationStyleConfig,
     DictFormatConfig,
-    FileWrapperContext,
     FloatSpecialsMixin,
     FormatValueMixin,
     HeterogeneousBehavior,
@@ -74,6 +73,8 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
+    WrapInFile,
     body_preamble_from_scalars,
     declares_binding,
     default_call_data_dependent_preamble,
@@ -113,7 +114,7 @@ _R_MAX_SAFE_FIXED_MAGNITUDE = 1e16
 
 
 @beartype
-def _format_r_float_fixed(value: float) -> str:
+def _format_r_float_fixed(value: float, /) -> str:
     """Avoid fixed spellings that R's decimal parser rounds incorrectly.
 
     R's ``R_strtod`` is not correctly rounded for the long decimals
@@ -126,8 +127,8 @@ def _format_r_float_fixed(value: float) -> str:
         0 < magnitude < _R_MIN_SAFE_FIXED_MAGNITUDE
         or magnitude > _R_MAX_SAFE_FIXED_MAGNITUDE
     ):
-        return format_float_scientific(value=value)
-    return format_float_fixed(value=value)
+        return format_float_scientific(value)
+    return format_float_fixed(value)
 
 
 @beartype
@@ -185,6 +186,7 @@ def _format_r_dict_entry_positional(
     formatted_key: str,
     raw_value: Value,
     formatted_value: str,
+    /,
 ) -> str:
     """Format an R named list entry.
 
@@ -204,6 +206,7 @@ def _format_r_dict_entry_error(
     formatted_key: str,
     raw_value: Value,
     formatted_value: str,
+    /,
 ) -> str:
     """Format an R named list entry, raising on empty-string keys."""
     del raw_value
@@ -770,7 +773,7 @@ class R(metaclass=LanguageCls):
     )
 
     @staticmethod
-    def validate_spec_for_data(data: Value) -> None:
+    def validate_spec_for_data(data: Value, /) -> None:
         """Reject inputs containing an empty mapping on R."""
         reject_empty_dicts(data=data, language_name="R")
 
@@ -780,13 +783,11 @@ class R(metaclass=LanguageCls):
 
     wrap_calls_with_declarations = default_wrap_calls_with_declarations
 
-    wrap_in_file: ClassVar["staticmethod[[str, FileWrapperContext], str]"] = (
-        wrap_in_file_noop_static
-    )
+    wrap_in_file: ClassVar[WrapInFile] = wrap_in_file_noop_static
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = wrap_combined_in_file_noop_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        wrap_combined_in_file_noop_static
+    )
 
     date_format: DateFormats = DateFormats.R
     datetime_format: DatetimeFormats = DatetimeFormats.R

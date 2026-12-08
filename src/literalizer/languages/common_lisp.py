@@ -48,7 +48,6 @@ from literalizer._language import (
     DatetimeFormatEnum,
     DeclarationStyleConfig,
     DictFormatConfig,
-    FileWrapperContext,
     FloatSpecialsMixin,
     FormatValueMixin,
     HeterogeneousBehavior,
@@ -65,6 +64,8 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
+    WrapInFile,
     body_preamble_from_scalars,
     default_call_data_dependent_preamble,
     default_consumable_ref_value_inhibits_consuming_form,
@@ -116,7 +117,7 @@ def _format_common_lisp_float(
 
 
 @beartype
-def _format_string(value: str) -> str:
+def _format_string(value: str, /) -> str:
     r"""Format a Common Lisp string literal.
 
     Common Lisp strings only recognize ``\\`` and ``\"`` escapes, so
@@ -130,7 +131,7 @@ def _format_string(value: str) -> str:
     segments = value.split(sep="\0")
     for index, segment in enumerate(iterable=segments):
         if segment != "":
-            parts.append(_format_string(value=segment))
+            parts.append(_format_string(segment))
         if index < len(segments) - 1:
             parts.append("(string (code-char 0))")
     return f"(concatenate 'string {' '.join(parts)})"
@@ -138,9 +139,7 @@ def _format_string(value: str) -> str:
 
 @beartype
 def _format_cons_entry(
-    key: str,
-    _raw_value: Value,
-    formatted_value: str,
+    key: str, _raw_value: Value, formatted_value: str, /
 ) -> str:
     """Format a Common Lisp association-list entry as a ``cons`` pair."""
     return f"(cons {key} {formatted_value})"
@@ -1590,7 +1589,7 @@ class CommonLisp(metaclass=LanguageCls):
     )
     supported_ref_cases: ClassVar[frozenset[IdentifierCase]] = ALL_REF_CASES
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Reject mappings that collapse onto the empty list."""
         reject_empty_dicts(data=data, language_name=type(self).__name__)
 
@@ -1600,13 +1599,11 @@ class CommonLisp(metaclass=LanguageCls):
 
     wrap_calls_with_declarations = default_wrap_calls_with_declarations
 
-    wrap_in_file: ClassVar["staticmethod[[str, FileWrapperContext], str]"] = (
-        wrap_in_file_noop_static
-    )
+    wrap_in_file: ClassVar[WrapInFile] = wrap_in_file_noop_static
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = wrap_combined_in_file_noop_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        wrap_combined_in_file_noop_static
+    )
 
     date_format: DateFormats = DateFormats.ISO
     datetime_format: DatetimeFormats = DatetimeFormats.ISO

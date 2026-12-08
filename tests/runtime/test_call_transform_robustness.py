@@ -16,7 +16,7 @@ from literalizer.languages import Dart
 @pytest.mark.filterwarnings(
     "error::pytest.PytestUnhandledThreadExceptionWarning"
 )
-def test_incomplete_call_transform_finishes(transform: str) -> None:
+def test_incomplete_call_transform_finishes(*, transform: str) -> None:
     """Comment scanning must finish when callers omit closing
     delimiters.
     """
@@ -31,7 +31,7 @@ def test_incomplete_call_transform_finishes(transform: str) -> None:
             parameter_names=("count",),
             per_element=False,
             variable_form=literalizer.ExistingVariable(name="my_data"),
-            call_transform=lambda _value: transform,
+            call_transform=lambda _value, /: transform,
         )
 
     # A stalled scanner must fail without blocking the test worker's exit.

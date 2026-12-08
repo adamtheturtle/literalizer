@@ -131,7 +131,7 @@ def resolve_call_rendering(
     )
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class CallCase:
     """A parameterized call-style golden-file test case."""
 

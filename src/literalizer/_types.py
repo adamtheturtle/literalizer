@@ -21,8 +21,8 @@ class CallStubData(list[Value]):
 
     def __init__(
         self,
-        data: Sequence[Value],
         *,
+        data: Sequence[Value],
         keyword_arguments: bool,
         call_result_slots: frozenset[int],
     ) -> None:
@@ -49,8 +49,8 @@ class CallPreambleData(list[Value]):
 
     def __init__(
         self,
-        data: list[Value],
         *,
+        data: list[Value],
         argument_values: tuple[Value, ...],
         argument_slots: tuple[list[Value], ...],
         argument_types: Mapping[int, str | None],

@@ -87,6 +87,7 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
     body_preamble_from_scalars,
     declares_binding,
     default_call_data_dependent_preamble,
@@ -122,7 +123,9 @@ _SML_NATIVE_INT_MAX = 2**31 - 1
 
 
 @beartype
-def _apply_sml_negate_int(value: int, formatter: Callable[[int], str]) -> str:
+def _apply_sml_negate_int(
+    *, value: int, formatter: Callable[[int], str]
+) -> str:
     """Format an integer, replacing ``-`` with ``~``."""
     result = formatter(value)
     if result.startswith("-"):
@@ -132,12 +135,13 @@ def _apply_sml_negate_int(value: int, formatter: Callable[[int], str]) -> str:
 
 @beartype
 def _sml_negate_int(
+    *,
     formatter: Callable[[int], str],
 ) -> Callable[[int], str]:
     """Wrap an integer formatter to use SML's ``~`` for negation."""
 
     @beartype
-    def _format(value: int) -> str:
+    def _format(value: int, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_sml_negate_int(value=value, formatter=formatter)
 
@@ -146,7 +150,7 @@ def _sml_negate_int(
 
 @beartype
 def _apply_sml_negate_float(
-    value: float, formatter: Callable[[float], str]
+    *, value: float, formatter: Callable[[float], str]
 ) -> str:
     """Format a float, replacing ``-`` with ``~``.
 
@@ -164,12 +168,13 @@ def _apply_sml_negate_float(
 
 @beartype
 def _sml_negate_float(
+    *,
     formatter: Callable[[float], str],
 ) -> Callable[[float], str]:
     """Wrap a float formatter to use SML's ``~`` for negation."""
 
     @beartype
-    def _format(value: float) -> str:
+    def _format(value: float, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_sml_negate_float(value=value, formatter=formatter)
 
@@ -177,12 +182,12 @@ def _sml_negate_float(
 
 
 @beartype
-def _sml_scientific(value: float) -> str:
+def _sml_scientific(value: float, /) -> str:
     """Format a float in SML scientific notation.
 
     SML uses ``E`` (not ``e``) and ``~`` for negative exponents.
     """
-    result = format_float_scientific(value=value)
+    result = format_float_scientific(value)
     if result.startswith("-"):
         result = "~" + result[1:]
     # Convert Python's 'e' to SML's 'E', with ~ for negative exponents.
@@ -247,6 +252,7 @@ def _sml_temporal_entry(
 
 @beartype
 def _apply_sml_entry_formatter(
+    *,
     original: Value,
     formatted: str,
     prefix: str,
@@ -296,14 +302,14 @@ def _apply_sml_entry_formatter(
 
 @beartype
 def _build_sml_entry_formatter(
-    prefix: str, date_type: type[object], datetime_type: type[object]
+    *, prefix: str, date_type: type[object], datetime_type: type[object]
 ) -> Callable[[Value, str], str]:
     """Build an entry formatter that wraps values in SML ``datatype``
     constructors using the given *prefix*.
     """
 
     @beartype
-    def _format(original: Value, formatted: str) -> str:
+    def _format(original: Value, formatted: str, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_sml_entry_formatter(
             original=original,
@@ -344,7 +350,7 @@ def _build_sml_declaration(
     """Build an SML variable declaration formatter."""
 
     @beartype
-    def _format(name: str, value: str, data: Value) -> str:
+    def _format(name: str, value: str, data: Value, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_sml_declaration(
             name=name,
@@ -361,6 +367,7 @@ def _build_sml_declaration(
 @beartype
 def _format_sml_preamble_lines(
     lines: list[str],
+    /,
     *,
     indent: str,
 ) -> tuple[str, ...]:
@@ -445,7 +452,7 @@ def _sml_format_call_arg(_original: Value, formatted: str, /) -> str:
 
 @beartype
 def _sml_native_record_literal(
-    _value: dict[Scalar, Value], formatted_fields: Mapping[str, str]
+    _value: dict[Scalar, Value], formatted_fields: Mapping[str, str], /
 ) -> RenderedRecordLiteral:
     """Render a string-keyed dictionary as an SML record."""
     return RenderedRecordLiteral(
@@ -465,7 +472,7 @@ def _sml_native_record_shapes(data: Value, /) -> Mapping[int, RecordShape]:
 
 
 @beartype
-def _sml_native_shape(data: Value) -> str:
+def _sml_native_shape(*, data: Value) -> str:
     """Describe a field's inferred SML type for list consistency."""
     if isinstance(data, dict):
         return repr(
@@ -485,16 +492,16 @@ def _sml_native_shape(data: Value) -> str:
 
 
 @beartype
-def _sml_native_epoch(value: dt.datetime) -> str:
+def _sml_native_epoch(value: dt.datetime, /) -> str:
     """Use SML's negation syntax for an epoch timestamp."""
-    formatted = format_datetime_epoch(value=value)
+    formatted = format_datetime_epoch(value)
     if formatted.startswith("-"):
         return "~" + formatted[1:]
     return formatted
 
 
 @beartype
-def _validate_sml_native_scalar(data: Value, *, epoch_datetimes: bool) -> None:
+def _validate_sml_native_scalar(*, data: Value, epoch_datetimes: bool) -> None:
     """Check scalar values against native SML type and width limits."""
     if isinstance(data, (set, type(None))):
         msg = f"SML record mode cannot represent {type(data).__name__}"
@@ -507,7 +514,7 @@ def _validate_sml_native_scalar(data: Value, *, epoch_datetimes: bool) -> None:
         msg = "SML record mode requires 32-bit native integers"
         raise UnrepresentableInputError(msg)
     if isinstance(data, dt.datetime) and epoch_datetimes:
-        timestamp = int(format_datetime_epoch(value=data))
+        timestamp = int(format_datetime_epoch(data))
         if not _SML_NATIVE_INT_MIN <= timestamp <= _SML_NATIVE_INT_MAX:
             msg = "SML record mode requires 32-bit epoch integers"
             raise UnrepresentableInputError(msg)
@@ -515,7 +522,7 @@ def _validate_sml_native_scalar(data: Value, *, epoch_datetimes: bool) -> None:
 
 @beartype
 def _validate_sml_native_record(
-    data: Value, reserved_fields: frozenset[str], *, epoch_datetimes: bool
+    *, data: Value, reserved_fields: frozenset[str], epoch_datetimes: bool
 ) -> None:
     """Reject data that cannot be represented as native SML records."""
     if isinstance(data, OrderedMap):
@@ -919,6 +926,7 @@ class Sml(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -1039,7 +1047,7 @@ class Sml(metaclass=LanguageCls):
         NON_KEBAB_REF_CASES
     )
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Validate values for the selected dictionary representation."""
         if self.dict_format is type(self.dict_format).RECORD:
             _validate_sml_native_record(
@@ -1056,6 +1064,7 @@ class Sml(metaclass=LanguageCls):
 
     @staticmethod
     def wrap_in_file(
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -1071,9 +1080,9 @@ class Sml(metaclass=LanguageCls):
             force_line = f"\nval _ = {variable_name}"
         return content + force_line
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = unsupported_wrap_combined_in_file_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        unsupported_wrap_combined_in_file_static
+    )
 
     date_format: DateFormats = DateFormats.SML
     datetime_format: DatetimeFormats = DatetimeFormats.SML
@@ -1130,7 +1139,7 @@ class Sml(metaclass=LanguageCls):
         """Format a string value as a quoted literal."""
 
         @beartype
-        def _format(value: str) -> str:
+        def _format(value: str, /) -> str:
             """Format a string as an SML quoted literal."""
             formatted = format_string_backslash_control(
                 value=value,
@@ -1210,7 +1219,7 @@ class Sml(metaclass=LanguageCls):
         if isinstance(self.call_style.value, CommandCallStyle):
 
             @beartype
-            def _curried_arg(original: Value, formatted: str) -> str:
+            def _curried_arg(original: Value, formatted: str, /) -> str:
                 """Tag the value and parenthesize the curried argument."""
                 tagged = entry_formatter(original, formatted)
                 return _sml_format_call_arg(original, tagged)

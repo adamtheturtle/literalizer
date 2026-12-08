@@ -130,7 +130,7 @@ def _stub_parameter_signature(*, parameters: str) -> str:
 
 
 @beartype
-def _format_date_objc(value: dt.date) -> str:
+def _format_date_objc(value: dt.date, /) -> str:
     """Format a date as an ``NSDate`` at midnight UTC."""
     midnight = dt.datetime.combine(date=value, time=dt.time(), tzinfo=dt.UTC)
     seconds = datetime_epoch_seconds(value=midnight)
@@ -138,7 +138,7 @@ def _format_date_objc(value: dt.date) -> str:
 
 
 @beartype
-def _format_datetime_objc(value: dt.datetime) -> str:
+def _format_datetime_objc(value: dt.datetime, /) -> str:
     """Format a datetime as an ``NSDate`` preserving its instant."""
     seconds = format_datetime_epoch_fractional(value=value)
     return f"[NSDate dateWithTimeIntervalSince1970:{seconds}]"
@@ -191,7 +191,7 @@ def _build_objc_entry_formatter(
     """Build an entry formatter from datetime output metadata."""
 
     @beartype
-    def _format(original: Value, formatted: str) -> str:
+    def _format(original: Value, formatted: str, /) -> str:
         """Box one Objective-C value."""
         return _format_objc_entry(
             original,
@@ -210,10 +210,7 @@ def _build_objc_declaration(
 
     @beartype
     def _format(
-        name: str,
-        value: str,
-        data: Value,
-        _modifiers: frozenset[enum.Enum],
+        name: str, value: str, data: Value, _modifiers: frozenset[enum.Enum], /
     ) -> str:
         """Declare one boxed Objective-C value."""
         return f"id {name} = {format_entry(data, value)};"
@@ -228,7 +225,7 @@ def _build_objc_assignment(
     """Build an Objective-C assignment formatter."""
 
     @beartype
-    def _format(name: str, value: str, data: Value) -> str:
+    def _format(name: str, value: str, data: Value, /) -> str:
         """Assign one boxed Objective-C value."""
         return f"{name} = {format_entry(data, value)};"
 
@@ -252,10 +249,7 @@ _CALL_LITERAL_SYNTAX = CallLiteralSyntax(
 
 @beartype
 def _format_objc_call_declaration(
-    name: str,
-    value: str,
-    _data: Value,
-    _modifiers: frozenset[enum.Enum],
+    name: str, value: str, _data: Value, _modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Format an Objective-C ``id`` declaration binding a call result.
 
@@ -269,7 +263,9 @@ def _format_objc_call_declaration(
 
 
 @beartype
-def _format_objc_call_assignment(name: str, value: str, _data: Value) -> str:
+def _format_objc_call_assignment(
+    name: str, value: str, _data: Value, /
+) -> str:
     """Format an Objective-C reassignment binding a call result.
 
     The call-expression counterpart of the literal assignment formatter;
@@ -280,7 +276,7 @@ def _format_objc_call_assignment(name: str, value: str, _data: Value) -> str:
 
 
 @beartype
-def _format_objc_string(value: str) -> str:
+def _format_objc_string(value: str, /) -> str:
     r"""Format a string as an Objective-C ``NSString`` literal.
 
     Escapes backslashes, double quotes, newlines, carriage returns, and
@@ -290,17 +286,17 @@ def _format_objc_string(value: str) -> str:
     """
     if has_bidi_formatting_character(value=value):
         segments = value.split(sep="\0")
-        formatted = f"@({format_string_c(value=segments[0])})"
+        formatted = f"@({format_string_c(segments[0])})"
         for segment in segments[1:]:
             formatted = f'[{formatted} stringByAppendingString:@"\\000"]'
-            suffix = _format_objc_string(value=segment)
+            suffix = _format_objc_string(segment)
             formatted = f"[{formatted} stringByAppendingString:{suffix}]"
         return formatted
-    return f"@{format_string_c(value=value)}"
+    return f"@{format_string_c(value)}"
 
 
 @beartype
-def _format_objc_bytes(value: bytes) -> str:
+def _format_objc_bytes(value: bytes, /) -> str:
     """Format bytes as an Objective-C ``NSString`` hex literal.
 
     Example: ``b"Hi"`` → ``@"4869"``.
@@ -309,7 +305,7 @@ def _format_objc_bytes(value: bytes) -> str:
 
 
 @beartype
-def _format_objc_bytes_base64(value: bytes) -> str:
+def _format_objc_bytes_base64(value: bytes, /) -> str:
     """Format bytes as an Objective-C ``NSString`` base64 literal.
 
     Example: ``b"Hello"`` → ``@"SGVsbG8="``.
@@ -1117,6 +1113,7 @@ class ObjectiveC(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -1153,6 +1150,7 @@ class ObjectiveC(metaclass=LanguageCls):
 
     def wrap_combined_in_file(
         self,
+        *,
         declaration: str,
         assignment: str,
         context: FileWrapperContext,
@@ -1470,9 +1468,9 @@ class ObjectiveC(metaclass=LanguageCls):
         """Callable that formats a time as a string literal."""
 
         @beartype
-        def _format(value: dt.time) -> str:
+        def _format(value: dt.time, /) -> str:
             """Format a time as an Objective-C ``NSString`` literal."""
-            return f"@{format_time_iso(value=value)}"
+            return f"@{format_time_iso(value)}"
 
         return _format
 

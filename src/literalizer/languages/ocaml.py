@@ -95,6 +95,7 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
     body_preamble_from_scalars,
     declares_binding,
     default_call_data_dependent_preamble,
@@ -167,7 +168,7 @@ def _ocaml_native_field_identifier(key: str, /) -> str:
 
 @beartype
 def _validate_ocaml_native_record(
-    data: Value, *, reserved_fields: frozenset[str]
+    *, data: Value, reserved_fields: frozenset[str]
 ) -> None:
     """Reject values outside the concrete OCaml record subset."""
     if isinstance(data, OrderedMap):
@@ -208,6 +209,7 @@ def _reject_ocaml_native_call_arg(_value: Value, /) -> None:
 
 @beartype
 def _ocaml_entry_tag(
+    *,
     original: Value,
     date_type: type[object],
     datetime_type: type[object],
@@ -247,6 +249,7 @@ def _ocaml_constructor_argument(
 
 @beartype
 def _apply_ocaml_entry(
+    *,
     original: Value,
     formatted: str,
     prefix: str,
@@ -271,14 +274,14 @@ def _apply_ocaml_entry(
 
 @beartype
 def _build_ocaml_entry_formatter(
-    prefix: str, date_type: type[object], datetime_type: type[object]
+    *, prefix: str, date_type: type[object], datetime_type: type[object]
 ) -> Callable[[Value, str], str]:
     """Build an entry formatter that wraps values in OCaml ``val_t``
     constructors using the given *prefix*.
     """
 
     @beartype
-    def _format(original: Value, formatted: str) -> str:
+    def _format(original: Value, formatted: str, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_ocaml_entry(
             original=original,
@@ -301,7 +304,7 @@ _OCAML_INT_MAX = 2**62 - 1
 
 
 @beartype
-def _apply_yojson_entry(original: Value, formatted: str) -> str:
+def _apply_yojson_entry(original: Value, formatted: str, /) -> str:
     """Wrap a formatted entry in the appropriate ``Yojson.Safe.t``
     polymorphic-variant constructor.
 
@@ -334,7 +337,7 @@ def _apply_yojson_entry(original: Value, formatted: str) -> str:
 
 
 @beartype
-def _yojson_intlit_fallback(value: int) -> str:
+def _yojson_intlit_fallback(value: int, /) -> str:
     """Return the ``Intlit`` poly-variant for an arbitrary-precision
     integer in ``Yojson.Safe.t`` rendering.
     """
@@ -450,7 +453,7 @@ def _build_ocaml_declaration(
     """Build an OCaml variable declaration formatter."""
 
     @beartype
-    def _format(name: str, value: str, data: Value) -> str:
+    def _format(name: str, value: str, data: Value, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_ocaml_declaration(
             name=name,
@@ -878,6 +881,7 @@ class OCaml(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -1003,7 +1007,7 @@ class OCaml(metaclass=LanguageCls):
         NON_KEBAB_REF_CASES
     )
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Check values and formats for the native record mode."""
         if self.dict_format is type(self.dict_format).RECORD:
             if (
@@ -1038,6 +1042,7 @@ class OCaml(metaclass=LanguageCls):
 
     @staticmethod
     def wrap_in_file(
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -1049,9 +1054,9 @@ class OCaml(metaclass=LanguageCls):
         )
         return "module Check = struct\n\n" + content + "\n\nend"
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = unsupported_wrap_combined_in_file_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        unsupported_wrap_combined_in_file_static
+    )
 
     date_format: DateFormats = DateFormats.OCAML
     datetime_format: DatetimeFormats = DatetimeFormats.OCAML
@@ -1130,7 +1135,7 @@ class OCaml(metaclass=LanguageCls):
             return f"{request.element_record_name} list"
         return self._native_value_type(data=request.value)
 
-    def _native_value_type(self, data: Value) -> str:
+    def _native_value_type(self, *, data: Value) -> str:
         """Infer the OCaml type of a scalar or list."""
         if isinstance(data, list):
             if len(data) == 0:
@@ -1223,7 +1228,7 @@ class OCaml(metaclass=LanguageCls):
         if isinstance(self.call_style.value, CommandCallStyle):
 
             @beartype
-            def _curried_arg(original: Value, formatted: str) -> str:
+            def _curried_arg(original: Value, formatted: str, /) -> str:
                 """Tag the value and parenthesize the curried argument."""
                 tagged = entry_formatter(original, formatted)
                 return _ocaml_format_call_arg(original, tagged)
@@ -1330,7 +1335,7 @@ class OCaml(metaclass=LanguageCls):
         prefix = self.constructor_prefix
 
         @beartype
-        def _format(original: Value, formatted: str) -> str:
+        def _format(original: Value, formatted: str, /) -> str:
             """Tag array entries while leaving root arrays unwrapped."""
             if isinstance(original, list):
                 return f"{prefix}Array {formatted}"

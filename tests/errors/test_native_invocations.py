@@ -26,7 +26,7 @@ _CASES = TypeAdapter(type=tuple[dict[str, object], ...]).validate_python(
     argvalues=_CASES,
     ids=[str(object=case["name"]) for case in _CASES],
 )
-def test_native_invocation_rejections(case: dict[str, object]) -> None:
+def test_native_invocation_rejections(*, case: dict[str, object]) -> None:
     """Reject malformed recipes before emitting invalid native source."""
     spec = json_object_from_text(text=str(object=case["recipe"]))
     bind = case.get("bind")
@@ -67,7 +67,7 @@ def test_native_invocation_rejections(case: dict[str, object]) -> None:
 @pytest.mark.parametrize(
     argnames="value", argvalues=[object(), {(): "invalid key"}]
 )
-def test_opaque_native_recipe_literals_are_rejected(value: object) -> None:
+def test_opaque_native_recipe_literals_are_rejected(*, value: object) -> None:
     """Python-only values outside serialized data also receive diagnostics."""
     with pytest.raises(
         expected_exception=literalizer.NativeCallError, match="Native literal"
@@ -105,7 +105,7 @@ def test_native_binding_rejects_foreign_modifiers() -> None:
 
 _UNSUPPORTED = sorted(
     (cls for cls in ALL_LANGUAGES if not cls.supports_native_invocations),
-    key=lambda cls: cls.__name__,
+    key=lambda cls, /: cls.__name__,
 )
 
 
@@ -115,6 +115,7 @@ _UNSUPPORTED = sorted(
     ids=[cls.language_id for cls in _UNSUPPORTED],
 )
 def test_native_call_requires_capability(
+    *,
     language_cls: literalizer.LanguageCls,
 ) -> None:
     """Every backend that opts out rejects a single native invocation."""
@@ -141,6 +142,7 @@ def test_native_call_requires_capability(
     ids=[cls.language_id for cls in _UNSUPPORTED],
 )
 def test_native_rows_require_capability(
+    *,
     language_cls: literalizer.LanguageCls,
 ) -> None:
     """Bare native recipes require a backend with native support."""
@@ -181,6 +183,7 @@ def _invoke_dynamic(
     ids=["source", "format", "single-row", "zip-source", "zip-format"],
 )
 def test_typed_invocation_rejects_recipe_options(
+    *,
     options: dict[str, object],
 ) -> None:
     """Options for loading source rows require an invocation recipe."""
@@ -213,6 +216,7 @@ def test_typed_invocation_rejects_recipe_options(
     ids=["missing-format", "missing-source"],
 )
 def test_invocation_recipe_requires_source_and_format(
+    *,
     options: dict[str, object],
 ) -> None:
     """Report which inputs a recipe needs before trying to render it."""
@@ -256,7 +260,7 @@ def test_invocation_recipe_requires_source_and_format(
     ids=["target", "file-wrapper", "both-variable-forms"],
 )
 def test_invocation_recipe_rejects_direct_call_options(
-    options: dict[str, object], message: str
+    *, options: dict[str, object], message: str
 ) -> None:
     """Reject options that only the direct call form supports."""
     with pytest.raises(
@@ -297,7 +301,7 @@ def test_invocation_recipe_rejects_direct_call_options(
     ids=["source", "target", "placement"],
 )
 def test_direct_calls_reject_incomplete_or_mixed_options(
-    options: dict[str, object], message: str
+    *, options: dict[str, object], message: str
 ) -> None:
     """Reject input that does not describe a valid direct call."""
     with pytest.raises(

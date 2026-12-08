@@ -55,7 +55,7 @@ def _expected(*, data: bytes, bytes_format: enum.Enum) -> bytes | str:
 @example(data=bytes(range(256)))
 @given(data=st.binary())
 def test_binary_documents_execute_as_programs(
-    bytes_format: enum.Enum, version: enum.Enum, data: bytes
+    *, bytes_format: enum.Enum, version: enum.Enum, data: bytes
 ) -> None:
     """Retain the unbounded binary strategy and original wrapped API
     call.

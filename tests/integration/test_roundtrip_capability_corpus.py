@@ -84,7 +84,7 @@ def _verify_corpus_roundtrip(
     ids=[case.capability.value for case in _CASES.capability_cases],
 )
 def test_capability_corpus_native_roundtrip(
-    case: _CapabilityCase, version: enum.Enum
+    *, case: _CapabilityCase, version: enum.Enum
 ) -> None:
     """Execute each selected group and retain its exact input contract.
 
@@ -121,7 +121,7 @@ def test_capability_corpus_native_roundtrip(
 @pytest.mark.parametrize(
     argnames="version", argvalues=list(Json5.VersionFormats)
 )
-def test_control_corpus_document_roundtrip(version: enum.Enum) -> None:
+def test_control_corpus_document_roundtrip(*, version: enum.Enum) -> None:
     """Parse the generated document and retain every control character.
 
     JSON5 supports the complete control-string corpus that Python rejects.

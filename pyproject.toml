@@ -804,5 +804,8 @@ forbidden_modules = [
 ]
 
 [tool.strict_kwargs]
-select = [ "KW001", "KW003" ]
-definition_paths = [ "src/literalizer/_literalize.py", "src/literalizer/_parsing.py", "src/literalizer/api.py" ]
+select = [ "ALL" ]
+definition_paths = [ "src", "tests", "conftest.py" ]
+# Generated Python programs are checked by their native golden runners.
+extend_exclude = [ "/tests/integration/cases/*/goldens/" ]
+force_exclude = true

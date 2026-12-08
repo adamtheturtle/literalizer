@@ -51,7 +51,6 @@ from literalizer._language import (
     DatetimeFormatEnum,
     DeclarationStyleConfig,
     DictFormatConfig,
-    FileWrapperContext,
     FloatSpecialsMixin,
     FormatValueMixin,
     HeterogeneousBehavior,
@@ -66,6 +65,8 @@ from literalizer._language import (
     SetFormatConfig,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
+    WrapInFile,
     body_preamble_from_scalars,
     declares_binding,
     default_call_data_dependent_preamble,
@@ -126,9 +127,7 @@ class _Json5OrderedMapFormatConfig(OrderedMapFormatConfig):
 
 @beartype
 def _format_json5_dict_entry(
-    key: str,
-    _raw_value: Value,
-    formatted_value: str,
+    key: str, _raw_value: Value, formatted_value: str, /
 ) -> str:
     """Format a JSON5 dict entry as ``key: value``."""
     return f"{key}: {formatted_value}"
@@ -506,13 +505,11 @@ class Json5(metaclass=LanguageCls):
 
     wrap_calls_with_declarations = default_wrap_calls_with_declarations
 
-    wrap_in_file: ClassVar["staticmethod[[str, FileWrapperContext], str]"] = (
-        wrap_in_file_noop_static
-    )
+    wrap_in_file: ClassVar[WrapInFile] = wrap_in_file_noop_static
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = unsupported_wrap_combined_in_file_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        unsupported_wrap_combined_in_file_static
+    )
 
     date_format: DateFormats = DateFormats.ISO
     datetime_format: DatetimeFormats = DatetimeFormats.ISO
@@ -707,7 +704,7 @@ class Json5(metaclass=LanguageCls):
         """Callable that formats a string value as a quoted literal."""
 
         @beartype
-        def _format(value: str) -> str:
+        def _format(value: str, /) -> str:
             """Format a string as a JSON5 quoted literal."""
             return (
                 format_string_backslash_control(

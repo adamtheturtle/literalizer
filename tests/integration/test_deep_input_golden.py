@@ -19,7 +19,7 @@ _CASES = deep_input_cases(cases_dir=Path(__file__).parent / "cases")
     ids=[case.manifest.case_dir.name for case in _CASES],
 )
 def test_deep_input_golden_program(
-    case: DeepInputCase, file_regression: FileRegressionFixture
+    *, case: DeepInputCase, file_regression: FileRegressionFixture
 ) -> None:
     """Retain the unwrapped API call and consume its actual native
     value.

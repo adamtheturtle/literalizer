@@ -54,7 +54,6 @@ from literalizer._language import (
     DatetimeFormatEnum,
     DeclarationStyleConfig,
     DictFormatConfig,
-    FileWrapperContext,
     FloatSpecialsMixin,
     FormatValueMixin,
     HeterogeneousBehavior,
@@ -69,6 +68,8 @@ from literalizer._language import (
     SetFormatConfig,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
+    WrapInFile,
     body_preamble_from_scalars,
     declares_binding,
     default_call_data_dependent_preamble,
@@ -104,7 +105,7 @@ from literalizer.exceptions import (
 
 
 @beartype
-def _escape_c1_control(match: re.Match[str]) -> str:
+def _escape_c1_control(match: re.Match[str], /) -> str:
     r"""Return the ``\x`` escape for the C1 control character in *match*."""
     return f"\\x{ord(match.group()):02x}"
 
@@ -493,13 +494,11 @@ class Yaml(metaclass=LanguageCls):
 
     wrap_calls_with_declarations = default_wrap_calls_with_declarations
 
-    wrap_in_file: ClassVar["staticmethod[[str, FileWrapperContext], str]"] = (
-        wrap_in_file_noop_static
-    )
+    wrap_in_file: ClassVar[WrapInFile] = wrap_in_file_noop_static
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = unsupported_wrap_combined_in_file_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        unsupported_wrap_combined_in_file_static
+    )
 
     date_format: DateFormats = DateFormats.YAML
     datetime_format: DatetimeFormats = DatetimeFormats.YAML
@@ -580,7 +579,7 @@ class Yaml(metaclass=LanguageCls):
         )
 
         @beartype
-        def _format(name: str, value: str, _data: Value) -> str:
+        def _format(name: str, value: str, _data: Value, /) -> str:
             """Keep scalar-looking names as string keys in YAML
             parsers.
             """
@@ -731,7 +730,7 @@ class Yaml(metaclass=LanguageCls):
         """Callable that formats a string value as a quoted literal."""
 
         @beartype
-        def _format(value: str) -> str:
+        def _format(value: str, /) -> str:
             """Format a string as a YAML quoted literal."""
             if value == "":
                 return '!!str ""'

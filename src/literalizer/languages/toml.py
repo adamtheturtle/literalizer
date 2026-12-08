@@ -73,6 +73,7 @@ from literalizer._language import (
     SetFormatConfig,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
     body_preamble_from_scalars,
     declares_binding,
     default_call_data_dependent_preamble,
@@ -107,7 +108,7 @@ from literalizer.exceptions import (
 
 
 @beartype
-def _format_time_toml(value: dt.time) -> str:
+def _format_time_toml(value: dt.time, /) -> str:
     """Format a time as an unquoted TOML time literal."""
     return value.isoformat()
 
@@ -139,9 +140,7 @@ class _TomlOrderedMapFormatConfig(OrderedMapFormatConfig):
 
 @beartype
 def _format_toml_dict_entry(
-    key: str,
-    _raw_value: Value,
-    formatted_value: str,
+    key: str, _raw_value: Value, formatted_value: str, /
 ) -> str:
     """Format a TOML dict entry as ``key = value``."""
     return f"{key} = {formatted_value}"
@@ -525,7 +524,7 @@ class Toml(metaclass=LanguageCls):
         NON_KEBAB_REF_CASES
     )
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Reject ``null`` values, which TOML cannot represent."""
         match data:
             case None:
@@ -536,10 +535,10 @@ class Toml(metaclass=LanguageCls):
                 raise UnrepresentableInputError(msg)
             case dict():
                 for value in data.values():
-                    self.validate_spec_for_data(data=value)
+                    self.validate_spec_for_data(value)
             case list() | set():
                 for value in data:
-                    self.validate_spec_for_data(data=value)
+                    self.validate_spec_for_data(value)
             case _:
                 return
 
@@ -551,6 +550,7 @@ class Toml(metaclass=LanguageCls):
 
     @staticmethod
     def wrap_in_file(
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -568,9 +568,9 @@ class Toml(metaclass=LanguageCls):
             context=context,
         )
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = unsupported_wrap_combined_in_file_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        unsupported_wrap_combined_in_file_static
+    )
 
     date_format: DateFormats = DateFormats.TOML
     datetime_format: DatetimeFormats = DatetimeFormats.TOML
@@ -786,7 +786,7 @@ class Toml(metaclass=LanguageCls):
         """Callable that formats a string value as a quoted literal."""
 
         @beartype
-        def _format(value: str) -> str:
+        def _format(value: str, /) -> str:
             """Format a string as a TOML quoted literal."""
             formatted = format_string_backslash_control(
                 value=value,

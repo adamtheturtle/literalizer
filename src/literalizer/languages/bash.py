@@ -55,7 +55,6 @@ from literalizer._language import (
     DatetimeFormatEnum,
     DeclarationStyleConfig,
     DictFormatConfig,
-    FileWrapperContext,
     FloatSpecialsMixin,
     FormatValueMixin,
     HeterogeneousBehavior,
@@ -71,6 +70,8 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
+    WrapInFile,
     body_preamble_from_scalars,
     default_call_data_dependent_preamble,
     default_consumable_ref_value_inhibits_consuming_form,
@@ -107,7 +108,7 @@ _MAX_STRINGIFIED_COLLECTION_DEPTH = 12
 
 
 @beartype
-def _format_string_double(value: str) -> str:
+def _format_string_double(value: str, /) -> str:
     r"""Format a value as an expansion-free Bash double-quoted word.
 
     Bash does not interpret ``\n`` or ``\t`` inside double quotes, so
@@ -125,7 +126,7 @@ def _format_string_double(value: str) -> str:
 
 
 @beartype
-def _format_string_single(value: str) -> str:
+def _format_string_single(value: str, /) -> str:
     r"""Format a string for Bash single-quoted context.
 
     Bash single-quoted strings are completely literal — no escape
@@ -195,7 +196,7 @@ def _to_bash_value(item: str, /, *, is_collection_literal: bool) -> str:
 
 
 @beartype
-def _format_bash_sequence_entry(original: Value, item: str) -> str:
+def _format_bash_sequence_entry(original: Value, item: str, /) -> str:
     """Format a Bash indexed-array element, quoting nested collections."""
     if isinstance(original, (list, dict, set)):
         escaped = _escape_bash_nested_expression(item)
@@ -205,9 +206,7 @@ def _format_bash_sequence_entry(original: Value, item: str) -> str:
 
 @beartype
 def _format_bash_dict_entry(
-    key: str,
-    _raw_value: Value,
-    formatted_value: str,
+    key: str, _raw_value: Value, formatted_value: str, /
 ) -> str:
     """Format a Bash associative-array entry as ``[key]=value``."""
     return f"[{key}]={formatted_value}"
@@ -243,7 +242,7 @@ def _reject_delete_in_compound(*, data: Value) -> None:
 
 
 @beartype
-def _bash_validate_spec_for_data(_self: "Bash", data: Value) -> None:
+def _bash_validate_spec_for_data(_self: "Bash", data: Value, /) -> None:
     """Raise for values and dict keys that Bash cannot represent."""
     reject_nulls(data=data, language_name="Bash")
     # A lone scalar is emitted as a simple assignment, which keeps the
@@ -260,7 +259,7 @@ def _bash_validate_spec_for_data(_self: "Bash", data: Value) -> None:
 
 
 @beartype
-def _bash_validate_dict_keys(data: Value) -> None:
+def _bash_validate_dict_keys(*, data: Value) -> None:
     """Raise InvalidDictKeyError for any empty or non-printable-ASCII key.
 
     Bash associative arrays reject empty-string subscripts at runtime,
@@ -307,10 +306,7 @@ def _bash_call_stub(
 
 @beartype
 def _format_variable_declaration(
-    name: str,
-    value: str,
-    data: Value,
-    _modifiers: frozenset[enum.Enum],
+    name: str, value: str, data: Value, _modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Format a Bash ``declare`` variable declaration."""
     is_associative_initializer = isinstance(data, dict) and bool(data)
@@ -322,10 +318,7 @@ def _format_variable_declaration(
 
 @beartype
 def _format_call_variable_declaration(
-    name: str,
-    value: str,
-    _data: Value,
-    _modifiers: frozenset[enum.Enum],
+    name: str, value: str, _data: Value, _modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Format a Bash ``declare`` binding whose right-hand side is a
     call.
@@ -724,7 +717,7 @@ class Bash(metaclass=LanguageCls):
     wrap_calls_with_declarations = default_wrap_calls_with_declarations
 
     @staticmethod
-    def validate_call_arg(value: Value) -> None:
+    def validate_call_arg(value: Value, /) -> None:
         """Reject list, dict, and set values as Bash call arguments.
 
         Bash commands take space-separated positional arguments and
@@ -745,13 +738,11 @@ class Bash(metaclass=LanguageCls):
                 ),
             )
 
-    wrap_in_file: ClassVar["staticmethod[[str, FileWrapperContext], str]"] = (
-        wrap_in_file_noop_static
-    )
+    wrap_in_file: ClassVar[WrapInFile] = wrap_in_file_noop_static
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = wrap_combined_in_file_noop_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        wrap_combined_in_file_noop_static
+    )
 
     date_format: DateFormats = DateFormats.ISO
     datetime_format: DatetimeFormats = DatetimeFormats.ISO
@@ -979,7 +970,7 @@ class Bash(metaclass=LanguageCls):
         literals.
         """
         if is_reference:
-            return _format_string_double(value=formatted)
+            return _format_string_double(formatted)
         return self.format_sequence_entry(original, formatted)
 
     def format_mapping_entry_from_source(

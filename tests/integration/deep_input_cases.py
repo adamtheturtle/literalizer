@@ -43,7 +43,7 @@ class DeepInputRecipe(
         )
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class DeepInputCase:
     """One owned input recipe and its complete native consumer."""
 

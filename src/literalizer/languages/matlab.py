@@ -53,7 +53,6 @@ from literalizer._language import (
     DatetimeFormatEnum,
     DeclarationStyleConfig,
     DictFormatConfig,
-    FileWrapperContext,
     FloatSpecialsMixin,
     FormatValueMixin,
     HeterogeneousBehavior,
@@ -69,6 +68,8 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
+    WrapInFile,
     body_preamble_from_scalars,
     declares_binding,
     default_call_data_dependent_preamble,
@@ -104,7 +105,7 @@ _MATLAB_FIELD_NAME = NewVariableNameSyntax.ASCII_LETTER_START
 
 
 @beartype
-def _format_matlab_string(value: str) -> str:
+def _format_matlab_string(value: str, /) -> str:
     """Preserve backslashes while keeping Octave-compatible delimiters.
 
     A ``%s`` conversion copies up to the first null, so a string holding
@@ -135,7 +136,7 @@ def _format_matlab_string(value: str) -> str:
 
 
 @beartype
-def _matlab_char_vector(s: str) -> str:
+def _matlab_char_vector(*, s: str) -> str:
     """Build a MATLAB char-array expression for *s*.
 
     Single quotes are doubled for valid char-vector literals.  Control
@@ -161,7 +162,7 @@ def _matlab_char_vector(s: str) -> str:
 
 
 @beartype
-def _format_matlab_key(raw_key: str, _formatted_key: str) -> str:
+def _format_matlab_key(*, raw_key: str, _formatted_key: str) -> str:
     """Format a MATLAB field key directly from its source value."""
     if not _MATLAB_FIELD_NAME.accepts(name=raw_key):
         msg = (
@@ -209,9 +210,7 @@ class _MatlabOrderedMapFormatConfig(OrderedMapFormatConfig):
 
 @beartype
 def _format_matlab_dict_entry(
-    key: str,
-    raw_value: Value,
-    formatted_value: str,
+    key: str, raw_value: Value, formatted_value: str, /
 ) -> str:
     """Format a MATLAB ``struct`` field as a ``'key', value`` pair.
 
@@ -229,7 +228,7 @@ def _format_matlab_dict_entry(
 
 
 @beartype
-def _format_datetime_matlab(value: dt.datetime) -> str:
+def _format_datetime_matlab(value: dt.datetime, /) -> str:
     """Format a datetime as a MATLAB ``datetime`` expression."""
     seconds = str(object=value.second)
     if value.microsecond != 0:
@@ -242,7 +241,7 @@ def _format_datetime_matlab(value: dt.datetime) -> str:
 
 
 @beartype
-def _containers_map_open(data: dict[Scalar, Value]) -> str:
+def _containers_map_open(data: dict[Scalar, Value], /) -> str:
     """Build the ``containers.Map`` opener with all keys collected."""
     keys = ", ".join(
         _matlab_char_vector(s=k) for k in data if isinstance(k, str)
@@ -267,9 +266,7 @@ def _containers_map_signature(
 
 @beartype
 def _format_containers_map_entry(
-    _key: str,
-    raw_value: Value,
-    formatted_value: str,
+    _key: str, raw_value: Value, formatted_value: str, /
 ) -> str:
     """Format a ``containers.Map`` value entry (key already in opener)."""
     if isinstance(raw_value, (list, set)):
@@ -724,13 +721,11 @@ class Matlab(metaclass=LanguageCls):
 
     wrap_calls_with_declarations = default_wrap_calls_with_declarations
 
-    wrap_in_file: ClassVar["staticmethod[[str, FileWrapperContext], str]"] = (
-        wrap_in_file_noop_static
-    )
+    wrap_in_file: ClassVar[WrapInFile] = wrap_in_file_noop_static
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = wrap_combined_in_file_noop_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        wrap_combined_in_file_noop_static
+    )
 
     date_format: DateFormats = DateFormats.MATLAB
     datetime_format: DatetimeFormats = DatetimeFormats.MATLAB

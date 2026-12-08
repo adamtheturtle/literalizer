@@ -48,7 +48,7 @@ _CASES = TypeAdapter(type=_PayloadCases).validate_python(
     argvalues=_CASES.cases,
     ids=[case.name for case in _CASES.cases],
 )
-def test_enum_payload_error(case: _PayloadCase) -> None:
+def test_enum_payload_error(*, case: _PayloadCase) -> None:
     """Each consumer rejects the manifest's invalid enum payload."""
 
     class _WrongPayload(enum.Enum):

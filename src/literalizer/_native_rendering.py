@@ -613,7 +613,7 @@ def _objective_c_receiver(
     )
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _ObjectiveCHead:
     """Opening text, closing delimiter, and labels for a selector."""
 
@@ -715,7 +715,7 @@ def _selector_arguments(
     return head + "\n".join(rendered) + "]"
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _FlatArguments:
     """Rendered text and which arguments occupy multiple lines."""
 

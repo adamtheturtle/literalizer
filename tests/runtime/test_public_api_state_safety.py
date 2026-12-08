@@ -59,7 +59,7 @@ _THREAD_CASES = [
             golden_name=cls.__name__,
             case_names=("scalar_int", "simple_sequence", "simple_dict"),
         )
-        for cls in sorted(ALL_LANGUAGES, key=lambda cls: cls.__name__)
+        for cls in sorted(ALL_LANGUAGES, key=lambda cls, /: cls.__name__)
     ),
 ]
 
@@ -69,7 +69,7 @@ _THREAD_CASES = [
     argvalues=_THREAD_CASES,
     ids=[scenario.name for scenario in _THREAD_CASES],
 )
-def test_language_instance_is_thread_safe(scenario: _ThreadCase) -> None:
+def test_language_instance_is_thread_safe(*, scenario: _ThreadCase) -> None:
     """Compare 300 calls on sixteen threads with native golden programs.
 
     Reuse language instances across scalar, sequence and mapping
@@ -113,7 +113,7 @@ def test_language_instance_is_thread_safe(scenario: _ThreadCase) -> None:
         )
     assert len(cases) > 0
 
-    def render(index: int) -> None:
+    def render(index: int, /) -> None:
         """Render one document through the shared language instance."""
         case = cases[index % len(cases)]
         assert render_state_golden(case=case) == case.expected, (

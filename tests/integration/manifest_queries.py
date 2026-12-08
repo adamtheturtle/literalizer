@@ -129,7 +129,7 @@ def heterogeneous_strategy_role(*, strategy_name: str) -> CaseRoleName:
 
 @functools.cache
 @beartype
-def case_manifests_by_name(cases_dir: Path) -> Mapping[str, CaseManifest]:
+def case_manifests_by_name(*, cases_dir: Path) -> Mapping[str, CaseManifest]:
     """Return the shared manifest inventory keyed by case directory
     name.
     """

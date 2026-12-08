@@ -90,6 +90,7 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
     body_preamble_from_scalars,
     default_call_data_dependent_preamble,
     default_consumable_ref_value_inhibits_consuming_form,
@@ -135,13 +136,13 @@ _NULL_OBJECT_STUB = NullableObjectCallStubResult(
 
 
 @beartype
-def _format_date_dart(value: dt.date) -> str:
+def _format_date_dart(value: dt.date, /) -> str:
     """Format a date as a deterministic UTC ``DateTime``."""
     return f"DateTime.utc({value.year}, {value.month}, {value.day})"
 
 
 @beartype
-def _format_datetime_dart(value: dt.datetime) -> str:
+def _format_datetime_dart(value: dt.datetime, /) -> str:
     """Format a datetime without consulting the runtime time zone."""
     offset = value.utcoffset()
     if (
@@ -192,7 +193,7 @@ _DART_PRIVATE_NAME = re.compile(pattern=r"_.*")
 
 
 @beartype
-def _format_string_multiline(value: str) -> str:
+def _format_string_multiline(value: str, /) -> str:
     r"""Format *value* as an exact Dart triple-quoted string."""
     first_line, first_newline, _ = value.partition("\n")
     escape_first_newline = (
@@ -221,7 +222,7 @@ def _format_string_multiline(value: str) -> str:
 
 
 @beartype
-def _format_dart_bigint_literal(value: int) -> str:
+def _format_dart_bigint_literal(value: int, /) -> str:
     """Format a value outside signed 64-bit range as a Dart
     ``BigInt.parse`` expression.
 
@@ -233,7 +234,7 @@ def _format_dart_bigint_literal(value: int) -> str:
 
 
 @beartype
-def _dart_integer_is_exact_double(value: int) -> bool:
+def _dart_integer_is_exact_double(*, value: int) -> bool:
     """Return whether Dart can use *value* in a ``double`` context."""
     try:
         return int(float(value)) == value
@@ -314,7 +315,7 @@ def _dart_scalar_hint(
 
 
 @beartype
-def _dart_unique_or_dynamic(types: list[str]) -> str:
+def _dart_unique_or_dynamic(*, types: list[str]) -> str:
     """Return the sole element of *types* or ``dynamic`` if
     heterogeneous.
     """
@@ -918,7 +919,7 @@ class Dart(metaclass=LanguageCls):
             )
         )
 
-        def __call__(self, default_type: str) -> SetFormatConfig:
+        def __call__(self, *, default_type: str) -> SetFormatConfig:
             """Create a set format config for the given type."""
             return self.value(default_type)
 
@@ -1066,6 +1067,7 @@ class Dart(metaclass=LanguageCls):
                 value: str,
                 data: Value,
                 modifiers: frozenset[enum.Enum],
+                /,
             ) -> str:
                 """Adapt :func:`_format_dart_typed_declaration` to the
                 positional formatter interface.
@@ -1158,6 +1160,7 @@ class Dart(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -1189,9 +1192,9 @@ class Dart(metaclass=LanguageCls):
         """Return the generated complete-file entry-point name."""
         return "main"
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = unsupported_wrap_combined_in_file_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        unsupported_wrap_combined_in_file_static
+    )
 
     date_format: DateFormats = DateFormats.DART
     datetime_format: DatetimeFormats = DatetimeFormats.DART
@@ -1255,7 +1258,7 @@ class Dart(metaclass=LanguageCls):
         sequence_is_tuple = self.sequence_format.name == "TUPLE"
 
         @beartype
-        def validate(data: Value) -> None:
+        def validate(data: Value, /) -> None:
             """Validate one direct call argument."""
             _validate_dart_mixed_numeric_data(
                 data=data,
@@ -1266,7 +1269,7 @@ class Dart(metaclass=LanguageCls):
 
     format_call_statement = default_format_call_statement
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Raise if the spec cannot produce valid code for *data*.
 
         Dart's ``DART`` date / datetime formats render as
@@ -1608,6 +1611,7 @@ class Dart(metaclass=LanguageCls):
             value: str,
             data: Value,
             modifiers: frozenset[enum.Enum],
+            /,
         ) -> str:
             """Bind the call result before its trailing comments."""
             comments = _CALL_LITERAL_SYNTAX.split(value)

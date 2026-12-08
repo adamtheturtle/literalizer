@@ -162,14 +162,14 @@ _format_string_backslash_nul = make_backslash_string_formatter(
 )
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _NativeRustList:
     """Distinct Rust list shapes in their original order."""
 
     items: tuple[Hashable, ...]
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _NativeRustMap:
     """Distinct native shapes of Rust mapping keys and values."""
 
@@ -250,7 +250,7 @@ def _reject_incompatible_nested_sibling_lists(data: Value, /) -> None:
 
 
 @beartype
-def _rust_narrowed_empty_vec(_siblings: Sequence[list[Value]]) -> str:
+def _rust_narrowed_empty_vec(_siblings: Sequence[list[Value]], /) -> str:
     """Let Rust infer an empty vector from populated siblings or
     cousins.
     """
@@ -258,7 +258,7 @@ def _rust_narrowed_empty_vec(_siblings: Sequence[list[Value]]) -> str:
 
 
 @beartype
-def _reject_float_collection_keys(data: Value) -> None:
+def _reject_float_collection_keys(*, data: Value) -> None:
     """Reject floats requiring unavailable Rust
     equality, hashing, and ordering traits.
     """
@@ -281,7 +281,7 @@ def _reject_float_collection_keys(data: Value) -> None:
 
 
 @beartype
-def _indent_code_preserving_raw_strings(text: str, prefix: str) -> str:
+def _indent_code_preserving_raw_strings(*, text: str, prefix: str) -> str:
     """Indent Rust code lines without changing multiline raw contents."""
     raw_hashes: str | None = None
     result: list[str] = []
@@ -318,7 +318,7 @@ def _indent_code_preserving_raw_strings(text: str, prefix: str) -> str:
 
 
 @beartype
-def _format_string_raw(value: str) -> str:
+def _format_string_raw(value: str, /) -> str:
     r"""Format a string as a Rust raw string literal.
 
     Uses the ``r#"…"#`` syntax. If the value contains the closing
@@ -333,7 +333,7 @@ def _format_string_raw(value: str) -> str:
         or "\0" in value
         or has_bidi_formatting_character(value=value)
     ):
-        return _format_string_backslash_nul(value=value)
+        return _format_string_backslash_nul(value)
     hashes = "#"
     while f'"{hashes}' in value:
         hashes += "#"
@@ -341,7 +341,7 @@ def _format_string_raw(value: str) -> str:
 
 
 @beartype
-def _format_string_multiline(value: str) -> str:
+def _format_string_multiline(value: str, /) -> str:
     r"""Format *value* as a collision-free multiline Rust raw string."""
     if (
         "\0" in value
@@ -349,14 +349,14 @@ def _format_string_multiline(value: str) -> str:
         or has_bidi_formatting_character(value=value)
         or _TRAILING_LINE_WHITESPACE.search(string=value) is not None
     ):
-        return _format_string_backslash_nul(value=value)
+        return _format_string_backslash_nul(value)
     for hash_count in range(1, 256):
         hashes = "#" * hash_count
         if f'"{hashes}' not in value:
             return f'r{hashes}"{value}"{hashes}'
     # Rust reserves raw strings with more than 255 hashes. Reaching this
     # requires a value containing every legal raw-string closing delimiter.
-    return format_string_backslash(value=value)
+    return format_string_backslash(value)
 
 
 class _RustModifiers(enum.Enum):
@@ -496,7 +496,7 @@ type EmptyContainerPath = tuple[str | int, ...]
 
 
 @beartype
-def _rust_integer_type(value: int) -> str:
+def _rust_integer_type(*, value: int) -> str:
     """Return the narrowest Rust integer type for *value*."""
     if _I32_MIN <= value <= _I32_MAX:
         return "i32"
@@ -506,7 +506,9 @@ def _rust_integer_type(value: int) -> str:
 
 
 @beartype
-def _apply_rust_integer_suffix(value: int, base: Callable[[int], str]) -> str:
+def _apply_rust_integer_suffix(
+    *, value: int, base: Callable[[int], str]
+) -> str:
     """Format with a Rust type suffix when *value* overflows i32."""
     formatted = base(value)
     if _I32_MIN <= value <= _I32_MAX:
@@ -516,6 +518,7 @@ def _apply_rust_integer_suffix(value: int, base: Callable[[int], str]) -> str:
 
 @beartype
 def _make_rust_integer_suffix_formatter(
+    *,
     base: Callable[[int], str],
 ) -> Callable[[int], str]:
     """Wrap a formatter to append a Rust type suffix when the value
@@ -529,7 +532,7 @@ def _make_rust_integer_suffix_formatter(
     """
 
     @beartype
-    def _format(value: int) -> str:
+    def _format(value: int, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_rust_integer_suffix(value=value, base=base)
 
@@ -538,6 +541,7 @@ def _make_rust_integer_suffix_formatter(
 
 @beartype
 def _make_rust_i128_formatter(
+    *,
     base: Callable[[int], str],
 ) -> Callable[[int], str]:
     """Wrap a formatter to always append the ``i128`` type suffix.
@@ -548,7 +552,7 @@ def _make_rust_i128_formatter(
     """
 
     @beartype
-    def _format(value: int) -> str:
+    def _format(value: int, /) -> str:
         """Format *value* as ``<base>i128``."""
         return f"{base(value)}i128"
 
@@ -568,7 +572,7 @@ _RUST_INTEGER_WIDTHS = ("i32", "i64", "i128")
 
 
 @beartype
-def _unify_rust_types(types: Sequence[str]) -> str:
+def _unify_rust_types(*, types: Sequence[str]) -> str:
     """Return a single Rust type that covers *types*.
 
     All-integer type lists widen to the largest integer; otherwise,
@@ -698,7 +702,7 @@ def _rust_type_annotation(
     """
 
     @beartype
-    def recurse(element: Value) -> str:
+    def recurse(element: Value, /) -> str:
         """Delegate to module-level implementation."""
         return _rust_type_annotation(
             data=element,
@@ -735,7 +739,7 @@ def _rust_type_annotation(
             return set_format_type_annotation(element_type)
         case list():
             if sequence_supports_heterogeneity:
-                element_types = [recurse(element=e) for e in data]
+                element_types = [recurse(e) for e in data]
                 inner = ", ".join(element_types)
                 if len(element_types) == 1:
                     inner += ","
@@ -790,7 +794,7 @@ def _format_typed_declaration(
     """
 
     @beartype
-    def _reject_dict(_key_type: str, _value_type: str) -> str:
+    def _reject_dict(_key_type: str, _value_type: str, /) -> str:
         """Reject dict data for ``CONST`` / ``STATIC``.
 
         Rust's ``HashMap::from`` and ``BTreeMap::from`` are runtime
@@ -804,7 +808,7 @@ def _format_typed_declaration(
         raise IncompatibleFormatsError(msg)
 
     @beartype
-    def _reject_set(_element_type: str) -> str:
+    def _reject_set(_element_type: str, /) -> str:
         """Reject set data for ``CONST`` / ``STATIC``.
 
         Rust's ``HashSet::from`` and ``BTreeSet::from`` are runtime
@@ -873,10 +877,7 @@ def _format_lazy_static_declaration(
 
 @beartype
 def _lazy_static_placeholder_formatter(
-    _name: str,
-    _value: str,
-    _data: Value,
-    _modifiers: frozenset[enum.Enum],
+    _name: str, _value: str, _data: Value, _modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Unreachable placeholder for ``LAZY_STATIC``'s config formatter.
 
@@ -897,10 +898,7 @@ def _lazy_static_placeholder_formatter(
 
 @beartype
 def _format_let_declaration(
-    name: str,
-    value: str,
-    _data: Value,
-    modifiers: frozenset[enum.Enum],
+    name: str, value: str, _data: Value, modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Format a Rust ``let`` binding for the ``LET`` declaration style.
 
@@ -928,19 +926,19 @@ def _rust_json_value_expression(raw_value: Value, value: str, /) -> str:
 
 
 @beartype
-def _format_rust_json_call_arg(raw_value: Value, formatted: str) -> str:
+def _format_rust_json_call_arg(raw_value: Value, formatted: str, /) -> str:
     """Format a direct Rust call argument as ``serde_json::Value``."""
     return _rust_json_value_expression(raw_value, formatted)
 
 
 @beartype
-def _format_rust_json_assignment(name: str, value: str, data: Value) -> str:
+def _format_rust_json_assignment(name: str, value: str, data: Value, /) -> str:
     """Assign a rendered literal to a Rust JSON value binding."""
     return f"{name} = {_rust_json_value_expression(data, value)};"
 
 
 @beartype
-def _format_date_rust(value: dt.date) -> str:
+def _format_date_rust(value: dt.date, /) -> str:
     """Format a date as a Rust ``NaiveDate::from_ymd_opt(...)`` call."""
     return (
         f"NaiveDate::from_ymd_opt({value.year}, {value.month}, {value.day})"
@@ -949,9 +947,9 @@ def _format_date_rust(value: dt.date) -> str:
 
 
 @beartype
-def _format_datetime_rust(value: dt.datetime) -> str:
+def _format_datetime_rust(value: dt.datetime, /) -> str:
     """Format a datetime as a Rust ``NaiveDateTime::new(...)`` call."""
-    date = _format_date_rust(value=value)
+    date = _format_date_rust(value)
     if value.microsecond != 0:
         time_call = (
             f"NaiveTime::from_hms_micro_opt("
@@ -1128,7 +1126,7 @@ def _rust_value_scalar_wrapper(
     """
 
     @beartype
-    def _wrap(raw_value: Scalar, formatted: str) -> str:
+    def _wrap(raw_value: Scalar, formatted: str, /) -> str:
         """Wrap a scalar in ``{enum_name}::{Variant}(formatted)``."""
         signature = _heterogeneous_variant_for_scalar(
             value=raw_value,
@@ -1214,7 +1212,7 @@ def _tagged_enum_wrap_ids(data: Value, /) -> frozenset[int]:
     )
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _WrappedContainerKinds:
     """List and map branches, with flags for nonempty instances."""
 
@@ -1243,7 +1241,7 @@ def _rust_wrapped_container_kinds(
     has_populated_map = False
 
     @beartype
-    def _visit(item: Value) -> None:
+    def _visit(*, item: Value) -> None:
         """Record which empty-container kinds *item* wraps."""
         nonlocal has_list, has_map, has_populated_list, has_populated_map
         match item:
@@ -1290,7 +1288,7 @@ def _rust_container_wrapper(
     """
 
     @beartype
-    def _wrap(raw_value: Value, formatted_value: str) -> str:
+    def _wrap(raw_value: Value, formatted_value: str, /) -> str:
         """Wrap a container as ``{enum_name}::{List,Map}(...)``."""
         match raw_value:
             case list():
@@ -1313,7 +1311,7 @@ def _rust_values_by_path(*, data: Value) -> dict[EmptyContainerPath, Value]:
     by_path: dict[EmptyContainerPath, Value] = {}
 
     @beartype
-    def _visit(value: Value, path: EmptyContainerPath) -> None:
+    def _visit(*, value: Value, path: EmptyContainerPath) -> None:
         """Index *value* and its descendants by their input paths."""
         by_path[path] = value
         if isinstance(value, list):
@@ -1491,7 +1489,7 @@ def _rust_tuple_nested_vec_empty_override_hook(
     return _overrides
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _EmptyContainerHintTypes:
     """Distinct user-supplied types for empty lists and maps."""
 
@@ -1524,7 +1522,7 @@ def _build_tagged_enum_behavior(
     """TAGGED_ENUM strategy: wrap scalars and skip scalar checks."""
 
     @beartype
-    def _compute(data: Value) -> frozenset[int]:
+    def _compute(data: Value, /) -> frozenset[int]:
         """Return container ids whose children should wrap."""
         return _tagged_enum_wrap_ids(data)
 
@@ -1876,7 +1874,7 @@ def _rust_record_wrap_ids_hook(
     """
 
     @beartype
-    def _compute_wrap_ids(data: Value) -> frozenset[int]:
+    def _compute_wrap_ids(data: Value, /) -> frozenset[int]:
         """Return the widened-map ids, refreshing the narrow-type
         cache.
         """
@@ -1912,7 +1910,7 @@ def _rust_narrowing_scalar_wrapper(
     base_wrap_scalar = _rust_value_scalar_wrapper(params)
 
     @beartype
-    def _wrap_scalar(raw_value: Scalar, formatted: str) -> str:
+    def _wrap_scalar(raw_value: Scalar, formatted: str, /) -> str:
         """Construct the value-enum variant for a widened map."""
         if narrowing.value_type is not None:
             return formatted
@@ -2174,14 +2172,14 @@ def _scalar_field_type_signature(
     return signature.inner_type
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _TupleFieldSignature:
     """The Rust type signature of each tuple element."""
 
     elements: tuple[Hashable, ...]
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _SequenceFieldSignature:
     """A Rust sequence constructor and its element signature."""
 
@@ -2270,7 +2268,7 @@ def _record_dicts_in_document_order(
     seen: set[int] = set()
 
     @beartype
-    def walk(node: Value) -> None:
+    def walk(*, node: Value) -> None:
         """Append record dicts under *node* in document order."""
         match node:
             case dict():
@@ -2555,7 +2553,7 @@ def _assign_record_struct_names(
     return names
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _RecordShapes:
     """Refined record shapes and the lists rendered as native tuples."""
 
@@ -2632,7 +2630,7 @@ def _record_behavior_impl(
         )
 
     @beartype
-    def _compute_shapes(data: Value) -> Mapping[int, RecordShape]:
+    def _compute_shapes(data: Value, /) -> Mapping[int, RecordShape]:
         """Walk *data* and return ``id(dict)`` -> :class:`RecordShape`.
 
         With ``unify_optional_fields`` on, multiple ids collapse to a
@@ -2671,8 +2669,7 @@ def _record_behavior_impl(
 
     @beartype
     def _render_literal(
-        value: "dict[Scalar, Value]",
-        fields: Mapping[str, str],
+        value: "dict[Scalar, Value]", fields: Mapping[str, str], /
     ) -> RenderedRecordLiteral | None:
         """Render a record-shape dict as a Rust struct literal.
 
@@ -2749,8 +2746,7 @@ def _build_record_behavior(
 
 @beartype
 def _render_rust_tuple(
-    value: list[Value],
-    elements: Sequence[str],
+    value: list[Value], elements: Sequence[str], /
 ) -> RenderedTupleLiteral:
     """Render a heterogeneous scalar array as a Rust tuple literal.
 
@@ -2774,7 +2770,9 @@ def _render_rust_tuple(
 
 
 @beartype
-def _rust_tuple_nested_vec_format(default_type: str) -> SequenceFormatConfig:
+def _rust_tuple_nested_vec_format(
+    default_type: str, /
+) -> SequenceFormatConfig:
     """Build the ``TUPLE_NESTED_VEC`` sequence syntax configuration."""
     return sequence_format_factory(
         open_template="vec![",
@@ -2841,7 +2839,7 @@ def _rust_tuple_list_ids(data: Value, /) -> frozenset[int]:
     found = set(collect_tuple_list_ids(data=data))
 
     @beartype
-    def _walk(value: Value, *, inside_uniform_list: bool) -> None:
+    def _walk(value: Value, /, *, inside_uniform_list: bool) -> None:
         """Collect mixed scalar/collection lists recursively."""
         match value:
             case dict():
@@ -2859,11 +2857,11 @@ def _rust_tuple_list_ids(data: Value, /) -> frozenset[int]:
                 return
         for item in children:
             _walk(
-                value=item,
+                item,
                 inside_uniform_list=children_inside_uniform_list,
             )
 
-    _walk(value=data, inside_uniform_list=True)
+    _walk(data, inside_uniform_list=True)
     return frozenset(found)
 
 
@@ -3650,15 +3648,13 @@ class Rust(metaclass=LanguageCls):
             value=_rust_tuple_nested_vec_format
         )
 
-        def __call__(self, default_type: str) -> SequenceFormatConfig:
+        def __call__(self, *, default_type: str) -> SequenceFormatConfig:
             """Create a sequence format config for the given type."""
             config: SequenceFormatConfig = self.value(default_type)
             return config
 
         def format_type_annotation(
-            self,
-            element_type: str,
-            length: int,
+            self, element_type: str, length: int, /
         ) -> str:
             """Return the Rust type annotation for this format."""
             cls = type(self)
@@ -3704,11 +3700,11 @@ class Rust(metaclass=LanguageCls):
             )
         )
 
-        def __call__(self, default_type: str) -> SetFormatConfig:
+        def __call__(self, *, default_type: str) -> SetFormatConfig:
             """Create a set format config for the given type."""
             return self.value(default_type)
 
-        def format_type_annotation(self, element_type: str) -> str:
+        def format_type_annotation(self, element_type: str, /) -> str:
             """Return the Rust type annotation for this set format."""
             cls = type(self)
             if self is cls.HASH_SET:
@@ -3772,6 +3768,7 @@ class Rust(metaclass=LanguageCls):
                     value: str,
                     data: Value,
                     _modifiers: frozenset[enum.Enum],
+                    /,
                 ) -> str:
                     """Format a lazy static JSON-backed declaration."""
                     expr = _rust_json_value_expression(data, value)
@@ -3793,6 +3790,7 @@ class Rust(metaclass=LanguageCls):
                 value: str,
                 data: Value,
                 modifiers: frozenset[enum.Enum],
+                /,
             ) -> str:
                 """Format a local JSON-backed declaration."""
                 expr = _rust_json_value_expression(data, value)
@@ -3837,6 +3835,7 @@ class Rust(metaclass=LanguageCls):
                     value: str,
                     data: Value,
                     modifiers: frozenset[enum.Enum],
+                    /,
                 ) -> str:
                     """Adapt :func:`_format_lazy_static_declaration` to the
                     positional formatter interface.
@@ -3878,6 +3877,7 @@ class Rust(metaclass=LanguageCls):
                 value: str,
                 data: Value,
                 modifiers: frozenset[enum.Enum],
+                /,
             ) -> str:
                 """Adapt :func:`_format_typed_declaration` to the
                 positional formatter interface.
@@ -3941,8 +3941,8 @@ class Rust(metaclass=LanguageCls):
 
         def __call__(
             self,
-            default_type: str,
             *,
+            default_type: str,
             default_key_type: str = "&str",
         ) -> DictFormatConfig:
             """Create a dict format config for the given type."""
@@ -3952,9 +3952,7 @@ class Rust(metaclass=LanguageCls):
             )
 
         def format_type_annotation(
-            self,
-            key_type: str,
-            value_type: str,
+            self, key_type: str, value_type: str, /
         ) -> str:
             """Return the Rust type annotation for this dict format."""
             cls = type(self)
@@ -4010,6 +4008,7 @@ class Rust(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -4232,6 +4231,7 @@ class Rust(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -4259,6 +4259,7 @@ class Rust(metaclass=LanguageCls):
 
     def wrap_combined_in_file(
         self,
+        *,
         declaration: str,
         assignment: str,
         context: FileWrapperContext,
@@ -4813,7 +4814,7 @@ class Rust(metaclass=LanguageCls):
 
     format_call_statement = default_format_call_statement
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Validate Rust-specific data/format combinations."""
         _reject_float_collection_keys(data=data)
         if not self._json_type_active:
@@ -4964,7 +4965,7 @@ class Rust(metaclass=LanguageCls):
         """
 
         @beartype
-        def recurse(element: Value) -> str:
+        def recurse(element: Value, /) -> str:
             """Resolve a sibling element to its Rust type annotation."""
             return _rust_type_annotation(
                 data=element,
@@ -4991,7 +4992,7 @@ class Rust(metaclass=LanguageCls):
             )
 
         @beartype
-        def _form(siblings: Sequence[dict[Scalar, Value]]) -> str:
+        def _form(siblings: Sequence[dict[Scalar, Value]], /) -> str:
             """Type the empty map from its first non-empty sibling."""
             sibling = siblings[0]
             # As in ``_rust_type_annotation``, a heterogeneous format
@@ -5019,8 +5020,8 @@ class Rust(metaclass=LanguageCls):
                 sequence_encodes_length=encodes_length,
             )
             annotation = self.dict_format.format_type_annotation(
-                key_type=key_type,
-                value_type=value_type,
+                key_type,
+                value_type,
             )
             return f"<{annotation}>::from([])"
 
@@ -5053,7 +5054,7 @@ class Rust(metaclass=LanguageCls):
         if self.datetime_format.value.type_produced is int:
 
             @beartype
-            def _format_epoch(value: dt.datetime) -> str:
+            def _format_epoch(value: dt.datetime, /) -> str:
                 """Give wide epoch literals their required Rust suffix."""
                 return _apply_rust_integer_suffix(
                     value=datetime_epoch_seconds(value=value), base=str

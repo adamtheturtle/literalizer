@@ -160,12 +160,12 @@ def _run_json_native(*, source: str, language: Language) -> str:
     ).code
 
 
-def test_yaml_fast_path(benchmark: BenchmarkFixture) -> None:
+def test_yaml_fast_path(*, benchmark: BenchmarkFixture) -> None:
     """Comment-free YAML through the C-backed safe loader."""
     _ = benchmark(_run, source=_YAML_FAST, input_format=InputFormat.YAML)
 
 
-def test_yaml_with_comments(benchmark: BenchmarkFixture) -> None:
+def test_yaml_with_comments(*, benchmark: BenchmarkFixture) -> None:
     """YAML with comments, forcing the round-trip loader and resolver."""
     _ = benchmark(
         _run,
@@ -174,7 +174,7 @@ def test_yaml_with_comments(benchmark: BenchmarkFixture) -> None:
     )
 
 
-def test_yaml_wide_mapping_comments(benchmark: BenchmarkFixture) -> None:
+def test_yaml_wide_mapping_comments(*, benchmark: BenchmarkFixture) -> None:
     """A wide mapping guards linear comment-node lookup."""
     _ = benchmark(
         _run,
@@ -183,12 +183,12 @@ def test_yaml_wide_mapping_comments(benchmark: BenchmarkFixture) -> None:
     )
 
 
-def test_json_nested(benchmark: BenchmarkFixture) -> None:
+def test_json_nested(*, benchmark: BenchmarkFixture) -> None:
     """Deeply nested JSON exercising formatter recursion."""
     _ = benchmark(_run, source=_JSON_NESTED, input_format=InputFormat.JSON)
 
 
-def test_json_large_flat_records(benchmark: BenchmarkFixture) -> None:
+def test_json_large_flat_records(*, benchmark: BenchmarkFixture) -> None:
     """Flat JSON record array exercising high-volume rendering."""
     _ = benchmark(
         _run,
@@ -208,7 +208,7 @@ def _run_small_cpp_call() -> str:
     ).code
 
 
-def test_cpp_small_call(benchmark: BenchmarkFixture) -> None:
+def test_cpp_small_call(*, benchmark: BenchmarkFixture) -> None:
     """Include checked resolver construction in the per-render cost."""
     _ = benchmark(_run_small_cpp_call)
 
@@ -224,7 +224,7 @@ def _run_small_cpp14_call() -> str:
     ).code
 
 
-def test_cpp14_small_call(benchmark: BenchmarkFixture) -> None:
+def test_cpp14_small_call(*, benchmark: BenchmarkFixture) -> None:
     """Include checked C++14 visitor construction in the per-render
     cost.
     """
@@ -253,9 +253,10 @@ def test_cpp14_small_call(benchmark: BenchmarkFixture) -> None:
         Scala(json_type=Scala.json_types.CIRCE),
         Zig(json_type=Zig.json_types.STD_JSON_VALUE),
     ],
-    ids=lambda language: type(language).__name__,
+    ids=lambda language, /: type(language).__name__,
 )
 def test_json_large_flat_records_json_native(
+    *,
     benchmark: BenchmarkFixture,
     language: Language,
 ) -> None:
@@ -267,7 +268,7 @@ def test_json_large_flat_records_json_native(
     )
 
 
-def test_heterogeneous_widening(benchmark: BenchmarkFixture) -> None:
+def test_heterogeneous_widening(*, benchmark: BenchmarkFixture) -> None:
     """Sibling collections with diverging inferred types."""
     _ = benchmark(
         _run,
@@ -276,7 +277,7 @@ def test_heterogeneous_widening(benchmark: BenchmarkFixture) -> None:
     )
 
 
-def test_preamble_computation(benchmark: BenchmarkFixture) -> None:
+def test_preamble_computation(*, benchmark: BenchmarkFixture) -> None:
     """Preamble computation over a large document, without rendering."""
     _ = benchmark(
         compute_preamble,

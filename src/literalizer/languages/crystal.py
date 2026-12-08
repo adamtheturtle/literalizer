@@ -161,7 +161,7 @@ class _CrystalPercentString(str):
 
 @beartype
 def _format_crystal_percent_dict_entry(
-    key: str, value: Value, formatted_value: str
+    key: str, value: Value, formatted_value: str, /
 ) -> str:
     """Keep ``{%`` from becoming a Crystal macro-control opener."""
     entry = dict_entry_with_separator(
@@ -173,7 +173,7 @@ def _format_crystal_percent_dict_entry(
 
 
 @beartype
-def _format_string_multiline(value: str) -> str:
+def _format_string_multiline(value: str, /) -> str:
     r"""Format *value* as a non-interpolating Crystal percent string."""
     if (
         "|" in value
@@ -181,14 +181,14 @@ def _format_string_multiline(value: str) -> str:
         or "\r" in value
         or bool(_TRAILING_LINE_WHITESPACE.search(string=value))
     ):
-        return _format_string(value=value)
+        return _format_string(value)
     return _CrystalPercentString(object=f"%q|{value}|")
 
 
 @beartype
-def _format_json_string(value: str) -> str:
+def _format_json_string(value: str, /) -> str:
     r"""Format JSON text without percent-literal escape consumption."""
-    return _format_string(value=value).replace("\\", "\\\\")
+    return _format_string(value).replace("\\", "\\\\")
 
 
 _CRYSTAL_JSON_ANY = "JSON::Any"
@@ -211,7 +211,7 @@ def _wrap_in_json_parse(value: str, /) -> str:
 
 
 @beartype
-def _format_crystal_json_call_arg(_raw_value: Value, formatted: str) -> str:
+def _format_crystal_json_call_arg(_raw_value: Value, formatted: str, /) -> str:
     """Format a Crystal call argument as ``JSON::Any``.
 
     The argument is wrapped in ``JSON.parse(%(...))`` so the receiving
@@ -223,9 +223,7 @@ def _format_crystal_json_call_arg(_raw_value: Value, formatted: str) -> str:
 
 @beartype
 def _format_crystal_json_assignment(
-    name: str,
-    value: str,
-    _data: Value,
+    name: str, value: str, _data: Value, /
 ) -> str:
     """Assign a JSON-rendered literal to a ``JSON::Any`` binding."""
     return f"{name} = {_wrap_in_json_parse(value)}"
@@ -233,10 +231,7 @@ def _format_crystal_json_assignment(
 
 @beartype
 def _crystal_json_declaration_formatter(
-    name: str,
-    value: str,
-    _data: Value,
-    _modifiers: frozenset[enum.Enum],
+    name: str, value: str, _data: Value, _modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Format a Crystal ``JSON::Any`` variable declaration.
 
@@ -247,7 +242,7 @@ def _crystal_json_declaration_formatter(
 
 
 @beartype
-def _to_pascal_case(name: str) -> str:
+def _to_pascal_case(name: str, /) -> str:
     """Convert *name* to PascalCase."""
     return IdentifierCase.PASCAL.convert(name=name)
 
@@ -294,7 +289,7 @@ def _crystal_empty_tuple(_siblings: Sequence[list[Value]], /) -> str:
 
 
 @beartype
-def _format_crystal_i128_literal(value: int) -> str:
+def _format_crystal_i128_literal(value: int, /) -> str:
     """Format an out-of-range integer with a Crystal ``_i128`` suffix.
 
     Crystal rejects bare integer literals outside the signed 64-bit
@@ -343,7 +338,7 @@ _CRYSTAL_SCALAR_FIELD_TYPE: Mapping[type[object], str] = MappingProxyType(
 
 
 @beartype
-def _format_integer_decimal(value: int) -> str:
+def _format_integer_decimal(value: int, /) -> str:
     """Format an integer as a plain decimal literal."""
     return str(object=value)
 
@@ -870,7 +865,7 @@ class Crystal(metaclass=LanguageCls):
             )
         )
 
-        def __call__(self, default_type: str) -> SetFormatConfig:
+        def __call__(self, *, default_type: str) -> SetFormatConfig:
             """Create a set format config for the given type."""
             return self.value(default_type)
 
@@ -917,8 +912,8 @@ class Crystal(metaclass=LanguageCls):
 
         def __call__(
             self,
-            default_type: str,
             *,
+            default_type: str,
             default_key_type: str = "String",
         ) -> DictFormatConfig:
             """Create a dict format config for the given type."""
@@ -960,6 +955,7 @@ class Crystal(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -1095,7 +1091,7 @@ class Crystal(metaclass=LanguageCls):
         NON_KEBAB_REF_CASES
     )
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         r"""Validate Crystal-specific data/format combinations.
 
         Under ``json_type`` every dict key must be a string (a JSON
@@ -1114,16 +1110,16 @@ class Crystal(metaclass=LanguageCls):
                     "floats because JSON.parse accepts only finite numbers."
                 )
                 raise UnrepresentableSpecialFloatError(msg)
-            self._validate_json_any_data(data=data)
+            self._validate_json_any_data(data)
 
-    def _validate_json_any_data(self, data: Value) -> None:
+    def _validate_json_any_data(self, data: Value, /) -> None:
         """Recursively validate *data* for ``JSON::Any`` rendering."""
         match data:
             case dict():
                 self._validate_json_any_dict(data=data)
             case list() | set():
                 for item in data:
-                    self._validate_json_any_data(data=item)
+                    self._validate_json_any_data(item)
             case str():
                 self._validate_json_any_string(value=data)
             case bool():
@@ -1148,7 +1144,7 @@ class Crystal(metaclass=LanguageCls):
                 )
                 raise UnrepresentableInputError(msg)
             self._validate_json_any_string(value=key)
-            self._validate_json_any_data(data=value)
+            self._validate_json_any_data(value)
 
     @staticmethod
     def _validate_json_any_int(*, value: int) -> None:
@@ -1210,6 +1206,7 @@ class Crystal(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:

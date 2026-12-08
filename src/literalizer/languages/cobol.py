@@ -119,18 +119,18 @@ _COBOL_MAX_NUMERIC_LITERAL_DIGITS = 38
 
 
 @beartype
-def _format_cobol_float_fixed(value: float) -> str:
+def _format_cobol_float_fixed(value: float, /) -> str:
     """Keep fixed-point literals within COBOL's 38-digit limit."""
-    rendered = format_float_fixed(value=value)
+    rendered = format_float_fixed(value)
     if sum(character.isdigit() for character in rendered) > (
         _COBOL_MAX_NUMERIC_LITERAL_DIGITS
     ):
-        return format_float_scientific(value=value)
+        return format_float_scientific(value)
     return rendered
 
 
 @beartype
-def _format_string_cobol(value: str) -> str:
+def _format_string_cobol(value: str, /) -> str:
     """Format a COBOL alphanumeric string literal.
 
     Double quotes are escaped by doubling them, then the whole string
@@ -216,7 +216,7 @@ def _first_cobol_unrepresentable_control(*, data: Value) -> str | None:
 
 
 @beartype
-def _data_has_empty_string_value(data: Value) -> bool:
+def _data_has_empty_string_value(*, data: Value) -> bool:
     """Return whether a value produces an empty alphanumeric string."""
     if isinstance(data, dict):
         return any(
@@ -230,7 +230,7 @@ def _data_has_empty_string_value(data: Value) -> bool:
 
 
 @beartype
-def _first_cobol_placeholder(data: Value) -> str | None:
+def _first_cobol_placeholder(*, data: Value) -> str | None:
     """Return the first value shape plain COBOL would collapse to
     spaces.
     """
@@ -334,7 +334,7 @@ def _cobol_value_entry(*, prefix: str, tokens: Sequence[str]) -> str:
 
 
 @beartype
-def _is_data_entry(s: str) -> bool:
+def _is_data_entry(*, s: str) -> bool:
     """Return True if *s* looks like a COBOL DATA DIVISION entry.
 
     A DATA DIVISION entry starts with two decimal digits followed by a
@@ -345,9 +345,9 @@ def _is_data_entry(s: str) -> bool:
 
 @beartype
 def _pic_from_value(
+    *,
     original: Value,
     formatted: str,
-    *,
     datetime_as_int: bool,
 ) -> str:
     """Return a COBOL PIC (or storage) clause for a source value."""
@@ -391,7 +391,7 @@ def _to_cobol_entry(
 
 
 @beartype
-def _bump_levels(content: str) -> str:
+def _bump_levels(*, content: str) -> str:
     """Place entries below a new level-05 group.
 
     Keep the usual five-level spacing while it fits. For deeper groups,
@@ -420,7 +420,7 @@ def _bump_levels(content: str) -> str:
     )
 
     @beartype
-    def _bump(m: re.Match[str]) -> str:
+    def _bump(m: re.Match[str], /) -> str:
         """Return an entry with its allocated child level."""
         return f"{m.group(1)}{bumped[int(m.group(2))]:02d}{m.group(3)}"
 
@@ -436,6 +436,7 @@ def _bump_levels(content: str) -> str:
 def _format_cobol_sequence_entry(
     original: Value,
     item: str,
+    /,
     *,
     datetime_as_int: bool,
 ) -> str:
@@ -461,7 +462,7 @@ def _format_cobol_sequence_entry(
 
 
 @beartype
-def _key_to_cobol_name(raw_key: str) -> str:
+def _key_to_cobol_name(*, raw_key: str) -> str:
     """Convert a source mapping key to a valid COBOL data name.
 
     Converts the key to upper case, replaces non-alphanumeric characters
@@ -514,7 +515,7 @@ class _NameScope:
 
 
 @beartype
-def _unique_cobol_name(base: str, scope: _NameScope) -> str:
+def _unique_cobol_name(*, base: str, scope: _NameScope) -> str:
     """Return *base*, or a suffixed variant absent from *scope.used*.
 
     On collision a ``-2``, ``-3``, ... suffix is appended; the base is
@@ -540,7 +541,7 @@ def _unique_cobol_name(base: str, scope: _NameScope) -> str:
 
 
 @beartype
-def _disambiguate_data_names(content: str) -> str:
+def _disambiguate_data_names(*, content: str) -> str:
     """Make sibling COBOL data names unique within each group.
 
     ``_key_to_cobol_name`` can map distinct JSON keys to the same COBOL
@@ -613,6 +614,7 @@ def _format_cobol_dict_entry(
     key: str,
     raw_value: Value,
     formatted_value: str,
+    /,
     *,
     datetime_as_int: bool,
 ) -> str:
@@ -642,7 +644,7 @@ def _format_cobol_dict_entry(
 
 
 @beartype
-def _to_cobol_name(python_name: str) -> str:
+def _to_cobol_name(*, python_name: str) -> str:
     """Convert a Python-style identifier to a COBOL data name.
 
     Converts the name to upper case and replaces underscores with hyphens.
@@ -762,10 +764,7 @@ def _apply_variable_declaration(
 
 @beartype
 def _format_variable_declaration(
-    name: str,
-    value: str,
-    data: Value,
-    _modifiers: frozenset[enum.Enum],
+    name: str, value: str, data: Value, _modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Format a declaration using COBOL's default ISO datetime form."""
     return _apply_variable_declaration(
@@ -784,10 +783,7 @@ def _build_variable_declaration(
 
     @beartype
     def _format(
-        name: str,
-        value: str,
-        data: Value,
-        _modifiers: frozenset[enum.Enum],
+        name: str, value: str, data: Value, _modifiers: frozenset[enum.Enum], /
     ) -> str:
         """Format a COBOL variable declaration."""
         return _apply_variable_declaration(
@@ -801,11 +797,7 @@ def _build_variable_declaration(
 
 
 @beartype
-def _format_variable_assignment(
-    name: str,
-    value: str,
-    data: Value,
-) -> str:
+def _format_variable_assignment(name: str, value: str, data: Value, /) -> str:
     """Format a COBOL PROCEDURE DIVISION assignment statement.
 
     Scalars use a ``MOVE … TO …`` statement; complex group items use
@@ -1634,7 +1626,7 @@ class Cobol(metaclass=LanguageCls):
     )
     supported_ref_cases: ClassVar[frozenset[IdentifierCase]] = ALL_REF_CASES
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Reject empty strings outside the faithful JSON
         representation backed by the C library.
 
@@ -1701,6 +1693,7 @@ class Cobol(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -1760,6 +1753,7 @@ class Cobol(metaclass=LanguageCls):
 
     def wrap_combined_in_file(
         self,
+        *,
         declaration: str,
         assignment: str,
         context: FileWrapperContext,
@@ -1935,9 +1929,7 @@ class Cobol(metaclass=LanguageCls):
 
             @beartype
             def _format_cjson_assign(
-                name: str,
-                _value: str,
-                data: Value,
+                name: str, _value: str, data: Value, /
             ) -> str:
                 """Build a cJSON node tree and reset the binding
                 pointer.
@@ -2225,6 +2217,7 @@ class Cobol(metaclass=LanguageCls):
                 _value: str,
                 data: Value,
                 _modifiers: frozenset[enum.Enum],
+                /,
             ) -> str:
                 """Build a cJSON node tree and declare its root
                 pointer.

@@ -318,7 +318,7 @@ class _ElementToType:
     fallback_value_type: str | None
 
     def __call__(
-        self, element_type: type[object] | ListType | DictType
+        self, element_type: type[object] | ListType | DictType, /
     ) -> str | None:
         """Resolve one descriptor using this instance's configuration."""
         return _resolve_element_to_type(
@@ -453,7 +453,7 @@ def make_narrowed_empty_form(
     """
 
     @beartype
-    def _narrowed_empty_form(siblings: Sequence[list[Value]]) -> str:
+    def _narrowed_empty_form(siblings: Sequence[list[Value]], /) -> str:
         """Compute the typed empty literal for the parent's siblings."""
         return template.format(
             type=_narrowed_type_name(
@@ -653,6 +653,7 @@ def _typed_signature(
 
 @beartype
 def _typed_collection_open_impl(
+    *,
     items: list[Value],
     type_to_opener: Callable[[type[object] | ListType | DictType], str | None],
     fallback: str,
@@ -696,7 +697,7 @@ def typed_collection_open(
     """
 
     @beartype
-    def _open(items: list[Value]) -> str:
+    def _open(items: list[Value], /) -> str:
         """Delegate to module-level implementation."""
         return _typed_collection_open_impl(
             items=items, type_to_opener=type_to_opener, fallback=fallback
@@ -714,6 +715,7 @@ def typed_collection_open(
 
 @beartype
 def _typed_dict_open_impl(
+    *,
     items: dict[Scalar, Value],
     type_to_opener: Callable[[type[object] | ListType | DictType], str | None],
     fallback: str,
@@ -754,7 +756,7 @@ def typed_dict_open(
     """
 
     @beartype
-    def _open(items: dict[Scalar, Value]) -> str:
+    def _open(items: dict[Scalar, Value], /) -> str:
         """Delegate to module-level implementation."""
         return _typed_dict_open_impl(
             items=items, type_to_opener=type_to_opener, fallback=fallback
@@ -912,7 +914,7 @@ class TypedOpenerConfig:
         self._wide_int_type = wide_int_type
         self._beyond_i64_type = beyond_i64_type
 
-    def type_name(self, py_type: type[object]) -> str | None:
+    def type_name(self, *, py_type: type[object]) -> str | None:
         """Look up the language type name for a Python type."""
         return self._scalar_types().get(py_type)
 

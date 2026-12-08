@@ -178,7 +178,7 @@ _format_string_backslash_nul = make_backslash_string_formatter(
 
 
 @beartype
-def _format_string_multiline(value: str) -> str:
+def _format_string_multiline(value: str, /) -> str:
     r"""Format *value* as a non-interpolating Scala triple-quoted string."""
     if (
         '"""' in value
@@ -186,12 +186,12 @@ def _format_string_multiline(value: str) -> str:
         or "\0" in value
         or _TRAILING_LINE_WHITESPACE.search(string=value) is not None
     ):
-        return _format_string_backslash_nul(value=value)
+        return _format_string_backslash_nul(value)
     return f'"""{value}"""'
 
 
 @beartype
-def _scala_circe_wrap_scalar(raw_value: Value, formatted: str) -> str:
+def _scala_circe_wrap_scalar(*, raw_value: Value, formatted: str) -> str:
     """Wrap a formatted scalar literal in the matching Circe constructor.
 
     The literal already produced by the per-type formatter is the inner
@@ -221,7 +221,7 @@ def _scala_circe_wrap_scalar(raw_value: Value, formatted: str) -> str:
 
 
 @beartype
-def _scala_circe_wrap_value(raw_value: Value, formatted: str) -> str:
+def _scala_circe_wrap_value(raw_value: Value, formatted: str, /) -> str:
     """Wrap a formatted value as a Circe ``Json``; pass container
     literals through unchanged (they already render as ``Json.obj`` /
     ``Json.arr``).
@@ -233,17 +233,15 @@ def _scala_circe_wrap_value(raw_value: Value, formatted: str) -> str:
 
 @beartype
 def _scala_circe_assignment_formatter(
-    name: str,
-    value: str,
-    data: Value,
+    name: str, value: str, data: Value, /
 ) -> str:
     """Format an assignment to an existing Circe-backed binding."""
-    wrapped = _scala_circe_wrap_value(raw_value=data, formatted=value)
+    wrapped = _scala_circe_wrap_value(data, value)
     return f"{name} = {wrapped}"
 
 
 @beartype
-def _format_scala_bigint_literal(value: int) -> str:
+def _format_scala_bigint_literal(value: int, /) -> str:
     """Format a value outside signed 64-bit range as a Scala
     ``BigInt(...)`` expression.
 
@@ -254,7 +252,7 @@ def _format_scala_bigint_literal(value: int) -> str:
 
 
 @beartype
-def _format_datetime_scala(value: dt.datetime) -> str:
+def _format_datetime_scala(value: dt.datetime, /) -> str:
     """Format a datetime as a Scala ``ZonedDateTime.of(...)`` call.
 
     Preserve the instant in UTC when Java cannot represent its
@@ -348,7 +346,7 @@ def _resolve_sequence_open(
         )
 
         @beartype
-        def _null_guarded(items: list[Value]) -> str:
+        def _null_guarded(items: list[Value], /) -> str:
             """Raise if any item is null, else delegate to the typed
             opener.
             """
@@ -1103,12 +1101,13 @@ class Scala(metaclass=LanguageCls):
                 value: str,
                 data: Value,
                 modifiers: frozenset[enum.Enum],
+                /,
             ) -> str:
                 """Format a Circe-backed declaration."""
                 del modifiers
                 wrapped = _scala_circe_wrap_value(
-                    raw_value=data,
-                    formatted=value,
+                    data,
+                    value,
                 )
                 return f"{keyword} {name}: {json_type_name} = {wrapped}"
 
@@ -1169,6 +1168,7 @@ class Scala(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -1313,7 +1313,7 @@ class Scala(metaclass=LanguageCls):
         NON_KEBAB_REF_CASES
     )
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Validate Scala-specific data/format combinations."""
         if self._json_type_active:
             self._validate_circe_value_keys(data=data)
@@ -1351,6 +1351,7 @@ class Scala(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:

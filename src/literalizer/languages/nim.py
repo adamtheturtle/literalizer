@@ -94,7 +94,6 @@ from literalizer._language import (
     DatetimeFormatEnum,
     DeclarationStyleConfig,
     DictFormatConfig,
-    FileWrapperContext,
     FloatSpecialsMixin,
     FormatValueMixin,
     HeterogeneousBehavior,
@@ -113,6 +112,8 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
+    WrapInFile,
     body_preamble_from_scalars,
     default_consumable_ref_value_inhibits_consuming_form,
     default_format_call_arg_ref_identifier,
@@ -217,17 +218,17 @@ def _reject_distinct_record_list_ordered_map_values(*, data: Value) -> None:
 
 
 @beartype
-def _format_string_multiline(value: str) -> str:
+def _format_string_multiline(value: str, /) -> str:
     r"""Format *value* as a raw Nim triple-quoted string when safe."""
     if value.startswith(("\n", '"')) or value.endswith('"'):
-        return format_string_backslash_nul_hex(value=value)
+        return format_string_backslash_nul_hex(value)
     if (
         '"""' in value
         or "\x00" in value
         or "\r" in value
         or bool(_TRAILING_LINE_WHITESPACE.search(string=value))
     ):
-        return format_string_backslash_nul_hex(value=value)
+        return format_string_backslash_nul_hex(value)
     return f'"""{value}"""'
 
 
@@ -247,13 +248,13 @@ def _nim_json_value_expression(raw_value: Value, value: str, /) -> str:
 
 
 @beartype
-def _format_nim_json_call_arg(raw_value: Value, formatted: str) -> str:
+def _format_nim_json_call_arg(raw_value: Value, formatted: str, /) -> str:
     """Format a direct Nim call argument as ``JsonNode``."""
     return _nim_json_value_expression(raw_value, formatted)
 
 
 @beartype
-def _format_nim_json_assignment(name: str, value: str, data: Value) -> str:
+def _format_nim_json_assignment(name: str, value: str, data: Value, /) -> str:
     """Assign a rendered literal to a Nim ``JsonNode`` binding."""
     return f"{name} = {_nim_json_value_expression(data, value)}"
 
@@ -268,10 +269,7 @@ def _nim_json_declaration_formatter(
 
     @beartype
     def _formatter(
-        name: str,
-        value: str,
-        data: Value,
-        _modifiers: frozenset[enum.Enum],
+        name: str, value: str, data: Value, _modifiers: frozenset[enum.Enum], /
     ) -> str:
         """Format a JSON-backed declaration."""
         expr = _nim_json_value_expression(data, value)
@@ -332,6 +330,7 @@ def _make_variable_declaration(
         value: str,
         _data: Value,
         _modifiers: frozenset[enum.Enum],
+        /,
     ) -> str:
         """Delegate to module-level implementation."""
         return _apply_nim_variable_declaration(
@@ -382,7 +381,7 @@ def _make_variable_assignment(
     """Create a Nim variable assignment formatter."""
 
     @beartype
-    def _format(name: str, value: str, _data: Value) -> str:
+    def _format(name: str, value: str, _data: Value, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_nim_variable_assignment(
             name=name,
@@ -542,7 +541,7 @@ def _build_error_preamble(
 
 
 @beartype
-def _needs_json_wrap_for_field(field_type: str | None) -> bool:
+def _needs_json_wrap_for_field(*, field_type: str | None) -> bool:
     """Return whether *field_type* requires ``%*`` to convert a
     formatted scalar into the variant payload.
 
@@ -592,7 +591,7 @@ def _nim_child_shape(
 
 
 @beartype
-def _nim_container_children(item: Value) -> list[Value] | None:
+def _nim_container_children(*, item: Value) -> list[Value] | None:
     """Return the direct children of a supported container."""
     match item:
         case dict():
@@ -604,7 +603,7 @@ def _nim_container_children(item: Value) -> list[Value] | None:
 
 
 @beartype
-def _nim_literal_shape(item: Value) -> _NimLiteralShape:
+def _nim_literal_shape(*, item: Value) -> _NimLiteralShape:
     """Return the native Nim type shape inferred for *item*.
 
     Python's ``type`` alone is not enough for nested collections: two dicts
@@ -718,7 +717,7 @@ def _nim_object_variant_wrap_ids(*, data: Value) -> frozenset[int]:
     return frozenset(wrap_ids)
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _WrappedContainerKinds:
     """The recursive list and table branches needed by a variant."""
 
@@ -735,7 +734,7 @@ def _nim_wrapped_container_kinds(
     has_table = False
 
     @beartype
-    def _visit(item: Value) -> None:
+    def _visit(*, item: Value) -> None:
         """Find container branches used by wrapped children."""
         nonlocal has_list, has_table
         match item:
@@ -761,7 +760,7 @@ def _nim_wrapped_container_kinds(
 
 @beartype
 def _wrap_nim_collection(
-    raw_value: Value, formatted: str, *, variant_name: str
+    raw_value: Value, formatted: str, /, *, variant_name: str
 ) -> str:
     """Wrap a nested native collection in its recursive branch."""
     match raw_value:
@@ -793,12 +792,12 @@ def _build_object_variant_behavior(
     """OBJECT_VARIANT strategy: wrap scalars and skip scalar checks."""
 
     @beartype
-    def _compute(data: Value) -> frozenset[int]:
+    def _compute(data: Value, /) -> frozenset[int]:
         """Return container ids whose children should use ``Value``."""
         return _nim_object_variant_wrap_ids(data=data)
 
     @beartype
-    def _wrap(raw_value: Scalar, formatted: str) -> str:
+    def _wrap(raw_value: Scalar, formatted: str, /) -> str:
         """Wrap a scalar as ``{variant_name}(kind: ..., ...Val: ...)``."""
         signature = _nim_variant_for_scalar(
             value=raw_value,
@@ -1636,6 +1635,7 @@ class Nim(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -1831,7 +1831,7 @@ class Nim(metaclass=LanguageCls):
         NON_KEBAB_REF_CASES
     )
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Reject a native sequence containing only ``nil``.
 
         Nim cannot infer an element type for a top-level ``@[nil, ...]``
@@ -1886,13 +1886,11 @@ class Nim(metaclass=LanguageCls):
 
     wrap_calls_with_declarations = default_wrap_calls_with_declarations
 
-    wrap_in_file: ClassVar["staticmethod[[str, FileWrapperContext], str]"] = (
-        wrap_in_file_noop_static
-    )
+    wrap_in_file: ClassVar[WrapInFile] = wrap_in_file_noop_static
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = wrap_combined_in_file_noop_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        wrap_combined_in_file_noop_static
+    )
 
     date_format: DateFormats = DateFormats.NIM
     datetime_format: DatetimeFormats = DatetimeFormats.NIM
