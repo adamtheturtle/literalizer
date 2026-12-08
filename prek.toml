@@ -730,7 +730,7 @@ hooks = [
     entry = "uv run --group=dev no-tuple-returns",
     language = "python",
     additional_dependencies = ["uv==0.13.0"],
-    files = { glob = "src/literalizer/**" },
+    files = { glob = ["src/literalizer/**", "docs/**", "scripts/**", "tests/benchmarks/**", "tests/metadata/**", "tests/runtime/**"] },
     types_or = ["python", "pyi"],
     stages = ["pre-commit"],
     groups = ["fast"],
