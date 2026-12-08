@@ -80,7 +80,10 @@ from literalizer._formatters.type_inference import (
     record_shape_for_dict,
     single_concrete_type,
 )
-from literalizer._heterogeneous import iter_wrapped_scalars
+from literalizer._heterogeneous import (
+    WidenedMapNarrowing,
+    iter_wrapped_scalars,
+)
 from literalizer._language import (
     NO_CALL_PARAMETER_LIMIT,
     NO_HETEROGENEOUS_BEHAVIOR,
@@ -796,14 +799,6 @@ def _csharp_int_field_type(*, value: int) -> str:
     if _CSHARP_I32_MIN <= value <= _CSHARP_I32_MAX:
         return "int"
     return "long"
-
-
-@beartype
-@dataclasses.dataclass(frozen=False)
-class _CSharpWidenedMapNarrowing:
-    """Per-pass concrete value type for widened record fallback maps."""
-
-    value_type: str | None
 
 
 # Work around https://github.com/astral-sh/ty/issues/4573.
@@ -2071,9 +2066,9 @@ class CSharp(metaclass=LanguageCls):
 
     @cached_property
     @beartype
-    def _derecordized_map_narrowing(self) -> _CSharpWidenedMapNarrowing:
+    def _derecordized_map_narrowing(self) -> WidenedMapNarrowing:
         """Cache the fallback-map value type within one render pass."""
-        return _CSharpWidenedMapNarrowing(value_type=None)
+        return WidenedMapNarrowing()
 
     @cached_property
     @beartype

@@ -82,7 +82,7 @@ from literalizer._formatters.type_inference import (
     record_shape_for_dict,
     single_concrete_type,
 )
-from literalizer._heterogeneous import iter_wrapped_values
+from literalizer._heterogeneous import WidenedMapNarrowing, iter_wrapped_values
 from literalizer._json_native_document import (
     register_json_native_document_fast,
 )
@@ -646,24 +646,6 @@ def _scala_record_literal(
         closer=")",
         compact_pad="",
     )
-
-
-@beartype
-@dataclasses.dataclass(frozen=False)
-class _ScalaWidenedMapNarrowing:
-    """Per-pass cache of the widened fallback maps' narrow value type.
-
-    ``value_type`` holds the single concrete Scala type shared by every
-    scalar inside the maps the ``RECORD`` strategy widened out of the
-    record-shape mapping, or ``None`` when those scalars mix Scala
-    types and the ``Map[String, Any]`` top type is required (issue
-    #3608).  Refreshed by the strategy's ``compute_wrap_ids`` hook,
-    which the shared data checks run before any rendering; the
-    widened-map opener and the record field-type hook read the cached
-    decision within the same pass.
-    """
-
-    value_type: str | None
 
 
 @beartype
@@ -1732,9 +1714,9 @@ class Scala(metaclass=LanguageCls):
 
     @cached_property
     @beartype
-    def _derecordized_map_narrowing(self) -> _ScalaWidenedMapNarrowing:
+    def _derecordized_map_narrowing(self) -> WidenedMapNarrowing:
         """Per-pass narrow-value-type cache for widened fallback maps."""
-        return _ScalaWidenedMapNarrowing(value_type=None)
+        return WidenedMapNarrowing()
 
     @cached_property
     @beartype

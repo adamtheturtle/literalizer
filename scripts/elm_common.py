@@ -107,14 +107,15 @@ class _ReadyElmHome:
     path: Path
 
 
-@dataclasses.dataclass(kw_only=True)
 class _ElmHomeState:
     """The worker's cache lifecycle, initially unconfigured."""
 
-    home: _PendingElmHome | _ReadyElmHome | None
+    def __init__(self) -> None:
+        """Leave the worker cache unconfigured until initialization."""
+        self.home: _PendingElmHome | _ReadyElmHome | None = None
 
 
-_state = _ElmHomeState(home=None)
+_state = _ElmHomeState()
 
 
 def init_worker_elm_home(

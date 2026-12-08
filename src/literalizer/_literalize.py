@@ -299,12 +299,15 @@ class _KnownZipUsageTransform(Protocol):
 
 
 @beartype
-@dataclasses.dataclass(frozen=False)
 class _CallTransformUsage:
     """Collect usage at each actual transform invocation."""
 
-    transform: Callable[[CallContext], str]
-    uses_zipped: bool
+    __slots__ = ("transform", "uses_zipped")
+
+    def __init__(self, *, transform: Callable[[CallContext], str]) -> None:
+        """Start tracking a transform before its first invocation."""
+        self.transform = transform
+        self.uses_zipped = False
 
     def __call__(self, context: CallContext, /) -> str:
         """Retain known usage or handle opaque caller text at its boundary."""
@@ -9801,9 +9804,7 @@ def literalize_call_parsed(
     transform_usage = None
     rendering_transform = call_transform
     if call_transform is not None:
-        transform_usage = _CallTransformUsage(
-            transform=call_transform, uses_zipped=False
-        )
+        transform_usage = _CallTransformUsage(transform=call_transform)
         rendering_transform = transform_usage
 
     result = _render_parsed_call(

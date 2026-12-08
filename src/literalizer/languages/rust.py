@@ -71,6 +71,7 @@ from literalizer._formatters.type_inference import (
     unify_record_shapes,
 )
 from literalizer._heterogeneous import (
+    WidenedMapNarrowing,
     collect_heterogeneous_container_ids,
     collect_sibling_map_wrap_ids,
     iter_wrapped_scalars,
@@ -1807,23 +1808,6 @@ def _raise_for_derecordized_map_container_values(
 
 
 @beartype
-@dataclasses.dataclass(frozen=False)
-class _RustWidenedMapNarrowing:
-    """Per-pass cache of the widened fallback maps' narrow value type.
-
-    ``value_type`` holds the single concrete Rust type shared by every
-    scalar inside the maps the ``RECORD`` strategy widened out of the
-    record-shape mapping, or ``None`` when those scalars mix Rust types
-    and the value enum is required (issue #3608).  Refreshed by the
-    strategy's ``compute_wrap_ids`` hook, which the shared data checks
-    run before any rendering; the scalar wrapper reads the cached
-    decision within the same pass.
-    """
-
-    value_type: str | None
-
-
-@beartype
 def _rust_narrow_derecordized_map_value_type(
     *,
     data: Value,
@@ -1864,7 +1848,7 @@ def _rust_narrow_derecordized_map_value_type(
 def _rust_record_wrap_ids_hook(
     *,
     params: _StrategyParams,
-    narrowing: _RustWidenedMapNarrowing,
+    narrowing: WidenedMapNarrowing,
 ) -> Callable[[Value], frozenset[int]]:
     """Return the ``RECORD`` strategy's ``compute_wrap_ids`` hook.
 
@@ -1898,7 +1882,7 @@ def _rust_record_wrap_ids_hook(
 def _rust_narrowing_scalar_wrapper(
     *,
     params: _StrategyParams,
-    narrowing: _RustWidenedMapNarrowing,
+    narrowing: WidenedMapNarrowing,
 ) -> Callable[[Scalar, str], str]:
     """Return the ``RECORD`` strategy's widened-map scalar wrapper.
 
@@ -2708,7 +2692,7 @@ def _record_behavior_impl(
             compact_pad=" ",
         )
 
-    narrowing = _RustWidenedMapNarrowing(value_type=None)
+    narrowing = WidenedMapNarrowing()
 
     return HeterogeneousBehavior(
         skip_scalar_checks=False,
