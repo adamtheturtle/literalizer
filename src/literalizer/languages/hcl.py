@@ -125,7 +125,7 @@ _HCL_STRING_TRANSITIONS = {
 
 
 @beartype
-@dataclasses.dataclass
+@dataclasses.dataclass(frozen=False)
 class _HclScanState:
     """Track the lexical context and bracket depth across HCL lines."""
 

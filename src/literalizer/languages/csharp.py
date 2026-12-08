@@ -799,7 +799,7 @@ def _csharp_int_field_type(*, value: int) -> str:
 
 
 @beartype
-@dataclasses.dataclass
+@dataclasses.dataclass(frozen=False)
 class _CSharpWidenedMapNarrowing:
     """Per-pass concrete value type for widened record fallback maps."""
 

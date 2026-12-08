@@ -299,7 +299,7 @@ class _KnownZipUsageTransform(Protocol):
 
 
 @beartype
-@dataclasses.dataclass
+@dataclasses.dataclass(frozen=False)
 class _CallTransformUsage:
     """Collect usage at each actual transform invocation."""
 

@@ -809,3 +809,10 @@ definition_paths = [ "src", "tests", "conftest.py" ]
 # Generated Python programs are checked by their native golden runners.
 extend_exclude = [ "/tests/integration/cases/*/goldens/" ]
 force_exclude = true
+
+[tool.fixit]
+disable = [ "fixit.rules" ]
+enable = [
+    "fixit.rules:NoNamedTuple",
+    "fixit.rules.extra:ExplicitFrozenDataclass",
+]

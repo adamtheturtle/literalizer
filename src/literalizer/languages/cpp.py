@@ -2103,7 +2103,7 @@ _CPP_RECORD_MAP_TYPE = f"std::map<std::string, {_CPP_RECORD_MAP_VALUE}>"
 
 
 @beartype
-@dataclasses.dataclass
+@dataclasses.dataclass(frozen=False)
 class _CppWidenedMapNarrowing:
     """Per-pass cache of the widened fallback maps' narrow value type.
 

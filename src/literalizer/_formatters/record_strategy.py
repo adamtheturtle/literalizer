@@ -973,7 +973,7 @@ def _record_name_for_value(
     return None
 
 
-@dataclasses.dataclass(slots=True, kw_only=True)
+@dataclasses.dataclass(frozen=False, slots=True, kw_only=True)
 class _RecordStrategyState:
     """Mutable caches and callbacks owned by one record strategy.
 
