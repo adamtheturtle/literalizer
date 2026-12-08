@@ -136,7 +136,7 @@ class _HclScanState:
     def advance(self, *, line: str) -> "_HclScanState":
         """Return the state after scanning a line."""
         depth = self.depth
-        mode = self.mode
+        mode: _HclScanMode = self.mode
         index = 0
         while index < len(line):
             char = line[index]
