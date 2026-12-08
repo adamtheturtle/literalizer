@@ -4249,6 +4249,7 @@ def _wrap_combined_in_file_noop(
     )
 
 
+@runtime_checkable
 class WrapInFile(typing.Protocol):
     """The signature of a shared static file wrapper."""
 
@@ -4257,6 +4258,7 @@ class WrapInFile(typing.Protocol):
         ...
 
 
+@runtime_checkable
 class WrapCombinedInFile(typing.Protocol):
     """The signature of a shared static wrapper for combined forms."""
 
