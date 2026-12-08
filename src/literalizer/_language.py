@@ -4265,7 +4265,9 @@ class WrapCombinedInFile(typing.Protocol):
     def __call__(
         self, *, declaration: str, assignment: str, context: FileWrapperContext
     ) -> str:
-        """Wrap a declaration and assignment in the configured file context."""
+        """Wrap a declaration and assignment in the configured file
+        context.
+        """
         ...
 
 
