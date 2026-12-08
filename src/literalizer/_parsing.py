@@ -926,6 +926,18 @@ def _yaml_event_anchor(*, event: _AnchoredYamlEvent) -> str:
 
 
 @beartype
+def _close_yaml_collection(
+    *,
+    open_collections: list[_YamlAnchorBinding | None],
+    open_anchors: dict[str, _YamlAnchorBinding],
+) -> None:
+    """Close the current collection without removing a newer binding."""
+    closing = open_collections.pop()
+    if closing is not None and open_anchors.get(closing.anchor) is closing:
+        del open_anchors[closing.anchor]
+
+
+@beartype
 def _self_referential_alias(*, source: str) -> str | None:
     """Return the anchor of an alias written inside the node it names.
 
@@ -947,19 +959,17 @@ def _self_referential_alias(*, source: str) -> str | None:
                         open_anchors[anchor] = binding
                     open_collections.append(binding)
                 case CollectionEndEvent():
-                    closing = open_collections.pop()
-                    if (
-                        closing is not None
-                        and open_anchors.get(closing.anchor) is closing
-                    ):
-                        del open_anchors[closing.anchor]
+                    _close_yaml_collection(
+                        open_collections=open_collections,
+                        open_anchors=open_anchors,
+                    )
                 case ScalarEvent():
                     anchor = _yaml_event_anchor(event=event)
                     _ = open_anchors.pop(anchor, None)
-                case AliasEvent():
-                    alias = _yaml_event_anchor(event=event)
-                    if alias in open_anchors:
-                        return alias
+                case AliasEvent() if (
+                    alias := _yaml_event_anchor(event=event)
+                ) in open_anchors:
+                    return alias
                 case _:
                     pass
     except (YAMLError, ValueError, IndexError, AttributeError):
