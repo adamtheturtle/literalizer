@@ -763,3 +763,19 @@ hooks = [
     groups = ["docs"],
   },
 ]
+
+[[repos]]
+repo = "local"
+hooks = [
+  {
+    id = "fixit",
+    name = "Check Python code with Fixit",
+    entry = "fixit lint src",
+    language = "python",
+    pass_filenames = false,
+    additional_dependencies = ["fixit==2.2.1"],
+    stages = ["pre-commit"],
+    files = { glob = ["src/**", "pyproject.toml", "prek.toml"] },
+    groups = ["fast"],
+  },
+]

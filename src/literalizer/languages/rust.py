@@ -1807,7 +1807,7 @@ def _raise_for_derecordized_map_container_values(
 
 
 @beartype
-@dataclasses.dataclass
+@dataclasses.dataclass(frozen=False)
 class _RustWidenedMapNarrowing:
     """Per-pass cache of the widened fallback maps' narrow value type.
 

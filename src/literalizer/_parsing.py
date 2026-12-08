@@ -917,7 +917,7 @@ class _YamlAnchorState(enum.Enum):
 
 
 @beartype
-@dataclasses.dataclass
+@dataclasses.dataclass(frozen=False)
 class _YamlAnchorBinding:
     """One binding of an anchor name, which may be shadowed."""
 
