@@ -973,9 +973,9 @@ def _record_name_for_value(
     return None
 
 
-@dataclasses.dataclass(frozen=False, slots=True, kw_only=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _RecordStrategyState:
-    """Mutable caches and callbacks owned by one record strategy.
+    """Caches and callbacks owned by one record strategy.
 
     These methods replace closures created inside the runtime-checked
     :func:`build_record_strategy` boundary.  Like those closures, the methods
