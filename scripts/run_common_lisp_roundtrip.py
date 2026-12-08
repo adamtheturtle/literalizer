@@ -60,7 +60,7 @@ _HEADER = """\
 """
 
 
-def _cl_string(text: str) -> str:
+def _cl_string(*, text: str) -> str:
     """Return a Common Lisp string literal whose value is *text*."""
     escaped = text.replace("\\", "\\\\").replace('"', '\\"')
     return f'"{escaped}"'
@@ -108,7 +108,7 @@ def _build(*, value: JsonValue, path_expr: str) -> str:
     return "'cl:null"
 
 
-def _build_program(json_text: str) -> str:
+def _build_program(*, json_text: str) -> str:
     """Return a runnable Common Lisp program literalized from
     *json_text*.
     """

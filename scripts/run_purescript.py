@@ -111,7 +111,10 @@ def run_fixtures(
 
 @click.command()
 @click.argument("filenames", nargs=-1)
-def main(filenames: tuple[str, ...]) -> None:
+def main(
+    *,
+    filenames: tuple[str, ...],
+) -> None:
     """Run each PureScript golden file end-to-end."""
     purs_path = shutil.which(cmd="purs")
     if purs_path is None or purs_path == "":

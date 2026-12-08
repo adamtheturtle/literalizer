@@ -32,7 +32,7 @@ _LABEL = "Julia"
 _EXCLUDED_KEYS = ("biginteger",)
 
 
-def _build_program(json_text: str) -> str:
+def _build_program(*, json_text: str) -> str:
     """Return a runnable Julia program literalized from *json_text*."""
     result = roundtrip_common.literalize_new_variable(
         language=Julia(),

@@ -13,7 +13,10 @@ from tests.integration.list_fixtures import fixture_paths
 
 @click.command()
 @click.argument("version", type=click.Choice(choices=("v0_12",)))
-def main(version: str) -> None:
+def main(
+    *,
+    version: str,
+) -> None:
     """Compile and execute every fixture for VERSION in a single batch."""
     compiler = shutil.which(cmd="zig")
     if compiler is None:

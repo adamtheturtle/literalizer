@@ -131,7 +131,7 @@ def _to_json(*, declaration: str) -> str:
     return f"\nfun toJson v =\n  case v of\n    {body}\n"
 
 
-def _build_program(json_text: str) -> str:
+def _build_program(*, json_text: str) -> str:
     """Return a runnable SML program literalized from *json_text*."""
     trimmed_json = roundtrip_common.trim_keys(
         json_text=json_text,

@@ -111,7 +111,7 @@ _HELPERS = r"""  function automatic string format_real(input real x);
   endfunction"""
 
 
-def _sv_string_literal(text: str) -> str:
+def _sv_string_literal(*, text: str) -> str:
     """Return *text* as a double-quoted SystemVerilog string literal."""
     escaped = text.replace("\\", "\\\\").replace('"', '\\"')
     return f'"{escaped}"'

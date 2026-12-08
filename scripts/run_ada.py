@@ -76,7 +76,7 @@ def check_fixture(*, fixture: Path, gnatmake_path: str) -> bool:
 
 @click.command()
 @click.argument("filename")
-def main(filename: str) -> None:
+def main(*, filename: str) -> None:
     """Compile and run the given Ada golden file."""
     gnatmake_path = shutil.which(cmd="gnatmake")
     if gnatmake_path is None or gnatmake_path == "":

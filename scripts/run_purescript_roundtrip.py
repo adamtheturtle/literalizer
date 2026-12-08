@@ -133,7 +133,7 @@ _NODE_DRIVER = (
 )
 
 
-def _build_check(json_text: str) -> str:
+def _build_check(*, json_text: str) -> str:
     """Return a runnable PureScript ``Check`` module from *json_text*."""
     trimmed_json = roundtrip_common.trim_keys(
         json_text=json_text,

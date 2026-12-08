@@ -66,7 +66,7 @@ def check_fixture(*, fixture: Path, v_path: str) -> bool:
 
 @click.command()
 @click.argument("filename")
-def main(filename: str) -> None:
+def main(*, filename: str) -> None:
     """Check syntax of the given V golden file."""
     v_path = shutil.which(cmd="v")
     if v_path is None or v_path == "":

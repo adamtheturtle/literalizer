@@ -25,7 +25,7 @@ _VAR_NAME = "myData"
 _LABEL = "Java"
 
 
-def _build_main(json_text: str) -> str:
+def _build_main(*, json_text: str) -> str:
     """Return a runnable ``Main`` program literalized from *json_text*."""
     result = roundtrip_common.literalize_new_variable(
         language=Java(),

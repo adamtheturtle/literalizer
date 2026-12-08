@@ -92,7 +92,7 @@ def prime_elm_home(*, elm_path: str, elm_home: Path) -> None:
             raise RuntimeError(msg)
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class _PendingElmHome:
     """Configuration for the worker's first cache copy."""
 
@@ -100,14 +100,14 @@ class _PendingElmHome:
     workers_root: Path
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class _ReadyElmHome:
     """The private cache the worker uses for subsequent commands."""
 
     path: Path
 
 
-@dataclasses.dataclass
+@dataclasses.dataclass(kw_only=True)
 class _ElmHomeState:
     """The worker's cache lifecycle, initially unconfigured."""
 
@@ -117,7 +117,9 @@ class _ElmHomeState:
 _state = _ElmHomeState(home=None)
 
 
-def init_worker_elm_home(primed_elm_home: str, worker_homes_root: str) -> None:
+def init_worker_elm_home(
+    primed_elm_home: str, worker_homes_root: str, /
+) -> None:
     """``ProcessPoolExecutor`` initializer that records the primed
     ELM_HOME and the parent directory under which each worker's
     private ELM_HOME copy is created by ``worker_elm_home``.
@@ -169,7 +171,9 @@ _ELM_TRANSIENT_MVAR_MARKER = "thread blocked indefinitely in an MVar operation"
 _ELM_TRANSIENT_NETWORK_MARKER = "ConnectionTimeout"
 
 
-def _is_elm_transient_error(result: subprocess.CompletedProcess[str]) -> bool:
+def _is_elm_transient_error(
+    result: subprocess.CompletedProcess[str], /
+) -> bool:
     """Return True if ``elm make`` failed with a transient cache or
     dependency-download error.
     """
@@ -211,7 +215,7 @@ def run_elm_make(
         wait=wait_incrementing(start=0.5, increment=0.5),
         # Transient failures can leave a corrupt cache on disk. Clear it
         # before each retry so the compiler does not re-read that cache.
-        before_sleep=lambda _retry_state: shutil.rmtree(
+        before_sleep=lambda _retry_state, /: shutil.rmtree(
             path=Path(cwd) / "elm-stuff",
             ignore_errors=True,
         ),

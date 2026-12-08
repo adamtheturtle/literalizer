@@ -29,7 +29,7 @@ _LABEL = "Zig"
 _EXCLUDED_KEYS = ("biginteger",)
 
 
-def _build_program(json_text: str) -> str:
+def _build_program(*, json_text: str) -> str:
     """Return a runnable Zig program literalized from *json_text*."""
     trimmed_json = roundtrip_common.trim_keys(
         json_text=json_text,

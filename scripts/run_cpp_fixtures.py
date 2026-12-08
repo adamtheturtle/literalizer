@@ -30,7 +30,7 @@ def _check(*, stage: str, fixture: Path) -> None:
 @click.option(
     "--shards", type=click.IntRange(min=1), default=1, show_default=True
 )
-def main(stage: str, *, shard: int, shards: int) -> None:
+def main(*, stage: str, shard: int, shards: int) -> None:
     """Run one C++ validation STAGE over all fixtures or one shard."""
     if shard >= shards:
         raise click.UsageError(

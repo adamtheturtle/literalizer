@@ -77,6 +77,7 @@ _SKIP_SUFFIXES = (
 
 def _run_fixture(
     filename: str,
+    /,
     *,
     elm_path: str,
     node_path: str,
@@ -193,7 +194,10 @@ def run_files(*, filenames: tuple[str, ...]) -> bool:
 
 @click.command()
 @click.argument("filenames", nargs=-1)
-def main(filenames: tuple[str, ...]) -> None:
+def main(
+    *,
+    filenames: tuple[str, ...],
+) -> None:
     """Run each Elm golden file end-to-end."""
     if not run_files(filenames=filenames):
         sys.exit(1)

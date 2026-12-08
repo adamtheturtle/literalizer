@@ -32,7 +32,7 @@ _LABEL = "Rust"
 _EXCLUDED_KEYS = ("biginteger",)
 
 
-def _build_program(json_text: str) -> str:
+def _build_program(*, json_text: str) -> str:
     """Return a runnable Rust program literalized from *json_text*."""
     trimmed_json = roundtrip_common.trim_keys(
         json_text=json_text,
@@ -60,7 +60,11 @@ def _build_program(json_text: str) -> str:
 @click.command()
 @click.argument("deps_dir")
 @click.argument("serde_json_rlib")
-def main(deps_dir: str, serde_json_rlib: str) -> None:
+def main(
+    *,
+    deps_dir: str,
+    serde_json_rlib: str,
+) -> None:
     """Round-trip the shared document through the Rust backend."""
     json_text = roundtrip_common.input_for_capabilities(
         capabilities=Rust.variant_metadata.round_trip_capabilities,

@@ -32,7 +32,7 @@ _LABEL = "Objective-C"
 _EXCLUDED_KEYS = ("biginteger",)
 
 
-def _build_program(json_text: str) -> str:
+def _build_program(*, json_text: str) -> str:
     """Return a runnable Objective-C program literalized from
     *json_text*.
     """

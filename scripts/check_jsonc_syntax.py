@@ -26,7 +26,7 @@ def check_files(*, filenames: tuple[str, ...]) -> bool:
 
 @click.command()
 @click.argument("filenames", nargs=-1)
-def main(filenames: tuple[str, ...]) -> None:
+def main(*, filenames: tuple[str, ...]) -> None:
     """Report syntax errors in the given JSONC files."""
     if not check_files(filenames=filenames):
         sys.exit(1)

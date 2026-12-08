@@ -40,7 +40,7 @@ _LABEL = "Norg"
 _CONTENT_NODE_TYPE = "ranged_verbatim_tag_content"
 
 
-def _build_document(json_text: str) -> str:
+def _build_document(*, json_text: str) -> str:
     """Return a Norg document literalized from *json_text*."""
     result = literalize(
         source=json_text,
@@ -54,7 +54,7 @@ def _build_document(json_text: str) -> str:
     return f"{result.code}\n"
 
 
-def _load_norg_language(library_path: str) -> Language:
+def _load_norg_language(*, library_path: str) -> Language:
     """Load the compiled ``tree-sitter-norg`` grammar at *library_path*.
 
     The ``tree-sitter`` binding expects the grammar pointer wrapped in a
@@ -76,7 +76,7 @@ def _load_norg_language(library_path: str) -> Language:
     return Language(capsule)
 
 
-def _extract_code_block(document: str, language: Language) -> str:
+def _extract_code_block(*, document: str, language: Language) -> str:
     """Return the text of *document*'s single ``@code`` verbatim block."""
     parser = Parser(language=language)
     tree = parser.parse(document.encode(encoding="utf-8"))

@@ -805,7 +805,6 @@ forbidden_modules = [
 
 [tool.strict_kwargs]
 select = [ "ALL" ]
-definition_paths = [ "src", "tests", "conftest.py" ]
 # Generated Python programs are checked by their native golden runners.
 extend_exclude = [ "/tests/integration/cases/*/goldens/" ]
 force_exclude = true
