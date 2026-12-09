@@ -943,19 +943,19 @@ class Perl(metaclass=LanguageCls):
     special_float_preamble: ClassVar[tuple[str, ...]] = ()
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def format_sequence_entry(self) -> Callable[[Value, str], str]:
         """Format a sequence entry."""
         return passthrough_sequence_entry
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def format_set_entry(self) -> Callable[[Value, str], str]:
         """Format a set entry."""
         return passthrough_set_entry
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def data_dependent_preamble(self) -> Callable[[Value], tuple[str, ...]]:
         """Return data-dependent preamble lines.
 
@@ -995,7 +995,7 @@ class Perl(metaclass=LanguageCls):
         return _composed
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def heterogeneous_behavior(self) -> HeterogeneousBehavior:
         """Return the heterogeneous-behavior config."""
         return self.heterogeneous_strategy.value
@@ -1007,7 +1007,7 @@ class Perl(metaclass=LanguageCls):
     )
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def format_call_stub(
         self,
     ) -> Callable[
@@ -1022,7 +1022,7 @@ class Perl(metaclass=LanguageCls):
     format_call_target = default_format_call_target
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def format_call_ref_identifier(
         self,
     ) -> Callable[[str, Value | None], str]:
@@ -1042,25 +1042,25 @@ class Perl(metaclass=LanguageCls):
     )
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def sequence_format_config(self) -> SequenceFormatConfig:
         """Configuration for the chosen sequence format."""
         return self.sequence_format.value
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def set_format_config(self) -> SetFormatConfig:
         """Configuration for the chosen set format."""
         return self.set_format.value
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def sequence_open(self) -> Callable[[list[Value]], str]:
         """Callable that returns the opening delimiter for a sequence."""
         return self.sequence_format.value.sequence_open
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def dict_format_config(self) -> DictFormatConfig:
         """Configuration for dict formatting."""
         return DictFormatConfig(
@@ -1078,43 +1078,43 @@ class Perl(metaclass=LanguageCls):
         )
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def trailing_comma_config(self) -> TrailingCommaConfig:
         """Configuration for trailing-comma behavior."""
         return self.trailing_comma.value
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def format_bytes(self) -> Callable[[bytes], str]:
         """Callable that formats a bytes value as a string literal."""
         return self.bytes_format
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def format_date(self) -> Callable[[dt.date], str]:
         """Callable that formats a date as a string literal."""
         return self.date_format
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def format_datetime(self) -> Callable[[dt.datetime], str]:
         """Callable that formats a datetime as a string literal."""
         return self.datetime_format
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def format_time(self) -> Callable[[dt.time], str]:
         """Callable that formats a time as a string literal."""
         return format_time_iso
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def format_string(self) -> Callable[[str], str]:
         """Callable that formats a string value as a quoted literal."""
         return self.string_format
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def format_float(self) -> Callable[[float], str]:
         """Callable that formats a float value as a literal."""
         formatter = self.float_format
@@ -1134,7 +1134,7 @@ class Perl(metaclass=LanguageCls):
         return format_numeric_float
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def format_integer(self) -> Callable[[int], str]:
         """Callable that formats an int value as a literal."""
         base = self.integer_format.get_formatter(
@@ -1152,13 +1152,13 @@ class Perl(metaclass=LanguageCls):
                 return base
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def comment_config(self) -> CommentConfig:
         """Configuration for the language's comment syntax."""
         return self.comment_format.value
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def ordered_map_format_config(self) -> OrderedMapFormatConfig:
         """Configuration for ordered-map formatting."""
         return OrderedMapFormatConfig(
@@ -1168,7 +1168,7 @@ class Perl(metaclass=LanguageCls):
         )
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def format_ordered_map_entry(self) -> Callable[[str, Value, str], str]:
         """Callable that formats one ordered-map entry."""
         return dict_entry_with_separator(
@@ -1177,7 +1177,7 @@ class Perl(metaclass=LanguageCls):
         )
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def format_variable_declaration(
         self,
     ) -> Callable[[str, str, Value, frozenset[enum.Enum]], str]:
@@ -1189,7 +1189,7 @@ class Perl(metaclass=LanguageCls):
     call_assignment_declares_binding = False
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def format_variable_assignment(
         self,
     ) -> Callable[[str, str, Value], str]:
@@ -1197,19 +1197,19 @@ class Perl(metaclass=LanguageCls):
         return variable_formatter(template="${name} = {value};")
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def true_literal(self) -> str:
         """Perl literal representing :data:`True`."""
         return self.bool_format.value.true_literal
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def false_literal(self) -> str:
         """Perl literal representing :data:`False`."""
         return self.bool_format.value.false_literal
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def scalar_preamble(self) -> dict[type[object], tuple[str, ...]]:
         """Per-instance scalar preamble computed from date/datetime/bool
         format.
@@ -1226,13 +1226,13 @@ class Perl(metaclass=LanguageCls):
         )
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def scalar_body_preamble(self) -> dict[type[object], tuple[str, ...]]:
         """Per-instance scalar body preamble (Perl needs none)."""
         return {}
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def compute_body_preamble(
         self,
     ) -> Callable[[frozenset[type[object]], Value], tuple[str, ...]]:
@@ -1243,7 +1243,7 @@ class Perl(metaclass=LanguageCls):
         )
 
     @cached_property
-    @beartype
+    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def call_style_config(self) -> CallStyle:
         """Configuration for the chosen call style."""
         return self.call_style.value
