@@ -138,6 +138,9 @@ jobs:
       - name: Build the wheel
         run: uv build --wheel --out-dir dist
 
+      - name: Check the PyPI description
+        run: uvx twine@7.0.0 check --strict dist/*.whl
+
       - name: Upload the wheel
         uses: actions/upload-artifact@v7
         with:
