@@ -638,7 +638,7 @@ def build(work: Path, output: Path, /) -> None:
 @click.option(
     "--output-directory", type=click.Path(path_type=Path), required=True
 )
-def main(work_directory: Path, output_directory: Path) -> None:
+def main(*, work_directory: Path, output_directory: Path) -> None:
     """Build inside job-owned directories, leaving system tools alone."""
     work = work_directory.resolve()
     work.mkdir(parents=True, exist_ok=True)

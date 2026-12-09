@@ -144,7 +144,7 @@ def _reject_nested_gleam_tuples(data: Value, /) -> None:
 
 
 @beartype
-def _gleam_signed_base_impl(value: int, base: Callable[[int], str]) -> str:
+def _gleam_signed_base_impl(*, value: int, base: Callable[[int], str]) -> str:
     """Group a negative base literal for Gleam's unary minus."""
     if value < 0:
         return f"-{{{base(abs(value))}}}"
@@ -185,7 +185,7 @@ def _gleam_native_field_identifier(key: str, /) -> str:
 
 @beartype
 def _validate_gleam_native_record(
-    data: Value, *, reserved_fields: frozenset[str]
+    *, data: Value, reserved_fields: frozenset[str]
 ) -> None:
     """Reject values that lack a concrete Gleam record representation."""
     if isinstance(data, OrderedMap):
@@ -225,12 +225,13 @@ def _reject_gleam_native_call_arg(_value: Value, /) -> None:
 
 @beartype
 def _gleam_signed_base(
+    *,
     base: Callable[[int], str],
 ) -> Callable[[int], str]:
     """Build a Gleam-safe signed base formatter."""
 
     @beartype
-    def _format(value: int) -> str:
+    def _format(value: int, /) -> str:
         """Format using *base* with a valid negative expression."""
         return _gleam_signed_base_impl(value=value, base=base)
 
@@ -238,13 +239,14 @@ def _gleam_signed_base(
 
 
 @beartype
-def _apply_gleam_str_wrapped_date(value: dt.date, prefix: str) -> str:
+def _apply_gleam_str_wrapped_date(*, value: dt.date, prefix: str) -> str:
     """Format a date as a Gleam string via ISO 8601."""
-    return f"{prefix}Str({format_date_iso(value=value)})"
+    return f"{prefix}Str({format_date_iso(value)})"
 
 
 @beartype
 def _build_gleam_date_iso(
+    *,
     prefix: str,
 ) -> Callable[[dt.date], str]:
     """Build a date formatter that produces ``{prefix}Str``
@@ -252,7 +254,7 @@ def _build_gleam_date_iso(
     """
 
     @beartype
-    def _format(value: dt.date) -> str:
+    def _format(value: dt.date, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_gleam_str_wrapped_date(value=value, prefix=prefix)
 
@@ -260,13 +262,14 @@ def _build_gleam_date_iso(
 
 
 @beartype
-def _apply_gleam_str_wrapped_time(value: dt.time, prefix: str) -> str:
+def _apply_gleam_str_wrapped_time(*, value: dt.time, prefix: str) -> str:
     """Format a time as a Gleam string via ISO 8601."""
-    return f"{prefix}Str({format_time_iso(value=value)})"
+    return f"{prefix}Str({format_time_iso(value)})"
 
 
 @beartype
 def _build_gleam_time_iso(
+    *,
     prefix: str,
 ) -> Callable[[dt.time], str]:
     """Build a time formatter that produces ``{prefix}Str``
@@ -274,7 +277,7 @@ def _build_gleam_time_iso(
     """
 
     @beartype
-    def _format(value: dt.time) -> str:
+    def _format(value: dt.time, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_gleam_str_wrapped_time(value=value, prefix=prefix)
 
@@ -282,13 +285,16 @@ def _build_gleam_time_iso(
 
 
 @beartype
-def _apply_gleam_str_wrapped_datetime(value: dt.datetime, prefix: str) -> str:
+def _apply_gleam_str_wrapped_datetime(
+    *, value: dt.datetime, prefix: str
+) -> str:
     """Format a datetime as a Gleam string via ISO 8601."""
-    return f"{prefix}Str({format_datetime_iso(value=value)})"
+    return f"{prefix}Str({format_datetime_iso(value)})"
 
 
 @beartype
 def _build_gleam_datetime_iso(
+    *,
     prefix: str,
 ) -> Callable[[dt.datetime], str]:
     """Build a datetime formatter that produces ``{prefix}Str``
@@ -296,7 +302,7 @@ def _build_gleam_datetime_iso(
     """
 
     @beartype
-    def _format(value: dt.datetime) -> str:
+    def _format(value: dt.datetime, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_gleam_str_wrapped_datetime(value=value, prefix=prefix)
 
@@ -305,6 +311,7 @@ def _build_gleam_datetime_iso(
 
 @beartype
 def _build_gleam_datetime_epoch(
+    *,
     prefix: str,
 ) -> Callable[[dt.datetime], str]:
     """Build a datetime formatter that produces ``{prefix}Int`` from
@@ -316,21 +323,19 @@ def _build_gleam_datetime_epoch(
 
 
 @beartype
-def _apply_gleam_bytes_hex(value: bytes, prefix: str) -> str:
+def _apply_gleam_bytes_hex(*, value: bytes, prefix: str) -> str:
     """Format bytes as a Gleam hex string."""
-    return f"{prefix}Str({format_bytes_hex(value=value)})"
+    return f"{prefix}Str({format_bytes_hex(value)})"
 
 
 @beartype
-def _build_gleam_bytes_hex(
-    prefix: str,
-) -> Callable[[bytes], str]:
+def _build_gleam_bytes_hex(prefix: str, /) -> Callable[[bytes], str]:
     """Build a bytes formatter that produces ``{prefix}Str`` hex
     constructors.
     """
 
     @beartype
-    def _format(value: bytes) -> str:
+    def _format(value: bytes, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_gleam_bytes_hex(value=value, prefix=prefix)
 
@@ -338,21 +343,19 @@ def _build_gleam_bytes_hex(
 
 
 @beartype
-def _apply_gleam_bytes_base64(value: bytes, prefix: str) -> str:
+def _apply_gleam_bytes_base64(*, value: bytes, prefix: str) -> str:
     """Format bytes as a Gleam base64 string."""
-    return f"{prefix}Str({format_bytes_base64(value=value)})"
+    return f"{prefix}Str({format_bytes_base64(value)})"
 
 
 @beartype
-def _build_gleam_bytes_base64(
-    prefix: str,
-) -> Callable[[bytes], str]:
+def _build_gleam_bytes_base64(prefix: str, /) -> Callable[[bytes], str]:
     """Build a bytes formatter that produces ``{prefix}Str`` base64
     constructors.
     """
 
     @beartype
-    def _format(value: bytes) -> str:
+    def _format(value: bytes, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_gleam_bytes_base64(value=value, prefix=prefix)
 
@@ -360,7 +363,7 @@ def _build_gleam_bytes_base64(
 
 
 @beartype
-def _format_gleam_raw_string(value: str) -> str:
+def _format_gleam_raw_string(value: str, /) -> str:
     """Avoid code points that Erlang rejects in Gleam's generated
     source.
     """
@@ -376,11 +379,11 @@ def _format_gleam_raw_string(value: str) -> str:
             f"bit_array.to_string(<<{byte_values}>>) "
             "decoded }"
         )
-    return format_string_backslash_nul_braced_unicode(value=value)
+    return format_string_backslash_nul_braced_unicode(value)
 
 
 @beartype
-def _gleam_needs_bit_array(data: Value) -> bool:
+def _gleam_needs_bit_array(*, data: Value) -> bool:
     """Find strings requiring the UTF-8 decoder, including mapping
     keys.
     """
@@ -402,14 +405,15 @@ def _gleam_needs_bit_array(data: Value) -> bool:
 
 
 @beartype
-def _apply_gleam_string(value: str, prefix: str) -> str:
+def _apply_gleam_string(*, value: str, prefix: str) -> str:
     """Format a string with a constructor prefix."""
-    escaped = _format_gleam_raw_string(value=value)
+    escaped = _format_gleam_raw_string(value)
     return f"{prefix}Str({escaped})"
 
 
 @beartype
 def _build_gleam_str_formatter(
+    *,
     prefix: str,
 ) -> Callable[[str], str]:
     """Build a string formatter that produces ``{prefix}Str``
@@ -417,7 +421,7 @@ def _build_gleam_str_formatter(
     """
 
     @beartype
-    def _format(value: str) -> str:
+    def _format(value: str, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_gleam_string(value=value, prefix=prefix)
 
@@ -426,7 +430,7 @@ def _build_gleam_str_formatter(
 
 @beartype
 def _apply_gleam_integer_wrapped(
-    value: int, prefix: str, base: Callable[[int], str]
+    *, value: int, prefix: str, base: Callable[[int], str]
 ) -> str:
     """Format an integer with a ``{prefix}Int`` constructor."""
     return f"{prefix}Int({base(value)})"
@@ -434,6 +438,7 @@ def _apply_gleam_integer_wrapped(
 
 @beartype
 def _build_gleam_integer_wrapper(
+    *,
     prefix: str,
     base: Callable[[int], str],
 ) -> Callable[[int], str]:
@@ -442,7 +447,7 @@ def _build_gleam_integer_wrapper(
     """
 
     @beartype
-    def _format(value: int) -> str:
+    def _format(value: int, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_gleam_integer_wrapped(
             value=value, prefix=prefix, base=base
@@ -453,7 +458,7 @@ def _build_gleam_integer_wrapper(
 
 @beartype
 def _apply_gleam_float_wrapped(
-    value: float, prefix: str, inner: Callable[[float], str]
+    *, value: float, prefix: str, inner: Callable[[float], str]
 ) -> str:
     """Format a float with a ``{prefix}Float`` constructor."""
     return f"{prefix}Float({inner(value)})"
@@ -461,6 +466,7 @@ def _apply_gleam_float_wrapped(
 
 @beartype
 def _build_gleam_float_wrapper(
+    *,
     prefix: str,
     inner: Callable[[float], str],
 ) -> Callable[[float], str]:
@@ -469,7 +475,7 @@ def _build_gleam_float_wrapper(
     """
 
     @beartype
-    def _format(value: float) -> str:
+    def _format(value: float, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_gleam_float_wrapped(
             value=value, prefix=prefix, inner=inner
@@ -480,7 +486,7 @@ def _build_gleam_float_wrapper(
 
 @beartype
 def _gleam_dict_entry(
-    key: str, _raw_value: Value, formatted_value: str
+    key: str, _raw_value: Value, formatted_value: str, /
 ) -> str:
     """Format an entry whose key already has dictionary-key syntax."""
     return f"#({key}, {formatted_value})"
@@ -489,8 +495,8 @@ def _gleam_dict_entry(
 # Backward-compatible module-level aliases used by the Enum members.
 _format_gleam_date_iso = _build_gleam_date_iso(prefix="G")
 _format_gleam_datetime_iso = _build_gleam_datetime_iso(prefix="G")
-_format_gleam_bytes_hex = _build_gleam_bytes_hex(prefix="G")
-_format_gleam_bytes_base64 = _build_gleam_bytes_base64(prefix="G")
+_format_gleam_bytes_hex = _build_gleam_bytes_hex("G")
+_format_gleam_bytes_base64 = _build_gleam_bytes_base64("G")
 _format_gleam_string = _build_gleam_str_formatter(prefix="G")
 _format_gleam_integer_decimal = _build_gleam_integer_wrapper(
     prefix="G",
@@ -528,7 +534,7 @@ _GLEAM_BYTES_FORMATTERS: dict[
 
 
 @beartype
-def _gleam_type_var(index: int) -> str:
+def _gleam_type_var(*, index: int) -> str:
     """Return a unique lowercase identifier for a type variable.
 
     Indices ``0``..``25`` map to ``a``..``z``; higher indices append a
@@ -568,7 +574,7 @@ def _gleam_call_preamble_stub(
 
 
 @beartype
-def _gleam_format_call_target(parts: Sequence[str]) -> str:
+def _gleam_format_call_target(parts: Sequence[str], /) -> str:
     """Flatten a sequence of call target parts to an underscored Gleam
     identifier.
     """
@@ -690,20 +696,21 @@ _GLEAM_JSON_STRING_OPEN: str = "json.string("
 
 
 @beartype
-def _format_gleam_json_string(value: str) -> str:
+def _format_gleam_json_string(value: str, /) -> str:
     """Format a string as a ``json.string("...")`` builder call."""
-    escaped = _format_gleam_raw_string(value=value)
+    escaped = _format_gleam_raw_string(value)
     return f"{_GLEAM_JSON_STRING_OPEN}{escaped})"
 
 
 @beartype
 def _format_gleam_json_integer_factory(
+    *,
     base: Callable[[int], str],
 ) -> Callable[[int], str]:
     """Return an integer formatter that emits ``json.int(<n>)`` calls."""
 
     @beartype
-    def _format(value: int) -> str:
+    def _format(value: int, /) -> str:
         """Format an integer via the underlying base formatter."""
         return f"json.int({base(value)})"
 
@@ -712,12 +719,13 @@ def _format_gleam_json_integer_factory(
 
 @beartype
 def _format_gleam_json_float_factory(
+    *,
     inner: Callable[[float], str],
 ) -> Callable[[float], str]:
     """Return a float formatter that emits ``json.float(<n>)`` calls."""
 
     @beartype
-    def _format(value: float) -> str:
+    def _format(value: float, /) -> str:
         """Format a float via the underlying base formatter."""
         return f"json.float({inner(value)})"
 
@@ -725,41 +733,41 @@ def _format_gleam_json_float_factory(
 
 
 @beartype
-def _format_gleam_json_date(value: dt.date) -> str:
+def _format_gleam_json_date(value: dt.date, /) -> str:
     """Format a date as a ``json.string("...")`` ISO 8601 builder call."""
-    return f"{_GLEAM_JSON_STRING_OPEN}{format_date_iso(value=value)})"
+    return f"{_GLEAM_JSON_STRING_OPEN}{format_date_iso(value)})"
 
 
 @beartype
-def _format_gleam_json_time(value: dt.time) -> str:
+def _format_gleam_json_time(value: dt.time, /) -> str:
     """Format a time as a ``json.string("...")`` ISO 8601 builder call."""
-    return f"{_GLEAM_JSON_STRING_OPEN}{format_time_iso(value=value)})"
+    return f"{_GLEAM_JSON_STRING_OPEN}{format_time_iso(value)})"
 
 
 @beartype
-def _format_gleam_json_datetime_iso(value: dt.datetime) -> str:
+def _format_gleam_json_datetime_iso(value: dt.datetime, /) -> str:
     """Format a datetime as a ``json.string("...")`` ISO 8601 builder
     call.
     """
-    return f"{_GLEAM_JSON_STRING_OPEN}{format_datetime_iso(value=value)})"
+    return f"{_GLEAM_JSON_STRING_OPEN}{format_datetime_iso(value)})"
 
 
 @beartype
-def _format_gleam_json_datetime_epoch(value: dt.datetime) -> str:
+def _format_gleam_json_datetime_epoch(value: dt.datetime, /) -> str:
     """Format a datetime as a ``json.int(<epoch>)`` builder call."""
-    return f"json.int({format_datetime_epoch(value=value)})"
+    return f"json.int({format_datetime_epoch(value)})"
 
 
 @beartype
-def _format_gleam_json_bytes_hex(value: bytes) -> str:
+def _format_gleam_json_bytes_hex(value: bytes, /) -> str:
     """Format bytes as a ``json.string("<hex>")`` builder call."""
-    return f"{_GLEAM_JSON_STRING_OPEN}{format_bytes_hex(value=value)})"
+    return f"{_GLEAM_JSON_STRING_OPEN}{format_bytes_hex(value)})"
 
 
 @beartype
-def _format_gleam_json_bytes_base64(value: bytes) -> str:
+def _format_gleam_json_bytes_base64(value: bytes, /) -> str:
     """Format bytes as a ``json.string("<base64>")`` builder call."""
-    return f"{_GLEAM_JSON_STRING_OPEN}{format_bytes_base64(value=value)})"
+    return f"{_GLEAM_JSON_STRING_OPEN}{format_bytes_base64(value)})"
 
 
 _GLEAM_JSON_BYTES_FORMATTERS: dict[str, Callable[[bytes], str]] = {
@@ -1189,6 +1197,7 @@ class Gleam(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -1309,7 +1318,7 @@ class Gleam(metaclass=LanguageCls):
         {IdentifierCase.SNAKE}
     )
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Check that selected values fit the concrete record mode."""
         if self.dict_format is type(self.dict_format).RECORD:
             if (
@@ -1358,6 +1367,7 @@ class Gleam(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -1376,6 +1386,7 @@ class Gleam(metaclass=LanguageCls):
 
     def wrap_combined_in_file(
         self,
+        *,
         declaration: str,
         assignment: str,
         context: FileWrapperContext,
@@ -1567,7 +1578,7 @@ class Gleam(metaclass=LanguageCls):
             return f"List({request.element_record_name})"
         return self._native_value_type(data=request.value)
 
-    def _native_value_type(self, data: Value) -> str:
+    def _native_value_type(self, *, data: Value) -> str:
         """Infer a concrete type for a scalar or homogeneous list."""
         if isinstance(data, list):
             if len(data) == 0:
@@ -1952,7 +1963,7 @@ class Gleam(metaclass=LanguageCls):
             )
 
         @beartype
-        def _format(value: float) -> str:
+        def _format(value: float, /) -> str:
             """Delegate finite values; raise for inf and nan."""
             if not math.isfinite(value):
                 msg = (

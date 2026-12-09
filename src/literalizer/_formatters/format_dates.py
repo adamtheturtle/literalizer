@@ -10,7 +10,7 @@ from literalizer.exceptions import UnrepresentableInputError
 
 @beartype
 def normalize_datetime_utc(
-    value: dt.datetime, *, language_name: str
+    *, value: dt.datetime, language_name: str
 ) -> dt.datetime:
     """Normalize an aware datetime or raise a typed representation
     error.
@@ -26,7 +26,7 @@ def normalize_datetime_utc(
 
 
 @beartype
-def format_date_iso(value: dt.date) -> str:
+def format_date_iso(value: dt.date, /) -> str:
     """Format a date as an ISO 8601 quoted string literal.
 
     Example: ``datetime.date(2024, 1, 15)`` -> ``"2024-01-15"``.
@@ -50,7 +50,7 @@ def _javascript_date_expression(*, year: int, args: str) -> str:
 
 
 @beartype
-def format_date_javascript(value: dt.date) -> str:
+def format_date_javascript(value: dt.date, /) -> str:
     """Format a date as a JavaScript local-midnight ``Date``.
 
     The numeric constructor uses local calendar components. Its month is
@@ -63,7 +63,7 @@ def format_date_javascript(value: dt.date) -> str:
 
 
 @beartype
-def format_datetime_javascript(value: dt.datetime) -> str:
+def format_datetime_javascript(value: dt.datetime, /) -> str:
     """Format an exactly representable JavaScript ``Date``.
 
     Naive values use the numeric constructor so their calendar components do
@@ -102,7 +102,7 @@ def format_datetime_javascript(value: dt.datetime) -> str:
 
 
 @beartype
-def format_datetime_iso(value: dt.datetime) -> str:
+def format_datetime_iso(value: dt.datetime, /) -> str:
     """Format a datetime as an ISO 8601 quoted string literal.
 
     Example: ``datetime.datetime(2024, 1, 15, 12, 30)`` ->
@@ -120,7 +120,7 @@ def datetime_minute_offset_formatter(
     """
 
     @beartype
-    def _format(value: dt.datetime) -> str:
+    def _format(value: dt.datetime, /) -> str:
         """Reject offsets outside the document's timestamp grammar."""
         offset = value.utcoffset()
         if (
@@ -138,7 +138,7 @@ def datetime_minute_offset_formatter(
 
 
 @beartype
-def format_time_iso(value: dt.time) -> str:
+def format_time_iso(value: dt.time, /) -> str:
     """Format a time as an ISO 8601 quoted string literal.
 
     Example: ``datetime.time(9, 30)`` -> ``"09:30:00"``.
@@ -147,7 +147,7 @@ def format_time_iso(value: dt.time) -> str:
 
 
 @beartype
-def format_time_local_time_of(value: dt.time) -> str:
+def format_time_local_time_of(value: dt.time, /) -> str:
     """Format a time as a ``LocalTime.of(...)`` call.
 
     Shared by Java, Kotlin, Scala, and Groovy, which all use the
@@ -165,7 +165,7 @@ def format_time_local_time_of(value: dt.time) -> str:
 
 
 @beartype
-def _time_only_args(value: dt.time) -> str:
+def _time_only_args(*, value: dt.time) -> str:
     """Return the comma-separated argument list for a ``TimeOnly``
     call.
     """
@@ -183,13 +183,13 @@ def _time_only_args(value: dt.time) -> str:
 
 
 @beartype
-def format_time_csharp(value: dt.time) -> str:
+def format_time_csharp(value: dt.time, /) -> str:
     """Format a time as a C# ``new TimeOnly(...)`` expression."""
     return f"new TimeOnly({_time_only_args(value=value)})"
 
 
 @beartype
-def format_time_fsharp(value: dt.time) -> str:
+def format_time_fsharp(value: dt.time, /) -> str:
     """Format a time as an F# ``System.TimeOnly(...)`` expression.
 
     Fully qualifies ``System.TimeOnly`` so the rendered output does not
@@ -200,7 +200,7 @@ def format_time_fsharp(value: dt.time) -> str:
 
 
 @beartype
-def format_time_vb(value: dt.time) -> str:
+def format_time_vb(value: dt.time, /) -> str:
     """Format a time as a VB.NET ``New TimeOnly(...)`` expression."""
     return f"New TimeOnly({_time_only_args(value=value)})"
 
@@ -221,7 +221,7 @@ def _datetime_epoch_delta(value: dt.datetime, /) -> dt.timedelta:
 
 
 @beartype
-def datetime_epoch_seconds(value: dt.datetime) -> int:
+def datetime_epoch_seconds(*, value: dt.datetime) -> int:
     """Return exact integer Unix epoch seconds for a datetime."""
     elapsed = _datetime_epoch_delta(value)
     if elapsed.microseconds != 0:
@@ -234,7 +234,7 @@ def datetime_epoch_seconds(value: dt.datetime) -> int:
 
 
 @beartype
-def format_datetime_epoch_fractional(value: dt.datetime) -> str:
+def format_datetime_epoch_fractional(*, value: dt.datetime) -> str:
     """Format exact Unix epoch seconds, retaining a fractional part."""
     total_microseconds = _datetime_epoch_delta(value) // dt.timedelta(
         microseconds=1
@@ -250,7 +250,7 @@ def format_datetime_epoch_fractional(value: dt.datetime) -> str:
 
 
 @beartype
-def format_datetime_epoch(value: dt.datetime) -> str:
+def format_datetime_epoch(value: dt.datetime, /) -> str:
     """Format a datetime as integer Unix epoch seconds."""
     return str(object=datetime_epoch_seconds(value=value))
 
@@ -265,7 +265,7 @@ def datetime_epoch_formatter(
     """
 
     @beartype
-    def _format(value: dt.datetime) -> str:
+    def _format(value: dt.datetime, /) -> str:
         """Format using the supplied integer formatter."""
         return format_integer(datetime_epoch_seconds(value=value))
 
@@ -273,7 +273,7 @@ def datetime_epoch_formatter(
 
 
 @beartype
-def _format_date_ymd(value: dt.date, template: str) -> str:
+def _format_date_ymd(*, value: dt.date, template: str) -> str:
     """Format a date using a year/month/day template."""
     return template.format(
         year=value.year,
@@ -302,7 +302,7 @@ def date_ymd_formatter(
     """
 
     @beartype
-    def _format(value: dt.date) -> str:
+    def _format(value: dt.date, /) -> str:
         """Delegate to module-level implementation."""
         return _format_date_ymd(value=value, template=template)
 
@@ -314,6 +314,7 @@ _MICROSECONDS_PER_MILLISECOND = 1000
 
 @beartype
 def _format_datetime_ymdhms(
+    *,
     value: dt.datetime,
     template: str,
     millisecond_template: str | None,
@@ -386,7 +387,7 @@ def datetime_ymdhms_formatter(
     """
 
     @beartype
-    def _format(value: dt.datetime) -> str:
+    def _format(value: dt.datetime, /) -> str:
         """Delegate to module-level implementation."""
         return _format_datetime_ymdhms(
             value=value,
@@ -398,7 +399,7 @@ def datetime_ymdhms_formatter(
 
 
 @beartype
-def _format_date_iso_template(value: dt.date, template: str) -> str:
+def _format_date_iso_template(*, value: dt.date, template: str) -> str:
     """Format a date using the ISO template."""
     return template.format(iso=value.isoformat())
 
@@ -422,7 +423,7 @@ def date_iso_formatter(
     """
 
     @beartype
-    def _format(value: dt.date) -> str:
+    def _format(value: dt.date, /) -> str:
         """Delegate to module-level implementation."""
         return _format_date_iso_template(value=value, template=template)
 
@@ -430,7 +431,7 @@ def date_iso_formatter(
 
 
 @beartype
-def _format_datetime_iso_template(value: dt.datetime, template: str) -> str:
+def _format_datetime_iso_template(*, value: dt.datetime, template: str) -> str:
     """Format a datetime using the ISO template."""
     return template.format(iso=value.isoformat())
 
@@ -453,7 +454,7 @@ def datetime_iso_formatter(
     """
 
     @beartype
-    def _format(value: dt.datetime) -> str:
+    def _format(value: dt.datetime, /) -> str:
         """Delegate to module-level implementation."""
         return _format_datetime_iso_template(value=value, template=template)
 

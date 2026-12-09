@@ -143,6 +143,7 @@ _GOLDEN_GROUPS = golden_groups()
     ids=[group.test_id for group in _GOLDEN_GROUPS],
 )
 def test_golden_file(
+    *,
     group: GoldenGroup,
     cases_dir: Path,
     file_regression: FileRegressionFixture,

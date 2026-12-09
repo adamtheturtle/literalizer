@@ -28,7 +28,7 @@ _LABEL = "Scala"
 _CIRCE_DEP = "io.circe::circe-core:0.14.10"
 
 
-def _build_program(json_text: str) -> str:
+def _build_program(*, json_text: str) -> str:
     """Return a runnable Scala program literalized from *json_text*."""
     result = roundtrip_common.literalize_new_variable(
         language=Scala(

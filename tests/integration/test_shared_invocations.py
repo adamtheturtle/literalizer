@@ -30,7 +30,7 @@ from literalizer.languages import ALL_LANGUAGES
 from .golden_outcomes import Rejection
 
 _LANGUAGES: list[LanguageCls] = sorted(
-    ALL_LANGUAGES, key=lambda cls: cls.__name__
+    ALL_LANGUAGES, key=lambda cls, /: cls.__name__
 )
 
 
@@ -68,7 +68,7 @@ def _constructor_rejection(*, language: Language) -> Rejection | None:
 )
 @pytest.mark.parametrize(argnames="existing", argvalues=[False, True])
 def test_constructor_recipe_reuses_backend_syntax(
-    language_cls: LanguageCls, *, existing: bool
+    *, language_cls: LanguageCls, existing: bool
 ) -> None:
     """Bindings use backend constructors and declaration/assignment
     rules.
@@ -154,7 +154,7 @@ def test_constructor_recipe_reuses_backend_syntax(
 )
 @pytest.mark.parametrize(argnames="language_cls", argvalues=_LANGUAGES)
 def test_invalid_shared_recipes(
-    recipe: dict[str, object], message: str, language_cls: LanguageCls
+    *, recipe: dict[str, object], message: str, language_cls: LanguageCls
 ) -> None:
     """Malformed metadata is rejected before input rendering."""
     with pytest.raises(expected_exception=NativeCallError, match=message):
@@ -169,7 +169,7 @@ def test_invalid_shared_recipes(
 @pytest.mark.parametrize(argnames="indent", argvalues=[-1, 0])
 @pytest.mark.parametrize(argnames="language_cls", argvalues=_LANGUAGES)
 def test_invalid_generic_placement(
-    indent: int, language_cls: LanguageCls
+    *, indent: int, language_cls: LanguageCls
 ) -> None:
     """Unsupported placement must never be silently ignored."""
     with pytest.raises(
@@ -210,7 +210,7 @@ def test_invalid_generic_placement(
     ],
 )
 def test_expected_values_are_required_and_paired(
-    zip_source: str | None, message: str, language_cls: LanguageCls
+    *, zip_source: str | None, message: str, language_cls: LanguageCls
 ) -> None:
     """Checks cannot drop missing or mismatched expected results."""
     with pytest.raises(expected_exception=LiteralizerError, match=message):
@@ -232,6 +232,7 @@ def test_expected_values_are_required_and_paired(
 
 @pytest.mark.parametrize(argnames="language_cls", argvalues=_LANGUAGES)
 def test_empty_checked_calls_still_require_expected_source(
+    *,
     language_cls: LanguageCls,
 ) -> None:
     """An empty input cannot hide an incomplete expected-value
@@ -270,6 +271,7 @@ def test_empty_checked_calls_still_require_expected_source(
     ],
 )
 def test_checker_rejects_non_expression_call_backend(
+    *,
     language_cls: LanguageCls,
 ) -> None:
     """A positional checker cannot be guessed for a prefix-call
@@ -298,7 +300,7 @@ def test_checker_rejects_non_expression_call_backend(
     argnames="language_cls",
     argvalues=[cls for cls in _LANGUAGES if cls.pygments_name is not None],
 )
-def test_invalid_selected_override(language_cls: LanguageCls) -> None:
+def test_invalid_selected_override(*, language_cls: LanguageCls) -> None:
     """Malformed overrides fail for the backend they actually address."""
     with pytest.raises(
         expected_exception=NativeCallError, match="string-keyed"

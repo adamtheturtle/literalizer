@@ -52,7 +52,6 @@ from literalizer._language import (
     DatetimeFormatEnum,
     DeclarationStyleConfig,
     DictFormatConfig,
-    FileWrapperContext,
     FloatSpecialsMixin,
     FormatValueMixin,
     HeterogeneousBehavior,
@@ -70,6 +69,8 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
+    WrapInFile,
     body_preamble_from_scalars,
     declares_binding,
     default_call_data_dependent_preamble,
@@ -650,13 +651,11 @@ class Clojure(metaclass=LanguageCls):
 
     wrap_calls_with_declarations = default_wrap_calls_with_declarations
 
-    wrap_in_file: ClassVar["staticmethod[[str, FileWrapperContext], str]"] = (
-        wrap_in_file_noop_static
-    )
+    wrap_in_file: ClassVar[WrapInFile] = wrap_in_file_noop_static
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = wrap_combined_in_file_noop_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        wrap_combined_in_file_noop_static
+    )
 
     date_format: DateFormats = DateFormats.CLOJURE
     datetime_format: DatetimeFormats = DatetimeFormats.ISO

@@ -51,6 +51,7 @@ def unique_effective_specs(
 
 @beartype
 def find_redefinition_styles(
+    *,
     spec: literalizer.Language,
 ) -> list[enum.Enum]:
     """Return all declaration styles that support redefinition."""
@@ -62,7 +63,7 @@ def find_redefinition_styles(
 
 
 @beartype
-def lang_cls_name(cls: literalizer.LanguageCls) -> str:
+def lang_cls_name(cls: literalizer.LanguageCls, /) -> str:
     """Return the class name for sorting."""
     return cls.__name__
 
@@ -175,7 +176,7 @@ def reference_case_for_declaration_style(
     return next(
         case
         for case in sorted(
-            lang_cls.supported_ref_cases, key=lambda case: case.value
+            lang_cls.supported_ref_cases, key=lambda case, /: case.value
         )
         if case.convert(name="my_data") == name
     )

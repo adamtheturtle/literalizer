@@ -43,6 +43,7 @@ _SampleEnum = enum.Enum(value="_SampleEnum", names=["FIRST"])
     argvalues=["plain_collection_callbacks", "typed_collection_callback"],
 )
 def test_collection_callback_extensions_cover_every_language_version(
+    *,
     axis: str,
 ) -> None:
     """Collection hooks retain native configuration across the matrix."""
@@ -120,6 +121,7 @@ def _cases_requiring(
 
 
 def test_empty_sibling_sequence_type_hints_follow_capability(
+    *,
     cases_dir: Path,
 ) -> None:
     """A case requiring empty sibling sequence hints excludes languages
@@ -167,6 +169,7 @@ def test_typed_dict_null_filtering_follows_capability() -> None:
 
 
 def test_multiline_string_variants_follow_capability(
+    *,
     cases_dir: Path,
 ) -> None:
     """Only explicit multiline-capability languages join the axis."""
@@ -225,6 +228,7 @@ def test_multiline_string_variants_follow_capability(
 
 
 def test_multiline_context_cases_follow_capabilities(
+    *,
     cases_dir: Path,
 ) -> None:
     """Assignment and indentation contexts follow language metadata."""
@@ -317,6 +321,7 @@ def test_multiline_context_cases_follow_capabilities(
     ],
 )
 def test_collection_comments_require_the_effective_configuration(
+    *,
     lang_cls: literalizer.LanguageCls,
     spec: literalizer.Language,
 ) -> None:

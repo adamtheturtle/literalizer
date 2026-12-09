@@ -164,7 +164,7 @@ _format_string_d = make_backslash_string_formatter(
 
 
 @beartype
-def _format_string_multiline(value: str) -> str:
+def _format_string_multiline(value: str, /) -> str:
     r"""Format *value* as a D WYSIWYG string when source-safe."""
     if (
         "`" in value
@@ -173,12 +173,13 @@ def _format_string_multiline(value: str) -> str:
         or has_bidi_formatting_character(value=value)
         or bool(_TRAILING_LINE_WHITESPACE.search(string=value))
     ):
-        return _format_string_d(value=value)
+        return _format_string_d(value)
     return f"`{value}`"
 
 
 @beartype
 def _make_d_ulong_positive_formatter(
+    *,
     base: Callable[[int], str],
 ) -> Callable[[int], str]:
     """Return a formatter for positive values above ``long.max``.
@@ -190,7 +191,7 @@ def _make_d_ulong_positive_formatter(
     """
 
     @beartype
-    def _format(value: int) -> str:
+    def _format(value: int, /) -> str:
         """Append ``UL`` to *base*'s rendering."""
         return f"{base(value)}UL"
 
@@ -214,7 +215,7 @@ _D_NARROW_UNREPRESENTABLE = (
 
 
 @beartype
-def _d_narrowed_empty_form(_siblings: Sequence[list[Value]]) -> str:
+def _d_narrowed_empty_form(_siblings: Sequence[list[Value]], /) -> str:
     """Keep D's ``parseJSON("[]")`` empty literal beside typed siblings.
 
     ``JSONValue([])`` rejects an empty ``void[]`` payload when the
@@ -278,7 +279,7 @@ def _d_call_stub(
 
 
 @beartype
-def _format_d_entry(original: Value, formatted: str) -> str:
+def _format_d_entry(original: Value, formatted: str, /) -> str:
     """Wrap a formatted entry in ``JSONValue(...)``."""
     if isinstance(original, (list, dict, set)):
         return formatted
@@ -287,25 +288,22 @@ def _format_d_entry(original: Value, formatted: str) -> str:
 
 @beartype
 def _format_variable_declaration(
-    name: str,
-    value: str,
-    data: Value,
-    _modifiers: frozenset[enum.Enum],
+    name: str, value: str, data: Value, _modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Format a D ``auto`` variable declaration using ``JSONValue``."""
-    wrapped = _format_d_entry(original=data, formatted=value)
+    wrapped = _format_d_entry(data, value)
     return f"auto {name} = {wrapped};"
 
 
 @beartype
-def _format_variable_assignment(name: str, value: str, data: Value) -> str:
+def _format_variable_assignment(name: str, value: str, data: Value, /) -> str:
     """Format a D assignment to an existing variable."""
-    wrapped = _format_d_entry(original=data, formatted=value)
+    wrapped = _format_d_entry(data, value)
     return f"{name} = {wrapped};"
 
 
 @beartype
-def _format_d_entry_raw(_original: Value, formatted: str) -> str:
+def _format_d_entry_raw(_original: Value, formatted: str, /) -> str:
     """Pass the raw D literal through unchanged.
 
     Under the ``RECORD`` strategy every value is emitted as a raw D
@@ -552,10 +550,7 @@ _CALL_LITERAL_SYNTAX = CallLiteralSyntax(
 
 @beartype
 def _format_d_call_declaration(
-    name: str,
-    value: str,
-    _data: Value,
-    _modifiers: frozenset[enum.Enum],
+    name: str, value: str, _data: Value, _modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Format a D declaration binding a call result.
 
@@ -575,7 +570,7 @@ def _format_d_call_declaration(
 
 
 @beartype
-def _format_d_call_assignment(name: str, value: str, _data: Value) -> str:
+def _format_d_call_assignment(name: str, value: str, _data: Value, /) -> str:
     """Format a D reassignment binding a call result.
 
     The call-expression counterpart of
@@ -975,6 +970,7 @@ class D(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -1129,7 +1125,7 @@ class D(metaclass=LanguageCls):
         NON_KEBAB_REF_CASES
     )
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Validate D-specific data/format combinations.
 
         Narrow-typed mode (``json_type=None``) rejects empty
@@ -1149,6 +1145,7 @@ class D(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -1319,7 +1316,7 @@ class D(metaclass=LanguageCls):
         if self._record_strategy_active or self._narrow_typed_active:
 
             @beartype
-            def _assign(name: str, value: str, _data: Value) -> str:
+            def _assign(name: str, value: str, _data: Value, /) -> str:
                 """Assign a raw D literal to an existing variable."""
                 return f"{name} = {value};"
 
@@ -1463,7 +1460,7 @@ class D(metaclass=LanguageCls):
         )
 
         @beartype
-        def _wrap_non_scalar(raw_value: Value, formatted: str) -> str:
+        def _wrap_non_scalar(raw_value: Value, formatted: str, /) -> str:
             """Convert a fallback-map array value to its JSON carrier."""
             if isinstance(raw_value, list) and len(raw_value) == 0:
                 return _D_EMPTY_JSON_ARRAY
@@ -1495,6 +1492,7 @@ class D(metaclass=LanguageCls):
                 value: str,
                 _data: Value,
                 _modifiers: frozenset[enum.Enum],
+                /,
             ) -> str:
                 """Bind a raw D literal with inferred ``auto`` type."""
                 return f"auto {name} = {value};"
@@ -1783,7 +1781,7 @@ class D(metaclass=LanguageCls):
             )
 
         @beartype
-        def format_signed(value: int) -> str:
+        def format_signed(value: int, /) -> str:
             """Format the signed minimum using its named constant."""
             if value == I64_MIN:
                 return "long.min"

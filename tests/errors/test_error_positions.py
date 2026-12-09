@@ -8,7 +8,7 @@ from literalizer._parsing import require_decoded_value
 from literalizer.exceptions import TOMLParseError
 
 
-def test_toml_error_without_position(language_cls: LanguageCls) -> None:
+def test_toml_error_without_position(*, language_cls: LanguageCls) -> None:
     """Duplicate keys preserve a parser cause without position
     metadata.
     """

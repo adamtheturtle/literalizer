@@ -12,7 +12,7 @@ from scripts.bounded_command import bounded_command
 from scripts.purescript_common import write_lint_environment
 
 
-def check_fixture(filename: str, *, purs_path: str) -> bool:
+def check_fixture(filename: str, /, *, purs_path: str) -> bool:
     """Compile one fixture in a private workspace."""
     with tempfile.TemporaryDirectory() as tmpdir:
         env_purs_paths = write_lint_environment(tmpdir=Path(tmpdir))
@@ -47,12 +47,12 @@ def check_fixture(filename: str, *, purs_path: str) -> bool:
 
 @click.command()
 @click.argument("filename")
-def main(filename: str) -> None:
+def main(*, filename: str) -> None:
     """Check syntax of a single PureScript file."""
     purs_path = shutil.which(cmd="purs")
     if purs_path is None or purs_path == "":
         purs_path = "purs"
-    if not check_fixture(filename=filename, purs_path=purs_path):
+    if not check_fixture(filename, purs_path=purs_path):
         sys.exit(1)
 
 

@@ -61,7 +61,6 @@ from literalizer._language import (
     DatetimeFormatEnum,
     DeclarationStyleConfig,
     DictFormatConfig,
-    FileWrapperContext,
     FloatSpecialsMixin,
     FormatValueMixin,
     HeterogeneousBehavior,
@@ -78,6 +77,8 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
+    WrapInFile,
     body_preamble_from_scalars,
     default_call_data_dependent_preamble,
     default_consumable_ref_value_inhibits_consuming_form,
@@ -119,7 +120,7 @@ _format_string_lua_escaped = make_backslash_string_formatter(
 
 
 @beartype
-def _reject_invalid_table_key(value: Value, *, location: str) -> None:
+def _reject_invalid_table_key(*, value: Value, location: str) -> None:
     """Reject one value Lua cannot use as a table index."""
     if value is None:
         msg = f"Lua cannot use null as a {location}"
@@ -130,7 +131,7 @@ def _reject_invalid_table_key(value: Value, *, location: str) -> None:
 
 
 @beartype
-def _reject_invalid_table_keys(data: Value) -> None:
+def _reject_invalid_table_keys(*, data: Value) -> None:
     """Reject values Lua cannot use as table indexes."""
     match data:
         case dict():
@@ -151,7 +152,7 @@ def _reject_invalid_table_keys(data: Value) -> None:
 
 
 @beartype
-def _format_string_multiline(value: str) -> str:
+def _format_string_multiline(value: str, /) -> str:
     r"""Format *value* as a collision-free Lua long string."""
     # Lua discards an initial newline in a long string and normalizes
     # carriage returns. A null byte is safer in an escaped short string
@@ -162,7 +163,7 @@ def _format_string_multiline(value: str) -> str:
         or "\0" in value
         or _TRAILING_LINE_WHITESPACE.search(string=value) is not None
     ):
-        return _format_string_lua_escaped(value=value)
+        return _format_string_lua_escaped(value)
     level = 0
     while True:
         equals = "=" * level
@@ -173,7 +174,7 @@ def _format_string_multiline(value: str) -> str:
 
 
 @beartype
-def _format_date_lua(value: dt.date) -> str:
+def _format_date_lua(value: dt.date, /) -> str:
     """Format a date as UTC Unix epoch seconds.
 
     The Lua ``os.time`` function interprets table fields in the machine's
@@ -187,13 +188,13 @@ def _format_date_lua(value: dt.date) -> str:
 
 
 @beartype
-def _format_datetime_lua(value: dt.datetime) -> str:
+def _format_datetime_lua(value: dt.datetime, /) -> str:
     """Format a datetime as deterministic Unix epoch seconds."""
     return format_datetime_epoch_fractional(value=value)
 
 
 @beartype
-def _format_lua_set_entry(original: Value, item: str) -> str:
+def _format_lua_set_entry(original: Value, item: str, /) -> str:
     """Format a Lua set entry as a table key with a ``true`` value.
 
     Example: ``'"apple"'`` → ``'["apple"] = true'``.
@@ -633,13 +634,13 @@ class Lua(metaclass=LanguageCls):
     )
 
     @staticmethod
-    def validate_spec_for_data(data: Value) -> None:
+    def validate_spec_for_data(data: Value, /) -> None:
         """Reject mapping shapes that Lua tables cannot represent."""
         reject_empty_dicts(data=data, language_name="Lua")
         _reject_invalid_table_keys(data=data)
 
     @staticmethod
-    def validate_call_mapping_literal(data: dict[Scalar, Value]) -> None:
+    def validate_call_mapping_literal(*, data: dict[Scalar, Value]) -> None:
         """Check the source table before null filtering or ref
         inference.
         """
@@ -654,13 +655,11 @@ class Lua(metaclass=LanguageCls):
 
     wrap_calls_with_declarations = default_wrap_calls_with_declarations
 
-    wrap_in_file: ClassVar["staticmethod[[str, FileWrapperContext], str]"] = (
-        wrap_in_file_noop_static
-    )
+    wrap_in_file: ClassVar[WrapInFile] = wrap_in_file_noop_static
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = wrap_combined_in_file_noop_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        wrap_combined_in_file_noop_static
+    )
 
     date_format: DateFormats = DateFormats.LUA
     datetime_format: DatetimeFormats = DatetimeFormats.LUA
@@ -883,7 +882,7 @@ class Lua(metaclass=LanguageCls):
         )
 
         @beartype
-        def format_signed(value: int) -> str:
+        def format_signed(value: int, /) -> str:
             """Format the signed minimum using its named constant."""
             if value == I64_MIN:
                 return "math.mininteger"

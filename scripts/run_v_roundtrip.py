@@ -146,7 +146,7 @@ fn to_any(v IVal) json2.Any {
 """
 
 
-def _build_program(json_text: str) -> str:
+def _build_program(*, json_text: str) -> str:
     """Return a runnable V program literalized from *json_text*."""
     trimmed_json = roundtrip_common.trim_keys(
         json_text=json_text,

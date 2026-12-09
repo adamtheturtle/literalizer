@@ -104,7 +104,7 @@ def _write_case(*, tmp_path: Path, manifest: str, input_name: str) -> Path:
     ids=[case.name for case in _CASES.cases],
 )
 def test_invalid_manifest_is_actionable(
-    tmp_path: Path, case: _ManifestErrorCase
+    *, tmp_path: Path, case: _ManifestErrorCase
 ) -> None:
     """Invalid schema data reports the manifest and specific problem."""
     case_dir = _write_case(
@@ -117,7 +117,7 @@ def test_invalid_manifest_is_actionable(
     assert str(object=case_dir / "case.toml") in str(object=error.value)
 
 
-def test_missing_manifest_is_actionable(tmp_path: Path) -> None:
+def test_missing_manifest_is_actionable(*, tmp_path: Path) -> None:
     """A case directory cannot silently participate without a manifest."""
     case_dir = tmp_path / "example"
     case_dir.mkdir()
@@ -130,7 +130,7 @@ def test_missing_manifest_is_actionable(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(argnames="kind", argvalues=["composed", "wrapped"])
 def test_call_suffix_is_not_a_fixture_option(
-    tmp_path: Path, kind: str
+    *, tmp_path: Path, kind: str
 ) -> None:
     """Caller source suffixes are no longer fixture API options."""
     case_dir = _write_case(
@@ -150,6 +150,7 @@ def test_call_suffix_is_not_a_fixture_option(
 
 
 def test_manifest_inventory_is_keyed_in_directory_order(
+    *,
     tmp_path: Path,
 ) -> None:
     """The shared inventory preserves stable case-directory ordering."""
@@ -170,7 +171,7 @@ def test_manifest_inventory_is_keyed_in_directory_order(
     assert manifests["first"].case_dir == tmp_path / "first"
 
 
-def test_input_inference_requires_a_candidate(tmp_path: Path) -> None:
+def test_input_inference_requires_a_candidate(*, tmp_path: Path) -> None:
     """Input inference fails when the case contains no supported input."""
     case_dir = tmp_path / "example"
     case_dir.mkdir()
@@ -186,7 +187,9 @@ def test_input_inference_requires_a_candidate(tmp_path: Path) -> None:
         _ = load_case_manifest(case_dir=case_dir)
 
 
-def test_input_inference_rejects_multiple_candidates(tmp_path: Path) -> None:
+def test_input_inference_rejects_multiple_candidates(
+    *, tmp_path: Path
+) -> None:
     """Input inference fails when more than one supported input exists."""
     case_dir = _write_case(
         tmp_path=tmp_path,
@@ -204,7 +207,7 @@ def test_input_inference_rejects_multiple_candidates(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(argnames="count", argvalues=[1, 3])
 def test_anchor_warning_count_must_match_input(
-    tmp_path: Path, count: int
+    *, tmp_path: Path, count: int
 ) -> None:
     """Reject a manifest whose warning count disagrees with its YAML."""
     case_dir = _write_case(
@@ -254,7 +257,7 @@ def test_expected_anchor_warning_preserves_unrelated_warnings() -> None:
     ]
 
 
-def test_anchor_warning_requires_yaml(tmp_path: Path) -> None:
+def test_anchor_warning_requires_yaml(*, tmp_path: Path) -> None:
     """A YAML parser warning cannot be declared for another input
     format.
     """
@@ -274,6 +277,7 @@ def test_anchor_warning_requires_yaml(tmp_path: Path) -> None:
 
 
 def test_gates_select_the_languages_declaring_the_property(
+    *,
     tmp_path: Path,
 ) -> None:
     """A gated case renders under the languages the property admits."""
@@ -296,7 +300,7 @@ def test_gates_select_the_languages_declaring_the_property(
     assert selected == ["ObjectiveC"]
 
 
-def test_an_ungated_case_selects_every_language(tmp_path: Path) -> None:
+def test_an_ungated_case_selects_every_language(*, tmp_path: Path) -> None:
     """A case narrowing nothing renders under every language."""
     case_dir = _write_case(
         tmp_path=tmp_path,
@@ -310,7 +314,7 @@ def test_an_ungated_case_selects_every_language(tmp_path: Path) -> None:
     )
 
 
-def test_owner_lookup_requires_exactly_one_case(tmp_path: Path) -> None:
+def test_owner_lookup_requires_exactly_one_case(*, tmp_path: Path) -> None:
     """An owner naming a single fixture cannot match zero directories."""
     _ = _write_case(
         tmp_path=tmp_path,
@@ -327,13 +331,13 @@ def test_owner_lookup_requires_exactly_one_case(tmp_path: Path) -> None:
         )
 
 
-def test_every_declared_role_has_a_case(cases_dir: Path) -> None:
+def test_every_declared_role_has_a_case(*, cases_dir: Path) -> None:
     """Every role the schema accepts is claimed by a real case."""
     for role in sorted(CASE_ROLE_NAMES):
         assert len(case_dir_names_for_role(cases_dir=cases_dir, role=role)) > 0
 
 
-def test_role_lookup_requires_a_declaring_case(tmp_path: Path) -> None:
+def test_role_lookup_requires_a_declaring_case(*, tmp_path: Path) -> None:
     """A role no case declares fails naming the role and the manifest."""
     _ = _write_case(
         tmp_path=tmp_path,
@@ -347,7 +351,7 @@ def test_role_lookup_requires_a_declaring_case(tmp_path: Path) -> None:
         _ = case_dir_names_for_role(cases_dir=tmp_path, role=INDENT_ROLE)
 
 
-def test_sole_role_lookup_rejects_a_shared_role(tmp_path: Path) -> None:
+def test_sole_role_lookup_rejects_a_shared_role(*, tmp_path: Path) -> None:
     """A role two cases declare cannot be read as a single fixture."""
     manifest = (
         'schema_version = 1\nsuites = ["base"]\nroles = ["indent-input"]\n'
@@ -374,6 +378,7 @@ def test_sole_role_lookup_rejects_a_shared_role(tmp_path: Path) -> None:
 
 
 def test_variant_axis_lookup_finds_no_case_for_an_unused_axis(
+    *,
     cases_dir: Path,
 ) -> None:
     """An axis no case declares expands to no inputs."""
@@ -405,7 +410,7 @@ def test_duplicate_golden_target_is_actionable() -> None:
     ids=[case.name for case in _CASES.references],
 )
 def test_invalid_reference_value_source(
-    tmp_path: Path, case: _ReferenceErrorCase
+    *, tmp_path: Path, case: _ReferenceErrorCase
 ) -> None:
     """Malformed native bindings fail with their owning manifest path."""
     case_dir = _write_case(
@@ -435,7 +440,7 @@ def test_invalid_reference_value_source(
     ),
 )
 def test_modifier_gate_selects_supported_declarations(
-    tmp_path: Path, modifier: str
+    *, tmp_path: Path, modifier: str
 ) -> None:
     """A declarative modifier requirement admits only supporting specs."""
     case_dir = _write_case(
@@ -470,7 +475,7 @@ def test_modifier_gate_selects_supported_declarations(
     ],
 )
 def test_literal_grammar_gates_compose_with_call_capabilities(
-    tmp_path: Path, grammar_gate: str
+    *, tmp_path: Path, grammar_gate: str
 ) -> None:
     """Adding a satisfied call requirement preserves grammar selection."""
     text = (
@@ -518,7 +523,7 @@ def test_literal_grammar_gates_compose_with_call_capabilities(
     ],
 )
 def test_unsupported_token_grammars_admit_no_producers(
-    tmp_path: Path, grammar_gate: str
+    *, tmp_path: Path, grammar_gate: str
 ) -> None:
     """A similar token family does not admit an incompatible delimiter."""
     text = (

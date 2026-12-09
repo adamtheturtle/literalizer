@@ -80,7 +80,10 @@ from literalizer._formatters.type_inference import (
     record_shape_for_dict,
     single_concrete_type,
 )
-from literalizer._heterogeneous import iter_wrapped_scalars
+from literalizer._heterogeneous import (
+    WidenedMapNarrowing,
+    iter_wrapped_scalars,
+)
 from literalizer._language import (
     NO_CALL_PARAMETER_LIMIT,
     NO_HETEROGENEOUS_BEHAVIOR,
@@ -191,14 +194,14 @@ in, so the compiler rejects the output (issue #4536).
 
 
 @beartype
-def _format_string_verbatim(value: str) -> str:
+def _format_string_verbatim(value: str, /) -> str:
     r"""Format a string as a C# verbatim string literal.
 
     Backslashes are kept verbatim. Double quotes are doubled per C#
     verbatim-string rules.
     """
     if any(character in value for character in "\0\x85\u2028\u2029"):
-        return _format_string_backslash_nul(value=value)
+        return _format_string_backslash_nul(value)
     escaped = value.replace('"', '""')
     return f'@"{escaped}"'
 
@@ -249,6 +252,7 @@ def _is_csharp_class_field(modifiers: frozenset[enum.Enum], /) -> bool:
 
 @beartype
 def _reject_conflicting_csharp_modifiers(
+    *,
     modifiers: frozenset[enum.Enum],
 ) -> None:
     """Reject modifier combinations that would not compile.
@@ -256,6 +260,9 @@ def _reject_conflicting_csharp_modifiers(
     A field has one accessibility level; C# spells the combined
     ``private protected`` level with two keywords. ``const`` is implicitly
     static and immutable so it cannot also be ``readonly``.
+
+    Args:
+        modifiers: The requested declaration modifiers.
 
     Raises:
         ConflictingVariableModifiersError: If a group has several members.
@@ -304,7 +311,7 @@ def _reject_conflicting_csharp_modifiers(
 
 
 @beartype
-def _csharp_modifier_prefix(modifiers: frozenset[enum.Enum]) -> str:
+def _csharp_modifier_prefix(*, modifiers: frozenset[enum.Enum]) -> str:
     """Return the ``public static readonly `` prefix for a C#
     declaration, including a trailing space when non-empty.
 
@@ -532,13 +539,15 @@ def _csharp_json_value_expression(raw_value: Value, value: str, /) -> str:
 
 
 @beartype
-def _format_csharp_json_call_arg(raw_value: Value, formatted: str) -> str:
+def _format_csharp_json_call_arg(raw_value: Value, formatted: str, /) -> str:
     """Format a direct C# call argument as ``JsonNode?``."""
     return _csharp_json_value_expression(raw_value, formatted)
 
 
 @beartype
-def _format_csharp_json_assignment(name: str, value: str, data: Value) -> str:
+def _format_csharp_json_assignment(
+    name: str, value: str, data: Value, /
+) -> str:
     """Assign a rendered literal to a C# ``JsonNode?`` binding."""
     return f"{name} = {_csharp_json_value_expression(data, value)};"
 
@@ -558,10 +567,7 @@ def _csharp_json_declaration_formatter(
 
     @beartype
     def _formatter(
-        name: str,
-        value: str,
-        data: Value,
-        modifiers: frozenset[enum.Enum],
+        name: str, value: str, data: Value, modifiers: frozenset[enum.Enum], /
     ) -> str:
         """Format a JSON-backed declaration."""
         if _CSharpModifiers.CONST in modifiers:
@@ -766,7 +772,7 @@ def _csharp_render_record_declaration(
 
 
 @beartype
-def _format_csharp_ulong_positive(value: int) -> str:
+def _format_csharp_ulong_positive(value: int, /) -> str:
     """Format a non-negative integer as a C# ``ulong`` literal.
 
     The ``UL`` suffix forces unsigned 64-bit typing so a homogeneous
@@ -793,14 +799,6 @@ def _csharp_int_field_type(*, value: int) -> str:
     if _CSHARP_I32_MIN <= value <= _CSHARP_I32_MAX:
         return "int"
     return "long"
-
-
-@beartype
-@dataclasses.dataclass
-class _CSharpWidenedMapNarrowing:
-    """Per-pass concrete value type for widened record fallback maps."""
-
-    value_type: str | None
 
 
 # Work around https://github.com/astral-sh/ty/issues/4573.
@@ -1187,7 +1185,7 @@ class CSharp(metaclass=LanguageCls):
             )
         )
 
-        def __call__(self, default_type: str) -> SequenceFormatConfig:
+        def __call__(self, *, default_type: str) -> SequenceFormatConfig:
             """Create a sequence format config for the given type."""
             return self.value(default_type)
 
@@ -1219,7 +1217,7 @@ class CSharp(metaclass=LanguageCls):
             )
         )
 
-        def __call__(self, default_type: str) -> SetFormatConfig:
+        def __call__(self, *, default_type: str) -> SetFormatConfig:
             """Create a set format config for the given type."""
             return self.value(default_type)
 
@@ -1302,6 +1300,7 @@ class CSharp(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -1413,7 +1412,7 @@ class CSharp(metaclass=LanguageCls):
         ),
     )
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Validate C#-specific data / format combinations.
 
         Under ``json_type`` only dict keys that are strings can be
@@ -1570,6 +1569,7 @@ class CSharp(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -1671,6 +1671,7 @@ class CSharp(metaclass=LanguageCls):
 
     def wrap_combined_in_file(
         self,
+        *,
         declaration: str,
         assignment: str,
         context: FileWrapperContext,
@@ -2021,7 +2022,7 @@ class CSharp(metaclass=LanguageCls):
         """Return the one concrete type shared by widened-map scalars."""
 
         @beartype
-        def contains_wrapped_non_scalar(value: Value) -> bool:
+        def contains_wrapped_non_scalar(*, value: Value) -> bool:
             """Return whether a widened map contains a collection
             value.
             """
@@ -2065,9 +2066,9 @@ class CSharp(metaclass=LanguageCls):
 
     @cached_property
     @beartype
-    def _derecordized_map_narrowing(self) -> _CSharpWidenedMapNarrowing:
+    def _derecordized_map_narrowing(self) -> WidenedMapNarrowing:
         """Cache the fallback-map value type within one render pass."""
-        return _CSharpWidenedMapNarrowing(value_type=None)
+        return WidenedMapNarrowing()
 
     @cached_property
     @beartype
@@ -2210,6 +2211,7 @@ class CSharp(metaclass=LanguageCls):
         @beartype
         def _sequence_element_type(
             element_type: type[object] | ListType | DictType,
+            /,
         ) -> str | None:
             """Give nested maps the same carrier as their literal
             opener.
@@ -2217,7 +2219,7 @@ class CSharp(metaclass=LanguageCls):
             if isinstance(element_type, DictType):
                 return self._dict_type(list(element_type.values)).declared_type
             if isinstance(element_type, ListType):
-                inner = _sequence_element_type(element_type=element_type.inner)
+                inner = _sequence_element_type(element_type.inner)
                 return None if inner is None else f"{inner}[]"
             return base.seq_element_type(element_type)
 
@@ -2282,9 +2284,7 @@ class CSharp(metaclass=LanguageCls):
             empty = f"new {element_type}[] {{}}"
 
         @beartype
-        def _narrowed_empty_form(
-            siblings: Sequence[list[Value]],
-        ) -> str:
+        def _narrowed_empty_form(siblings: Sequence[list[Value]], /) -> str:
             """Return an empty literal matching its sibling array type."""
             if self.sequence_format is self.sequence_formats.ARRAY:
                 items = [item for sibling in siblings for item in sibling]
@@ -2351,7 +2351,7 @@ class CSharp(metaclass=LanguageCls):
         )
 
         @beartype
-        def _set_open(items: list[Value]) -> str:
+        def _set_open(items: list[Value], /) -> str:
             """Keep object and epoch carriers consistent with the
             values.
             """
@@ -2390,7 +2390,7 @@ class CSharp(metaclass=LanguageCls):
         lookup = self._record_strategy.record_name_for_value
 
         @beartype
-        def _infer(items: list[Value]) -> CollectionType:
+        def _infer(items: list[Value], /) -> CollectionType:
             """Resolve nested records or the shared typed array
             fallback.
             """
@@ -2418,7 +2418,7 @@ class CSharp(metaclass=LanguageCls):
                 and all(isinstance(item, list) for item in items)
             ):
                 nested_types = {
-                    _infer(items=item).declared_type
+                    _infer(item).declared_type
                     for item in items
                     if isinstance(item, list)
                 }
@@ -2674,7 +2674,7 @@ class CSharp(metaclass=LanguageCls):
         )
 
         @beartype
-        def _open(value: dict[Scalar, Value]) -> str:
+        def _open(value: dict[Scalar, Value], /) -> str:
             """Render the ordered-map opener from its semantic type."""
             return self._ordered_map_type(value).opener
 
@@ -2718,6 +2718,7 @@ class CSharp(metaclass=LanguageCls):
             value: str,
             data: Value,
             modifiers: frozenset[enum.Enum],
+            /,
         ) -> str:
             """Adapt :func:`_format_csharp_declaration` to the positional
             formatter interface.

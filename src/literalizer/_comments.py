@@ -100,9 +100,9 @@ class NestingCommentSuffix(QuoteSensitiveCommentSuffix):
 
 
 @beartype
-def _yaml_set_sort_key(value: Scalar | TaggedScalar) -> SetMemberSortKey:
+def _yaml_set_sort_key(value: Scalar | TaggedScalar, /) -> SetMemberSortKey:
     """Return the rendering sort key for a wrapped YAML set member."""
-    return set_sort_key(value=unwrap_yaml_scalar(value=value))
+    return set_sort_key(unwrap_yaml_scalar(value=value))
 
 
 @beartype
@@ -1223,7 +1223,7 @@ def prepend_collection_comments(
     """
 
     @beartype
-    def _fmt(text: str) -> str:
+    def _fmt(*, text: str) -> str:
         """Delegate to module-level implementation."""
         return _format_comment(
             text=text,

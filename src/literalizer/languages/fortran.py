@@ -126,7 +126,7 @@ until its innermost level (issue #4473).
 
 
 @beartype
-def _fortran_source_width(value: str) -> int:
+def _fortran_source_width(*, value: str) -> int:
     """Measure physical source columns conservatively as UTF-8 bytes."""
     return len(value.encode(encoding="utf-8"))
 
@@ -142,13 +142,13 @@ _format_fortran_string_fragment = format_string_concat_control(
 
 
 @beartype
-def _format_fortran_string_unwrapped(value: str) -> str:
+def _format_fortran_string_unwrapped(*, value: str) -> str:
     """Format one string fragment without source-line wrapping."""
     return _format_fortran_string_fragment(value)
 
 
 @beartype
-def _format_fortran_string(value: str) -> str:
+def _format_fortran_string(value: str, /) -> str:
     """Format a string with Fortran quoting and control escapes."""
     formatted = _format_fortran_string_unwrapped(value=value)
     if _fortran_source_width(value=formatted) <= _FORTRAN_STRING_CHUNK_LENGTH:
@@ -174,26 +174,27 @@ def _format_fortran_string(value: str) -> str:
 
 
 @beartype
-def _format_fortran_bytes_hex(value: bytes) -> str:
+def _format_fortran_bytes_hex(value: bytes, /) -> str:
     """Format hexadecimal bytes through the Fortran string formatter."""
-    return _format_fortran_string(value=value.hex())
+    return _format_fortran_string(value.hex())
 
 
 @beartype
-def _format_fortran_bytes_base64(value: bytes) -> str:
+def _format_fortran_bytes_base64(value: bytes, /) -> str:
     """Format base64 bytes through the Fortran string formatter."""
-    encoded = format_bytes_base64(value=value)[1:-1]
-    return _format_fortran_string(value=encoded)
+    encoded = format_bytes_base64(value)[1:-1]
+    return _format_fortran_string(encoded)
 
 
 @beartype
 def _format_fortran_datetime_epoch(value: dt.datetime, /) -> str:
     """Format a datetime as an int64 Fortran epoch literal."""
-    return f"{format_datetime_epoch(value=value)}_int64"
+    return f"{format_datetime_epoch(value)}_int64"
 
 
 @beartype
 def _suffix_real64(
+    *,
     formatter: Callable[[float], str],
 ) -> Callable[[float], str]:
     """Wrap *formatter* so its output is tagged with the ``_real64`` kind.
@@ -262,7 +263,7 @@ def _build_format_fortran_entry(
     """
 
     @beartype
-    def _format_fortran_entry(original: Value, formatted: str) -> str:
+    def _format_fortran_entry(original: Value, formatted: str, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_fortran_entry(
             original=original,
@@ -309,7 +310,7 @@ def _fortran_unquoted_offsets(
 
 
 @beartype
-def _fortran_comment_pos(line: str) -> int | None:
+def _fortran_comment_pos(*, line: str) -> int | None:
     """Return the index of the first comment marker outside a string."""
     return next(
         (
@@ -407,7 +408,7 @@ def _split_fortran_line(*, line: str) -> list[str]:
 
 
 @beartype
-def _add_continuation(value: str) -> str:
+def _add_continuation(*, value: str) -> str:
     """Add Fortran ``&`` line-continuation to non-comment, non-last
     lines.
 
@@ -450,6 +451,7 @@ def _wrap_fortran_source_lines(value: str, /) -> str:
 
 @beartype
 def _apply_fortran_variable_declaration(
+    *,
     name: str,
     value: str,
     data: Value,
@@ -470,10 +472,7 @@ def _build_format_variable_declaration(
 
     @beartype
     def _format_variable_declaration(
-        name: str,
-        value: str,
-        data: Value,
-        _modifiers: frozenset[enum.Enum],
+        name: str, value: str, data: Value, _modifiers: frozenset[enum.Enum], /
     ) -> str:
         """Delegate to module-level implementation."""
         return _apply_fortran_variable_declaration(
@@ -485,6 +484,7 @@ def _build_format_variable_declaration(
 
 @beartype
 def _apply_fortran_variable_assignment(
+    *,
     name: str,
     value: str,
     data: Value,
@@ -504,7 +504,9 @@ def _build_format_variable_assignment(
     """Build a variable assignment formatter."""
 
     @beartype
-    def _format_variable_assignment(name: str, value: str, data: Value) -> str:
+    def _format_variable_assignment(
+        name: str, value: str, data: Value, /
+    ) -> str:
         """Delegate to module-level implementation."""
         return _apply_fortran_variable_assignment(
             name=name, value=value, data=data, format_entry=format_entry
@@ -515,10 +517,7 @@ def _build_format_variable_assignment(
 
 @beartype
 def _format_fortran_call_declaration(
-    name: str,
-    value: str,
-    _data: Value,
-    _modifiers: frozenset[enum.Enum],
+    name: str, value: str, _data: Value, _modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Format a Fortran declaration binding a call result.
 
@@ -544,9 +543,7 @@ def _format_fortran_call_declaration(
 
 @beartype
 def _format_fortran_call_assignment(
-    name: str,
-    value: str,
-    _data: Value,
+    name: str, value: str, _data: Value, /
 ) -> str:
     """Format a Fortran reassignment binding a call result.
 
@@ -1147,6 +1144,7 @@ class Fortran(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -1191,6 +1189,7 @@ class Fortran(metaclass=LanguageCls):
 
     def wrap_combined_in_file(
         self,
+        *,
         declaration: str,
         assignment: str,
         context: FileWrapperContext,
@@ -1240,6 +1239,7 @@ class Fortran(metaclass=LanguageCls):
 
     def wrap_call_variable_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -1323,7 +1323,7 @@ class Fortran(metaclass=LanguageCls):
         """Format an int value as an int64 Fortran literal."""
 
         @beartype
-        def format_int64(value: int) -> str:
+        def format_int64(value: int, /) -> str:
             """Avoid an out-of-range positive operand for INT64_MIN."""
             if value == I64_MIN:
                 return "(-9223372036854775807_int64 - 1_int64)"
@@ -1447,6 +1447,7 @@ class Fortran(metaclass=LanguageCls):
 
     def wrap_calls_with_declarations(
         self,
+        *,
         declarations: tuple[str, ...],
         calls: str,
         context: FileWrapperContext,
@@ -1484,7 +1485,7 @@ class Fortran(metaclass=LanguageCls):
         )
 
     @staticmethod
-    def sequence_binding_declarations(declarations: tuple[str, ...]) -> str:
+    def sequence_binding_declarations(*, declarations: tuple[str, ...]) -> str:
         """Order Fortran binding declarations for variable-mode wrapping.
 
         Each binding's ``bare_code`` is a ``type(fval_t) :: name``

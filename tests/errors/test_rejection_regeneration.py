@@ -139,6 +139,7 @@ def test_invalid_snapshot_survives_verification_and_regeneration(
 
 
 def test_missing_snapshot_can_be_regenerated_and_verified(
+    *,
     pytester: pytest.Pytester,
 ) -> None:
     """Generate a new snapshot from public errors, then verify it."""

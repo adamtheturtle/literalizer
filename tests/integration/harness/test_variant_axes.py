@@ -84,11 +84,11 @@ def test_configured_requirement_sees_choice_and_effective_version() -> None:
     )
     build = expand(
         name=named(suffix="record"),
-        requires=(lambda target: target.lang_cls is Java,),
-        choices=lambda _target: (
+        requires=(lambda target, /: target.lang_cls is Java,),
+        choices=lambda _target, /: (
             Choice(label="record", kwargs={"heterogeneous_strategy": style}),
         ),
-        requires_configured=lambda spec: (
+        requires_configured=lambda spec, /: (
             spec.heterogeneous_strategy is style
             and spec.language_version is version
         ),
@@ -119,7 +119,7 @@ def test_optional_metadata_version_pins_only_languages_declaring_it() -> None:
         overrides=(
             metadata_member(
                 option=OPTIONS["language_version"],
-                read=lambda metadata: (
+                read=lambda metadata, /: (
                     metadata.variants.heterogeneous_value_variant_name_language_version
                 ),
                 optional=True,
@@ -363,7 +363,7 @@ def test_unknown_axis_is_actionable() -> None:
     argvalues=[(("date",), ("date",)), ((), ("date", "date"))],
 )
 def test_duplicate_registrations_are_actionable(
-    ordinary: tuple[str, ...], special: tuple[str, ...]
+    *, ordinary: tuple[str, ...], special: tuple[str, ...]
 ) -> None:
     """Duplicate registrations name the conflicting axis."""
     with pytest.raises(
@@ -382,14 +382,15 @@ def test_duplicate_registrations_are_actionable(
         ),
         (
             metadata_member(
-                option=OPTIONS["language_version"], read=lambda _metadata: None
+                option=OPTIONS["language_version"],
+                read=lambda _metadata, /: None,
             ),
             "declares no member for 'language_version'",
         ),
     ],
 )
 def test_missing_override_metadata_is_actionable(
-    override: Override, message: str
+    *, override: Override, message: str
 ) -> None:
     """Overrides requiring metadata report a missing declaration."""
     build = expand(name=named(suffix="example"), overrides=(override,))

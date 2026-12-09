@@ -44,7 +44,7 @@ _SAMPLES_PER_SEED = 16
 _KEYS = ("", "0", "__proto__", "line\nbreak", "quoted'key")
 
 
-def _build_program(json_text: str) -> str:
+def _build_program(*, json_text: str) -> str:
     """Return a runnable TypeScript program literalized from
     *json_text*.
     """

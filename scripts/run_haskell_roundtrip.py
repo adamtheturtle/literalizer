@@ -85,7 +85,7 @@ def _val_to_encoding(*, declaration: str) -> str:
     return f"valToEncoding :: Val -> E.Encoding\n{body}\n"
 
 
-def _build_program(json_text: str) -> str:
+def _build_program(*, json_text: str) -> str:
     """Return a runnable Haskell cabal-script program for *json_text*."""
     result = roundtrip_common.literalize_new_variable(
         language=Haskell(),

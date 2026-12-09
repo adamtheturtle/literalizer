@@ -189,6 +189,7 @@ def test_rejection_propagates_the_wrong_error(
 
 
 def test_mojo_stub_requires_common_argument_slot_types(
+    *,
     cases_dir: Path,
 ) -> None:
     """A generated Mojo target needs a common type for each slot."""

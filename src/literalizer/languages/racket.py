@@ -51,7 +51,6 @@ from literalizer._language import (
     DatetimeFormatEnum,
     DeclarationStyleConfig,
     DictFormatConfig,
-    FileWrapperContext,
     FloatSpecialsMixin,
     FormatValueMixin,
     HeterogeneousBehavior,
@@ -69,6 +68,8 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
+    WrapInFile,
     body_preamble_from_scalars,
     default_call_data_dependent_preamble,
     default_consumable_ref_value_inhibits_consuming_form,
@@ -107,7 +108,7 @@ _INTEGER_CALL_STUB = IntegerCallStubResult(
 
 
 @beartype
-def _format_date_racket(value: dt.date) -> str:
+def _format_date_racket(value: dt.date, /) -> str:
     """Format *value* as a deterministic Racket ``date`` structure."""
     week_day = (value.weekday() + 1) % 7
     year_day = value.timetuple().tm_yday - 1
@@ -566,13 +567,11 @@ class Racket(metaclass=LanguageCls):
 
     wrap_calls_with_declarations = default_wrap_calls_with_declarations
 
-    wrap_in_file: ClassVar["staticmethod[[str, FileWrapperContext], str]"] = (
-        wrap_in_file_noop_static
-    )
+    wrap_in_file: ClassVar[WrapInFile] = wrap_in_file_noop_static
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = wrap_combined_in_file_noop_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        wrap_combined_in_file_noop_static
+    )
 
     date_format: DateFormats = DateFormats.RACKET
     datetime_format: DatetimeFormats = DatetimeFormats.ISO

@@ -19,7 +19,7 @@ _RUNNER = Path(__file__).resolve().with_name(name="lint-odin-fixture.sh")
 @click.option(
     "--shards", type=click.IntRange(min=1), default=1, show_default=True
 )
-def main(version: str, *, shard: int, shards: int) -> None:
+def main(*, version: str, shard: int, shards: int) -> None:
     """Compile and run Odin fixtures for VERSION and the selected
     shard.
     """

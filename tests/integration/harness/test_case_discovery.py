@@ -11,6 +11,7 @@ from tests.integration.golden_outcomes import SUCCESS, Exclusion
 
 
 def test_discovery_selects_before_parsing(
+    *,
     tmp_path: Path,
 ) -> None:
     """A narrow suite ignores invalid source owned by another suite."""
@@ -41,7 +42,7 @@ def test_discovery_selects_before_parsing(
         )
 
 
-def test_excluded_control_key_lists_its_reason(tmp_path: Path) -> None:
+def test_excluded_control_key_lists_its_reason(*, tmp_path: Path) -> None:
     """The authored key contract excludes Python and admits JSONC."""
     case_dir = tmp_path / "control_key"
     case_dir.mkdir()

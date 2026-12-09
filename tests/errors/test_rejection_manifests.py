@@ -75,7 +75,7 @@ def _write_manifest(*, tmp_path: Path, manifest: str) -> Path:
     ids=[case.name for case in _CASES.cases],
 )
 def test_invalid_manifest_is_rejected(
-    case: _ManifestErrorCase, tmp_path: Path
+    *, case: _ManifestErrorCase, tmp_path: Path
 ) -> None:
     """Every declared inconsistency fails when the manifest loads."""
     manifest_path = _write_manifest(tmp_path=tmp_path, manifest=case.manifest)
@@ -85,7 +85,7 @@ def test_invalid_manifest_is_rejected(
         _ = load_rejection_manifest(manifest_path=manifest_path)
 
 
-def test_directory_without_manifests_is_rejected(tmp_path: Path) -> None:
+def test_directory_without_manifests_is_rejected(*, tmp_path: Path) -> None:
     """A rejections directory holding nothing is a mistake, not an
     empty suite.
     """
@@ -118,7 +118,9 @@ def test_every_rejection_directory_is_declared() -> None:
     assert found == declared
 
 
-def test_scenario_without_gates_admits_every_language(tmp_path: Path) -> None:
+def test_scenario_without_gates_admits_every_language(
+    *, tmp_path: Path
+) -> None:
     """New languages join a scenario without a manifest edit."""
     manifest = load_rejection_manifest(
         manifest_path=_write_manifest(

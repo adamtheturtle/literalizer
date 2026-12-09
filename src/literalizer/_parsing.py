@@ -909,19 +909,12 @@ def _yaml_needs_roundtrip(*, source: str) -> bool:
     )
 
 
-class _YamlAnchorState(enum.Enum):
-    """Whether aliases can safely refer to a YAML anchor binding."""
-
-    OPEN_COLLECTION = enum.auto()
-    COMPLETE = enum.auto()
-
-
 @beartype
-@dataclasses.dataclass
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class _YamlAnchorBinding:
-    """One binding of an anchor name, which may be shadowed."""
+    """The identity of one anchored collection as it opens."""
 
-    state: _YamlAnchorState
+    anchor: str
 
 
 @beartype
@@ -933,16 +926,15 @@ def _yaml_event_anchor(*, event: _AnchoredYamlEvent) -> str:
 
 
 @beartype
-def _bind_yaml_anchor(
+def _close_yaml_collection(
     *,
-    event: _AnchoredYamlEvent,
-    binding: _YamlAnchorBinding,
-    latest_binding: dict[str, _YamlAnchorBinding],
+    open_collections: list[_YamlAnchorBinding | None],
+    open_anchors: dict[str, _YamlAnchorBinding],
 ) -> None:
-    """Publish a binding when its node has an anchor name."""
-    anchor = _yaml_event_anchor(event=event)
-    if anchor != "":
-        latest_binding[anchor] = binding
+    """Close the current collection without removing a newer binding."""
+    closing = open_collections.pop()
+    if closing is not None and open_anchors.get(closing.anchor) is closing:
+        del open_anchors[closing.anchor]
 
 
 @beartype
@@ -954,39 +946,30 @@ def _self_referential_alias(*, source: str) -> str | None:
     has since claimed the same name. For example, in ``&x [1, &x 2, *x]``
     the alias refers to the scalar while the outer sequence is still open.
     """
-    latest_binding: dict[str, _YamlAnchorBinding] = {}
-    open_collections: list[_YamlAnchorBinding] = []
+    open_anchors: dict[str, _YamlAnchorBinding] = {}
+    open_collections: list[_YamlAnchorBinding | None] = []
     try:
         for event in require_yaml(yaml=YAML()).parse(stream=source):
             match event:
                 case CollectionStartEvent():
-                    binding = _YamlAnchorBinding(
-                        state=_YamlAnchorState.OPEN_COLLECTION
-                    )
+                    anchor = _yaml_event_anchor(event=event)
+                    binding = None
+                    if anchor != "":
+                        binding = _YamlAnchorBinding(anchor=anchor)
+                        open_anchors[anchor] = binding
                     open_collections.append(binding)
-                    _bind_yaml_anchor(
-                        event=event,
-                        binding=binding,
-                        latest_binding=latest_binding,
-                    )
                 case CollectionEndEvent():
-                    open_collections.pop().state = _YamlAnchorState.COMPLETE
-                case ScalarEvent():
-                    _bind_yaml_anchor(
-                        event=event,
-                        binding=_YamlAnchorBinding(
-                            state=_YamlAnchorState.COMPLETE
-                        ),
-                        latest_binding=latest_binding,
+                    _close_yaml_collection(
+                        open_collections=open_collections,
+                        open_anchors=open_anchors,
                     )
-                case AliasEvent():
-                    alias = _yaml_event_anchor(event=event)
-                    target = latest_binding.get(alias)
-                    if (
-                        target is not None
-                        and target.state is _YamlAnchorState.OPEN_COLLECTION
-                    ):
-                        return alias
+                case ScalarEvent():
+                    anchor = _yaml_event_anchor(event=event)
+                    _ = open_anchors.pop(anchor, None)
+                case AliasEvent() if (
+                    alias := _yaml_event_anchor(event=event)
+                ) in open_anchors:
+                    return alias
                 case _:
                     pass
     except (YAMLError, ValueError, IndexError, AttributeError):

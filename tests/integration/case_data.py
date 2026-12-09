@@ -123,7 +123,7 @@ def load_case_data(*, input_info: CaseInput) -> CaseData:
     )
 
 
-def _nested_dict_keys(data: CaseData) -> Iterator[object]:
+def _nested_dict_keys(*, data: CaseData) -> Iterator[object]:
     """Visit dictionary keys inside the containers discovery inspects."""
     match data:
         case dict():
@@ -138,7 +138,7 @@ def _nested_dict_keys(data: CaseData) -> Iterator[object]:
             return
 
 
-def has_non_printable_ascii_dict_keys(data: CaseData) -> bool:
+def has_non_printable_ascii_dict_keys(*, data: CaseData) -> bool:
     """Return whether a nonempty dict key is outside printable ASCII."""
     return any(
         isinstance(key, str)
@@ -160,7 +160,7 @@ def has_invalid_dict_keys(
     )
 
 
-def has_special_floats(data: CaseData) -> bool:
+def has_special_floats(*, data: CaseData) -> bool:
     """Return ``True`` if *data* contains a non-finite float (``inf``,
     ``-inf``, or ``nan``).
     """

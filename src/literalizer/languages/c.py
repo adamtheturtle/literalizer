@@ -196,7 +196,7 @@ def _make_format_c_entry(
     """
 
     @beartype
-    def _format_c_entry(original: Value, formatted: str) -> str:
+    def _format_c_entry(original: Value, formatted: str, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_format_c_entry(
             original=original,
@@ -289,7 +289,7 @@ def _make_format_c_entry_record(
     """
 
     @beartype
-    def _format_c_entry(original: Value, formatted: str) -> str:
+    def _format_c_entry(original: Value, formatted: str, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_format_c_entry_record(
             original=original,
@@ -780,10 +780,7 @@ _CALL_LITERAL_SYNTAX = CallLiteralSyntax(
 
 @beartype
 def _format_c_call_declaration(
-    name: str,
-    value: str,
-    _data: Value,
-    _modifiers: frozenset[enum.Enum],
+    name: str, value: str, _data: Value, _modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Format a C declaration binding a call result.
 
@@ -809,7 +806,7 @@ def _format_c_call_declaration(
 
 
 @beartype
-def _format_c_call_assignment(name: str, value: str, _data: Value) -> str:
+def _format_c_call_assignment(name: str, value: str, _data: Value, /) -> str:
     """Format a C reassignment binding a call result.
 
     The call-expression counterpart of :func:`_format_c_call_declaration`;
@@ -949,7 +946,7 @@ def _c_json_object_key(key: Scalar, /) -> str:
     narrows its static :data:`~literalizer._types.Scalar` type to
     :class:`str` without a redundant runtime branch.
     """
-    return format_string_c(value=str(object=key))
+    return format_string_c(str(object=key))
 
 
 @beartype
@@ -985,7 +982,7 @@ def _c_cjson_scalar_create(
         case float():
             return f"cJSON_CreateNumber({format_float(value)})"
         case str():
-            literal = format_string_c(value=value)
+            literal = format_string_c(value)
             return f"cJSON_CreateString({literal})"
         case None:
             return "cJSON_CreateNull()"
@@ -1527,7 +1524,7 @@ class C(metaclass=LanguageCls):
         ):
             raise IncompatibleFormatsError(_CJSON_RECORD_REJECTED_MSG)
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Raise if the spec cannot produce valid C for *data*.
 
         Under ``json_type=CJSON`` a dict becomes a
@@ -1613,6 +1610,7 @@ class C(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -1633,6 +1631,7 @@ class C(metaclass=LanguageCls):
 
     def wrap_combined_in_file(
         self,
+        *,
         declaration: str,
         assignment: str,
         context: FileWrapperContext,
@@ -1904,8 +1903,7 @@ class C(metaclass=LanguageCls):
 
             @beartype
             def _format_cjson_call_arg(
-                raw_value: Value,
-                _formatted: str,
+                raw_value: Value, _formatted: str, /
             ) -> str:
                 """Render a scalar call argument as a cJSON expression."""
                 return _c_cjson_scalar_create(
@@ -1919,10 +1917,7 @@ class C(metaclass=LanguageCls):
         string_field = self.string_field
 
         @beartype
-        def _format_c_call_arg(
-            raw_value: Value,
-            formatted: str,
-        ) -> str:
+        def _format_c_call_arg(raw_value: Value, formatted: str, /) -> str:
             """Wrap time arguments omitted by the shared entry
             formatter.
             """
@@ -2034,7 +2029,7 @@ class C(metaclass=LanguageCls):
         """
 
         @beartype
-        def _open(items: list[Value]) -> str:
+        def _open(items: list[Value], /) -> str:
             """Return the bare-brace or ``(CVal[]){`` opener."""
             if _all_record_shaped(items):
                 return "{"
@@ -2196,7 +2191,7 @@ class C(metaclass=LanguageCls):
         )
         base: Callable[[int], str]
         if suffix_is_auto:
-            base = make_long_suffix_formatter(base=self.integer_format)
+            base = make_long_suffix_formatter(self.integer_format)
         else:
             base = self.integer_format
         if self.integer_format is not type(self.integer_format).DECIMAL:
@@ -2360,6 +2355,7 @@ class C(metaclass=LanguageCls):
                 value: str,
                 data: Value,
                 _modifiers: frozenset[enum.Enum],
+                /,
             ) -> str:
                 """Build a cJSON node tree and declare its root."""
                 source = _cjson_binding_source(value=value, data=data)
@@ -2385,6 +2381,7 @@ class C(metaclass=LanguageCls):
             value: str,
             data: Value,
             _modifiers: frozenset[enum.Enum],
+            /,
         ) -> str:
             """Format a C variable declaration."""
             lhs = self._record_binding_lhs(data)
@@ -2425,9 +2422,7 @@ class C(metaclass=LanguageCls):
 
             @beartype
             def _format_cjson_assign(
-                name: str,
-                value: str,
-                data: Value,
+                name: str, value: str, data: Value, /
             ) -> str:
                 """Build a cJSON node tree and reassign the binding."""
                 source = _cjson_binding_source(value=value, data=data)
@@ -2448,7 +2443,7 @@ class C(metaclass=LanguageCls):
         format_entry = self._format_entry
 
         @beartype
-        def _format_assign(name: str, value: str, data: Value) -> str:
+        def _format_assign(name: str, value: str, data: Value, /) -> str:
             """Format a C variable assignment."""
             lhs = self._record_binding_lhs(data)
             if isinstance(lhs, _CArrayType):

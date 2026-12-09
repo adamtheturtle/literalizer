@@ -78,7 +78,7 @@ def _apply_outer_transform(
     return outer(dataclasses.replace(context, call=expression))
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class GroupedCallTransform:
     """Retain operand metadata while grouping a generated expression."""
 
@@ -102,7 +102,7 @@ class GroupedCallTransform:
         )
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class LiteralArgumentsTransform:
     """An expression with native operands and a real call convention."""
 
@@ -274,7 +274,7 @@ def followup_result_slots(
     )
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class WrapperCallTransform:
     """A call producer retaining wrapper operands and declaration
     scopes.
@@ -364,7 +364,7 @@ class _NativeSequenceExpressionLanguage(Protocol):
         ...
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class SequenceCallTransform:
     """A one-element native sequence containing the call's actual
     result.
@@ -396,7 +396,7 @@ class SequenceCallTransform:
         return self.spec.sequence_open([]) + call + config.close
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class IntegerResultCallTransform:
     """Retain arithmetic, inner comments, and outer operand metadata."""
 
@@ -420,7 +420,7 @@ class IntegerResultCallTransform:
         )
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class ConditionalCallTransform:
     """Retain both conditional arms, comments, and outer operand use."""
 

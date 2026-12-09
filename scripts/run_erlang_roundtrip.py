@@ -38,7 +38,7 @@ _ENCODE = """\
 """
 
 
-def _build_program(json_text: str) -> str:
+def _build_program(*, json_text: str) -> str:
     """Return a runnable Erlang escript literalized from *json_text*."""
     result = roundtrip_common.literalize_new_variable(
         language=Erlang(json_type=Erlang.json_types.OTP_JSON),

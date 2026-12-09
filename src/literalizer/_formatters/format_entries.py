@@ -12,7 +12,7 @@ from literalizer._types import Value
 
 @beartype
 def _format_variable(
-    name: str, value: str, _data: Value, template: str
+    *, name: str, value: str, _data: Value, template: str
 ) -> str:
     """Format a variable declaration or assignment."""
     return template.format(name=name, value=value)
@@ -32,7 +32,7 @@ def variable_formatter(*, template: str) -> Callable[[str, str, Value], str]:
     """
 
     @beartype
-    def _format(name: str, value: str, _data: Value) -> str:
+    def _format(name: str, value: str, _data: Value, /) -> str:
         """Delegate to module-level implementation."""
         return _format_variable(
             name=name, value=value, _data=_data, template=template
@@ -43,6 +43,7 @@ def variable_formatter(*, template: str) -> Callable[[str, str, Value], str]:
 
 @beartype
 def assignment_formatter_from_declaration(
+    *,
     formatter: Callable[[str, str, Value, frozenset[enum.Enum]], str],
 ) -> Callable[[str, str, Value], str]:
     """Return a 3-arg assignment formatter wrapping a declaration
@@ -55,7 +56,7 @@ def assignment_formatter_from_declaration(
     """
 
     @beartype
-    def _format(name: str, value: str, data: Value) -> str:
+    def _format(name: str, value: str, data: Value, /) -> str:
         """Format a variable assignment by delegating to the declaration
         formatter.
         """
@@ -66,6 +67,7 @@ def assignment_formatter_from_declaration(
 
 @beartype
 def declaration_formatter_ignoring_modifiers(
+    *,
     formatter: Callable[[str, str, Value], str],
 ) -> Callable[[str, str, Value, frozenset[enum.Enum]], str]:
     """Adapt a 3-arg callable to the 4-arg declaration formatter shape.
@@ -77,10 +79,7 @@ def declaration_formatter_ignoring_modifiers(
 
     @beartype
     def _format(
-        name: str,
-        value: str,
-        data: Value,
-        _modifiers: frozenset[enum.Enum],
+        name: str, value: str, data: Value, _modifiers: frozenset[enum.Enum], /
     ) -> str:
         """Delegate to the wrapped 3-arg formatter, dropping modifiers."""
         return formatter(name, value, data)
@@ -116,6 +115,7 @@ def variable_declaration_formatter(
         value: str,
         _data: Value,
         _modifiers: frozenset[enum.Enum],
+        /,
     ) -> str:
         """Delegate to module-level implementation, ignoring modifiers."""
         return _format_variable(
@@ -127,6 +127,7 @@ def variable_declaration_formatter(
 
 @beartype
 def _format_tuple_dict_entry(
+    *,
     key: str,
     raw_value: Value,
     formatted_value: str,
@@ -152,7 +153,7 @@ def tuple_dict_entry(
     """
 
     @beartype
-    def _format(key: str, raw_value: Value, formatted_value: str) -> str:
+    def _format(key: str, raw_value: Value, formatted_value: str, /) -> str:
         """Delegate to module-level implementation."""
         return _format_tuple_dict_entry(
             key=key,
@@ -166,6 +167,7 @@ def tuple_dict_entry(
 
 @beartype
 def _format_braced_dict_entry(
+    *,
     key: str,
     raw_value: Value,
     formatted_value: str,
@@ -191,7 +193,7 @@ def braced_dict_entry(
     """
 
     @beartype
-    def _format(key: str, raw_value: Value, formatted_value: str) -> str:
+    def _format(key: str, raw_value: Value, formatted_value: str, /) -> str:
         """Delegate to module-level implementation."""
         return _format_braced_dict_entry(
             key=key,
@@ -204,7 +206,7 @@ def braced_dict_entry(
 
 
 @beartype
-def format_bytes_hex(value: bytes) -> str:
+def format_bytes_hex(value: bytes, /) -> str:
     """Format bytes as a hex string literal.
 
     Example: ``b"Hello"`` -> ``"48656c6c6f"``.
@@ -213,7 +215,7 @@ def format_bytes_hex(value: bytes) -> str:
 
 
 @beartype
-def format_bytes_base64(value: bytes) -> str:
+def format_bytes_base64(value: bytes, /) -> str:
     """Format bytes as a base64 string literal.
 
     Example: ``b"Hello"`` -> ``"SGVsbG8="``.
@@ -223,7 +225,7 @@ def format_bytes_base64(value: bytes) -> str:
 
 
 @beartype
-def passthrough_sequence_entry(_value: Value, item: str) -> str:
+def passthrough_sequence_entry(_value: Value, item: str, /) -> str:
     """Return *item* unchanged.
 
     Use this as ``format_sequence_entry`` for languages where sequence entries
@@ -233,7 +235,7 @@ def passthrough_sequence_entry(_value: Value, item: str) -> str:
 
 
 @beartype
-def _passthrough_set_entry(_value: Value, item: str) -> str:
+def _passthrough_set_entry(_value: Value, item: str, /) -> str:
     """Return *item* unchanged.
 
     Use this as ``format_set_entry`` for languages where set entries
@@ -294,6 +296,7 @@ def dict_entry_with_separator(
 
 @beartype
 def _format_dict_entry_with_template(
+    *,
     key: str,
     raw_value: Value,
     formatted_value: str,
@@ -322,7 +325,7 @@ def dict_entry_with_template(
     """
 
     @beartype
-    def _format(key: str, raw_value: Value, formatted_value: str) -> str:
+    def _format(key: str, raw_value: Value, formatted_value: str, /) -> str:
         """Delegate to module-level implementation."""
         return _format_dict_entry_with_template(
             key=key,

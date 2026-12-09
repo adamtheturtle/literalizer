@@ -124,7 +124,9 @@ def test_scaffold_refusal_through_golden_runner(
             assert not golden_path.exists()
 
 
-def test_redefinition_checks_the_selected_declaration(cases_dir: Path) -> None:
+def test_redefinition_checks_the_selected_declaration(
+    *, cases_dir: Path
+) -> None:
     """An explicit immutable Rust style bypasses the mutable fallback."""
     manifest = load_case_manifest(
         case_dir=cases_dir / "literalize_ref_both_forms"
@@ -152,6 +154,7 @@ def test_redefinition_checks_the_selected_declaration(cases_dir: Path) -> None:
 
 
 def test_external_consumer_requires_effective_call_syntax(
+    *,
     cases_dir: Path,
 ) -> None:
     """A reference-only format cannot host a native consumer call."""
@@ -174,6 +177,7 @@ def test_external_consumer_requires_effective_call_syntax(
 
 
 def test_only_explicit_reference_spelling_is_a_prerequisite(
+    *,
     cases_dir: Path,
 ) -> None:
     """An unsupported override excludes the explicit reference

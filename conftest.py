@@ -7,6 +7,7 @@ import pytest
 
 @pytest.fixture(scope="session", name="lazy_datadir")
 def fixture_lazy_datadir(
+    *,
     tmp_path_factory: pytest.TempPathFactory,
 ) -> Path:
     """Override pytest-regressions' ``lazy_datadir`` with a shared path.

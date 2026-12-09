@@ -67,7 +67,6 @@ from literalizer._language import (
     DatetimeFormatEnum,
     DeclarationStyleConfig,
     DictFormatConfig,
-    FileWrapperContext,
     FloatSpecialsMixin,
     FormatValueMixin,
     HeterogeneousBehavior,
@@ -84,6 +83,8 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
+    WrapInFile,
     body_preamble_from_scalars,
     date_scalar_preamble,
     default_call_data_dependent_preamble,
@@ -121,7 +122,7 @@ def _raku_num_float_formatter(
     """
 
     @beartype
-    def _format(value: float) -> str:
+    def _format(value: float, /) -> str:
         """Format *value* as a Raku ``Num`` literal."""
         formatted = formatter(value)
         if "e" in formatted.lower():
@@ -146,10 +147,10 @@ _format_string_double = make_backslash_string_formatter(
 
 
 @beartype
-def _format_string_single(value: str) -> str:
+def _format_string_single(value: str, /) -> str:
     """Escape null bytes and ``CRLF`` pairs in a double-quoted literal."""
     if "\0" in value or "\r\n" in value:
-        return _format_string_double(value=value)
+        return _format_string_double(value)
     return format_string_backslash_single_minimal(value=value)
 
 
@@ -220,7 +221,7 @@ def _raku_format_call_target(parts: Sequence[str], /) -> str:
 
 
 @beartype
-def _format_datetime_raku(value: dt.datetime) -> str:
+def _format_datetime_raku(value: dt.datetime, /) -> str:
     """Format a datetime as a Raku ``DateTime`` constructor."""
     if value.tzinfo is not None:
         value = normalize_datetime_utc(value=value, language_name="Raku")
@@ -600,6 +601,7 @@ class Raku(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -723,7 +725,7 @@ class Raku(metaclass=LanguageCls):
     supported_ref_cases: ClassVar[frozenset[IdentifierCase]] = ALL_REF_CASES
 
     @staticmethod
-    def validate_spec_for_data(data: Value) -> None:
+    def validate_spec_for_data(data: Value, /) -> None:
         """Reject data this target cannot represent as written.
 
         A Raku string is normalized by definition, so a value written
@@ -747,7 +749,7 @@ class Raku(metaclass=LanguageCls):
         """
 
         @beartype
-        def _validate(value: Value) -> None:
+        def _validate(value: Value, /) -> None:
             """Reject an argument this target would normalize."""
             reject_non_nfc_strings(data=value, language_name="Raku")
 
@@ -757,13 +759,11 @@ class Raku(metaclass=LanguageCls):
 
     wrap_calls_with_declarations = default_wrap_calls_with_declarations
 
-    wrap_in_file: ClassVar["staticmethod[[str, FileWrapperContext], str]"] = (
-        wrap_in_file_noop_static
-    )
+    wrap_in_file: ClassVar[WrapInFile] = wrap_in_file_noop_static
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = wrap_combined_in_file_noop_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        wrap_combined_in_file_noop_static
+    )
 
     date_format: DateFormats = DateFormats.RAKU
     datetime_format: DatetimeFormats = DatetimeFormats.RAKU

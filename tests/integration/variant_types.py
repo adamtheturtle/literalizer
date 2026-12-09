@@ -51,7 +51,7 @@ def compact_variant(
     )
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class VariantCase:
     """A format variant paired with its case-owned golden name."""
 

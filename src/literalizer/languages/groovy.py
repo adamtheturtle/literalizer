@@ -55,7 +55,6 @@ from literalizer._language import (
     DatetimeFormatEnum,
     DeclarationStyleConfig,
     DictFormatConfig,
-    FileWrapperContext,
     FloatSpecialsMixin,
     FormatValueMixin,
     HeterogeneousBehavior,
@@ -74,6 +73,8 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
+    WrapInFile,
     body_preamble_from_scalars,
     default_call_data_dependent_preamble,
     default_consumable_ref_value_inhibits_consuming_form,
@@ -124,29 +125,29 @@ def _preserve_negative_zero(*, value: float, formatted: str) -> str:
 
 
 @beartype
-def _format_float_repr(value: float) -> str:
+def _format_float_repr(value: float, /) -> str:
     """Format a repr-style float without losing negative zero."""
     return _preserve_negative_zero(
         value=value,
-        formatted=format_float_repr(value=value),
+        formatted=format_float_repr(value),
     )
 
 
 @beartype
-def _format_float_scientific(value: float) -> str:
+def _format_float_scientific(value: float, /) -> str:
     """Format a scientific float without losing negative zero."""
     return _preserve_negative_zero(
         value=value,
-        formatted=format_float_scientific(value=value),
+        formatted=format_float_scientific(value),
     )
 
 
 @beartype
-def _format_float_fixed(value: float) -> str:
+def _format_float_fixed(value: float, /) -> str:
     """Format a fixed float without losing negative zero."""
     return _preserve_negative_zero(
         value=value,
-        formatted=format_float_fixed(value=value),
+        formatted=format_float_fixed(value),
     )
 
 
@@ -219,7 +220,7 @@ class _GroovyOrderedMapFormatConfig(OrderedMapFormatConfig):
 
 
 @beartype
-def _escape_trailing_whitespace(match: re.Match[str]) -> str:
+def _escape_trailing_whitespace(match: re.Match[str], /) -> str:
     r"""Return one ``\u0020`` escape per character of the whitespace run
     *match*.
     """
@@ -227,7 +228,7 @@ def _escape_trailing_whitespace(match: re.Match[str]) -> str:
 
 
 @beartype
-def _format_string_multiline(value: str) -> str:
+def _format_string_multiline(value: str, /) -> str:
     r"""Format *value* as an exact Groovy triple-single-quoted string."""
     escaped = (
         value.replace("\\", "\\\\")
@@ -599,7 +600,7 @@ class Groovy(metaclass=LanguageCls):
             )
         )
 
-        def __call__(self, default_type: str) -> SetFormatConfig:
+        def __call__(self, *, default_type: str) -> SetFormatConfig:
             """Create a set format config for the given type."""
             return self.value(default_type)
 
@@ -782,13 +783,11 @@ class Groovy(metaclass=LanguageCls):
 
     wrap_calls_with_declarations = default_wrap_calls_with_declarations
 
-    wrap_in_file: ClassVar["staticmethod[[str, FileWrapperContext], str]"] = (
-        wrap_in_file_noop_static
-    )
+    wrap_in_file: ClassVar[WrapInFile] = wrap_in_file_noop_static
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = wrap_combined_in_file_noop_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        wrap_combined_in_file_noop_static
+    )
 
     date_format: DateFormats = DateFormats.GROOVY
     datetime_format: DatetimeFormats = DatetimeFormats.ISO

@@ -68,6 +68,7 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
     body_preamble_from_scalars,
     default_call_data_dependent_preamble,
     default_consumable_ref_value_inhibits_consuming_form,
@@ -105,7 +106,7 @@ _format_string_safe = reject_nul_string_formatter(
 
 @beartype
 def _format_occam_entry(
-    original: Value, formatted: str, *, datetime_as_int: bool
+    *, original: Value, formatted: str, datetime_as_int: bool
 ) -> str:
     """Wrap a formatted entry in the appropriate occam-pi ``LIT``
     constructor.
@@ -138,7 +139,7 @@ def _build_occam_entry_formatter(
     """Build an entry formatter from datetime output metadata."""
 
     @beartype
-    def _format(original: Value, formatted: str) -> str:
+    def _format(original: Value, formatted: str, /) -> str:
         """Wrap one Occam value."""
         return _format_occam_entry(
             original=original,
@@ -593,6 +594,7 @@ class Occam(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -611,9 +613,9 @@ class Occam(metaclass=LanguageCls):
             + ":"
         )
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = unsupported_wrap_combined_in_file_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        unsupported_wrap_combined_in_file_static
+    )
 
     date_format: DateFormats = DateFormats.ISO
     datetime_format: DatetimeFormats = DatetimeFormats.ISO

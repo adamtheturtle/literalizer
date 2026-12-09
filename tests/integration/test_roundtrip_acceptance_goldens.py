@@ -48,7 +48,7 @@ _EMIT = (
     argnames="case", argvalues=_CASES, ids=[case.name for case in _CASES]
 )
 def test_native_golden_roundtrip_acceptance(
-    case: _AcceptanceCase, version: enum.Enum, cases_dir: Path
+    *, case: _AcceptanceCase, version: enum.Enum, cases_dir: Path
 ) -> None:
     """Retain key exclusions and numeric equivalence for native values."""
     path = make_golden_path(

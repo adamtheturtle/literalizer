@@ -28,7 +28,7 @@ responsibility (see :func:`to_jsonable`).
 
 
 @beartype
-def _temporal_to_iso(data: dt.date | dt.time) -> str:
+def _temporal_to_iso(*, data: dt.date | dt.time) -> str:
     """Return ISO-8601 text for a date / datetime / time value.
 
     Naive datetimes are anchored to UTC so JSON consumers that require an
@@ -44,7 +44,7 @@ def _temporal_to_iso(data: dt.date | dt.time) -> str:
 
 
 @beartype
-def to_jsonable(data: Value) -> JsonValue:
+def to_jsonable(*, data: Value) -> JsonValue:
     """Convert *data* into a value that :func:`json.dumps` can serialize.
 
     Dates, datetimes, and times become ISO-8601 strings (JSON has no
@@ -76,6 +76,6 @@ def to_jsonable(data: Value) -> JsonValue:
 
 
 @beartype
-def format_json_value_text(data: Value) -> str:
+def format_json_value_text(*, data: Value) -> str:
     """Serialize *data* as a single-line JSON expression."""
     return json.dumps(obj=to_jsonable(data=data), ensure_ascii=False)

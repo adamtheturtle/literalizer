@@ -52,6 +52,7 @@ def fixture_lint_workflow() -> _LintWorkflow:
 
 
 def test_all_languages_have_lint_workflow(
+    *,
     lint_workflow: _LintWorkflow,
 ) -> None:
     """Every language is covered by a ``Lint <Class>`` step or
@@ -84,6 +85,7 @@ def test_all_languages_have_lint_workflow(
 
 
 def test_all_lint_jobs_in_completion_gate(
+    *,
     lint_workflow: _LintWorkflow,
 ) -> None:
     """Every lint job is in completion-lint needs."""

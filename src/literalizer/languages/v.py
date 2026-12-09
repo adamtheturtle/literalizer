@@ -212,16 +212,16 @@ def _format_v_empty_array_entry(
 
 
 @beartype
-def _format_v_bytes_hex(value: bytes) -> str:
+def _format_v_bytes_hex(value: bytes, /) -> str:
     """Format hexadecimal bytes through V's string formatter."""
-    return _format_string(value=value.hex())
+    return _format_string(value.hex())
 
 
 @beartype
-def _format_v_bytes_base64(value: bytes) -> str:
+def _format_v_bytes_base64(value: bytes, /) -> str:
     """Format base64 bytes through V's string formatter."""
-    encoded = format_bytes_base64(value=value)[1:-1]
-    return _format_string(value=encoded)
+    encoded = format_bytes_base64(value)[1:-1]
+    return _format_string(encoded)
 
 
 _V_I32_MIN = -(2**31)  # -2147483648
@@ -264,7 +264,7 @@ def _v_empty_element_uses_fallback(
 
 @beartype
 def _v_narrowed_empty_form(
-    siblings: Sequence[list[Value]],
+    siblings: Sequence[list[Value]], /
 ) -> RenderedEmptySequence:
     """Render a sibling-typed empty array with its inference decision."""
     element_type = infer_element_type(items=siblings[0])
@@ -282,7 +282,7 @@ def _v_narrowed_empty_form(
 
 
 @beartype
-def _format_v_u64_positive(value: int) -> str:
+def _format_v_u64_positive(value: int, /) -> str:
     """Format a positive value outside signed 64-bit range as a V
     ``u64`` typed conversion.
     """
@@ -291,6 +291,7 @@ def _format_v_u64_positive(value: int) -> str:
 
 @beartype
 def _make_v_i64_formatter(
+    *,
     base: Callable[[int], str],
 ) -> Callable[[int], str]:
     """Return a formatter that wraps *base*-formatted values in
@@ -302,7 +303,7 @@ def _make_v_i64_formatter(
     """
 
     @beartype
-    def _format(value: int) -> str:
+    def _format(value: int, /) -> str:
         """Format *value* as ``i64(<base(value)>)``."""
         return f"i64({base(value)})"
 
@@ -310,9 +311,7 @@ def _make_v_i64_formatter(
 
 
 @beartype
-def _v_collect_ids_needing_wrap(
-    data: Value,
-) -> frozenset[int]:
+def _v_collect_ids_needing_wrap(data: Value, /) -> frozenset[int]:
     """Return container ids that need interface-type wrapping in V.
 
     Extends :func:`collect_heterogeneous_container_ids` with a
@@ -334,7 +333,7 @@ def _v_collect_ids_needing_wrap(
     wrap_ids: set[int] = set(base_ids)
 
     @beartype
-    def _visit(item: Value) -> None:
+    def _visit(*, item: Value) -> None:
         """Recursively mark *item* and its containers if wrapping
         needed.
         """
@@ -372,21 +371,21 @@ def _build_v_interface_behavior() -> HeterogeneousBehavior:
     """INTERFACE strategy: wrap scalars in ``IVal(...)``."""
 
     @beartype
-    def _compute(data: Value) -> frozenset[int]:
+    def _compute(data: Value, /) -> frozenset[int]:
         """Return container ids whose scalar children should be
         wrapped.
         """
-        return _v_collect_ids_needing_wrap(data=data)
+        return _v_collect_ids_needing_wrap(data)
 
     @beartype
-    def _wrap_scalar(raw_value: Scalar, formatted: str) -> str:
+    def _wrap_scalar(raw_value: Scalar, formatted: str, /) -> str:
         """Wrap a scalar as ``IVal(formatted)`` or the null sentinel."""
         if raw_value is None:
             return _V_NULL_WRAPPED
         return f"{_V_IFACE_NAME}({formatted})"
 
     @beartype
-    def _wrap_non_scalar(_raw_value: Value, formatted: str) -> str:
+    def _wrap_non_scalar(_raw_value: Value, formatted: str, /) -> str:
         """Wrap a ref marker or container's formatted form as
         ``IVal(formatted)``.
         """
@@ -443,7 +442,7 @@ def _build_v_empty_container_preamble() -> Callable[[Value], tuple[str, ...]]:
     """
 
     @beartype
-    def _has_empty_container(item: Value) -> bool:
+    def _has_empty_container(*, item: Value) -> bool:
         """Return True if *item* or any descendant is an empty list,
         dict, or set.
         """
@@ -472,7 +471,7 @@ def _build_v_empty_container_preamble() -> Callable[[Value], tuple[str, ...]]:
 
 
 @beartype
-def _has_null_only_container(item: Value) -> bool:
+def _has_null_only_container(*, item: Value) -> bool:
     """Return ``True`` if *item* or a descendant is a non-empty list,
     set, or map whose members are all ``None``.
 
@@ -1146,6 +1145,7 @@ class V(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -1292,7 +1292,7 @@ class V(metaclass=LanguageCls):
         {IdentifierCase.SNAKE}
     )
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Reject shapes V's default strategy cannot type.
 
         A non-empty list, set, or map whose members are all ``None`` has
@@ -1329,6 +1329,7 @@ class V(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -1822,7 +1823,7 @@ class V(metaclass=LanguageCls):
                     code=f"[]{inner}{{}}",
                     uses_fallback_element_type=False,
                 )
-            return _v_narrowed_empty_form(siblings=siblings)
+            return _v_narrowed_empty_form(siblings)
 
         return dataclasses.replace(
             self.sequence_format.value, narrowed_empty_form=_narrow

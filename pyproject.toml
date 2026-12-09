@@ -63,7 +63,7 @@ dev = [
     "doccmd==2026.9.16.1",
     "furo==2025.12.19",
     # Keep CI on one published property-test runner, like the other tools.
-    "hypothesis==6.170.27",
+    "hypothesis==6.170.29",
     "import-linter==2.17",
     "interrogate==1.7.0",
     "mypy==2.4.1",
@@ -77,6 +77,7 @@ dev = [
     # ``.github/workflows/autofix.yml``.
     "prek==0.6.0",
     "pydantic==2.14.4",
+    "pydoclint==0.12.0",
     "pydocstringformatter==1.0.0",
     "pygments==2.21.0",
     "pylint[spelling]==4.1.5",
@@ -122,7 +123,7 @@ dev = [
     "strict-kwargs==2026.12.7.post4",
     "tenacity==9.2.1",
     "towncrier==26.9.0",
-    "ty==1.0.0",
+    "ty==1.2.0",
     "types-pygments==2.21.0.20261122",
     "types-pyyaml==6.0.12.20261122",
     "vale==3.29.0.0",
@@ -133,7 +134,7 @@ dev = [
 test = [
     { include-group = "cli" },
     "beartype==0.23.1",
-    "hypothesis==6.170.27",
+    "hypothesis==6.170.29",
     "pydantic==2.14.4",
     "pygments==2.21.0",
     "pytest==9.2.0",
@@ -429,6 +430,17 @@ SPELLING.spelling-store-unknown-words = "no"
 # Click commands parse their callback arguments from the command line.
 TYPECHECK.signature-mutators = [ "click.decorators.command" ]
 
+[tool.pydoclint]
+allow-init-docstring = true
+arg-type-hints-in-docstring = false
+check-class-attributes = false
+check-return-types = false
+check-style-mismatch = true
+check-yield-types = false
+include-stub-files = true
+skip-checking-raises = true
+style = "google"
+
 [tool.interrogate]
 fail-under = 100
 # An ``@overload`` stub has no body to document; the implementation it
@@ -526,6 +538,7 @@ ignore_names = [
     "CONTAINERS_MAP",
     "copybutton_exclude",
     # Used in documentation code examples
+    "coverage_modules",
     "custom",
     # ruamel.yaml configuration attributes
     "default_flow_style",
@@ -781,15 +794,26 @@ modules = [
 
 [[tool.importlinter.contracts]]
 id = "formatters-without-registry"
-name = "Shared formatters stay independent of concrete language registrations"
+name = "Shared language, rendering, and formatting code stays independent of concrete languages"
 type = "forbidden"
 source_modules = [
     "literalizer._formatters",
+    "literalizer._language",
+    "literalizer._literalize",
 ]
 forbidden_modules = [
     "literalizer.languages",
 ]
 
 [tool.strict_kwargs]
-select = [ "KW001", "KW003" ]
-definition_paths = [ "src/literalizer/_literalize.py", "src/literalizer/_parsing.py", "src/literalizer/api.py" ]
+select = [ "ALL" ]
+# Generated Python programs are checked by their native golden runners.
+extend_exclude = [ "/tests/integration/cases/*/goldens/" ]
+force_exclude = true
+
+[tool.fixit]
+disable = [ "fixit.rules" ]
+enable = [
+    "fixit.rules:NoNamedTuple",
+    "fixit.rules.extra:ExplicitFrozenDataclass",
+]

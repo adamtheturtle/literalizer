@@ -92,6 +92,7 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
     default_call_data_dependent_preamble,
     default_consumable_ref_value_inhibits_consuming_form,
     default_format_call_arg_ref_identifier,
@@ -123,13 +124,14 @@ from literalizer.exceptions import (
 
 
 @beartype
-def _apply_purescript_date_iso(value: dt.date, prefix: str) -> str:
+def _apply_purescript_date_iso(*, value: dt.date, prefix: str) -> str:
     """Format a date as a PureScript string via ISO 8601."""
-    return f"{prefix}Str {format_date_iso(value=value)}"
+    return f"{prefix}Str {format_date_iso(value)}"
 
 
 @beartype
 def _build_purescript_date_iso(
+    *,
     prefix: str,
 ) -> Callable[[dt.date], str]:
     """Build a date formatter that produces ``{prefix}Str``
@@ -137,7 +139,7 @@ def _build_purescript_date_iso(
     """
 
     @beartype
-    def _format(value: dt.date) -> str:
+    def _format(value: dt.date, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_purescript_date_iso(value=value, prefix=prefix)
 
@@ -145,13 +147,14 @@ def _build_purescript_date_iso(
 
 
 @beartype
-def _apply_purescript_time_iso(value: dt.time, prefix: str) -> str:
+def _apply_purescript_time_iso(*, value: dt.time, prefix: str) -> str:
     """Format a time as a PureScript string via ISO 8601."""
-    return f"{prefix}Str {format_time_iso(value=value)}"
+    return f"{prefix}Str {format_time_iso(value)}"
 
 
 @beartype
 def _build_purescript_time_iso(
+    *,
     prefix: str,
 ) -> Callable[[dt.time], str]:
     """Build a time formatter that produces ``{prefix}Str``
@@ -159,7 +162,7 @@ def _build_purescript_time_iso(
     """
 
     @beartype
-    def _format(value: dt.time) -> str:
+    def _format(value: dt.time, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_purescript_time_iso(value=value, prefix=prefix)
 
@@ -167,13 +170,14 @@ def _build_purescript_time_iso(
 
 
 @beartype
-def _apply_purescript_datetime_iso(value: dt.datetime, prefix: str) -> str:
+def _apply_purescript_datetime_iso(*, value: dt.datetime, prefix: str) -> str:
     """Format a datetime as a PureScript string via ISO 8601."""
-    return f"{prefix}Str {format_datetime_iso(value=value)}"
+    return f"{prefix}Str {format_datetime_iso(value)}"
 
 
 @beartype
 def _build_purescript_datetime_iso(
+    *,
     prefix: str,
 ) -> Callable[[dt.datetime], str]:
     """Build a datetime formatter that produces ``{prefix}Str``
@@ -181,7 +185,7 @@ def _build_purescript_datetime_iso(
     """
 
     @beartype
-    def _format(value: dt.datetime) -> str:
+    def _format(value: dt.datetime, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_purescript_datetime_iso(value=value, prefix=prefix)
 
@@ -190,6 +194,7 @@ def _build_purescript_datetime_iso(
 
 @beartype
 def _build_purescript_datetime_epoch(
+    *,
     prefix: str,
 ) -> Callable[[dt.datetime], str]:
     """Build a datetime formatter that produces ``{prefix}Int`` from
@@ -204,21 +209,19 @@ def _build_purescript_datetime_epoch(
 
 
 @beartype
-def _apply_purescript_bytes_hex(value: bytes, prefix: str) -> str:
+def _apply_purescript_bytes_hex(*, value: bytes, prefix: str) -> str:
     """Format bytes as a PureScript hex string."""
-    return f"{prefix}Str {format_bytes_hex(value=value)}"
+    return f"{prefix}Str {format_bytes_hex(value)}"
 
 
 @beartype
-def _build_purescript_bytes_hex(
-    prefix: str,
-) -> Callable[[bytes], str]:
+def _build_purescript_bytes_hex(prefix: str, /) -> Callable[[bytes], str]:
     """Build a bytes formatter that produces ``{prefix}Str`` hex
     constructors.
     """
 
     @beartype
-    def _format(value: bytes) -> str:
+    def _format(value: bytes, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_purescript_bytes_hex(value=value, prefix=prefix)
 
@@ -226,21 +229,19 @@ def _build_purescript_bytes_hex(
 
 
 @beartype
-def _apply_purescript_bytes_base64(value: bytes, prefix: str) -> str:
+def _apply_purescript_bytes_base64(*, value: bytes, prefix: str) -> str:
     """Format bytes as a PureScript base64 string."""
-    return f"{prefix}Str {format_bytes_base64(value=value)}"
+    return f"{prefix}Str {format_bytes_base64(value)}"
 
 
 @beartype
-def _build_purescript_bytes_base64(
-    prefix: str,
-) -> Callable[[bytes], str]:
+def _build_purescript_bytes_base64(prefix: str, /) -> Callable[[bytes], str]:
     """Build a bytes formatter that produces ``{prefix}Str`` base64
     constructors.
     """
 
     @beartype
-    def _format(value: bytes) -> str:
+    def _format(value: bytes, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_purescript_bytes_base64(value=value, prefix=prefix)
 
@@ -252,14 +253,14 @@ _PURESCRIPT_INT32_MAX = 2**31 - 1
 
 
 @beartype
-def _purescript_int_fits_in_int32(value: int) -> bool:
+def _purescript_int_fits_in_int32(*, value: int) -> bool:
     """Return whether *value* fits in the 32-bit ``Int`` type."""
     return _PURESCRIPT_INT32_MIN <= value <= _PURESCRIPT_INT32_MAX
 
 
 @beartype
 def _purescript_datetime_has_large_int(
-    value: dt.datetime, datetime_type_produced: type[object]
+    *, value: dt.datetime, datetime_type_produced: type[object]
 ) -> bool:
     """Return whether an epoch datetime requires the wide integer
     carrier.
@@ -271,7 +272,7 @@ def _purescript_datetime_has_large_int(
 
 @beartype
 def _purescript_has_large_int(
-    val: Value, datetime_type_produced: type[object]
+    *, val: Value, datetime_type_produced: type[object]
 ) -> bool:
     """Return True if *val* contains an integer that overflows
     PureScript's 32-bit ``Int``.
@@ -304,7 +305,7 @@ def _purescript_has_large_int(
 
 
 @beartype
-def _purescript_int_literal(value: int, base: Callable[[int], str]) -> str:
+def _purescript_int_literal(*, value: int, base: Callable[[int], str]) -> str:
     """Avoid a positive literal outside the signed ``Int`` range."""
     if value == -(2**31):
         return f"({base(value + 1)} - {base(1)})"
@@ -313,7 +314,7 @@ def _purescript_int_literal(value: int, base: Callable[[int], str]) -> str:
 
 @beartype
 def _apply_purescript_integer_formatter(
-    value: int, prefix: str, base: Callable[[int], str]
+    *, value: int, prefix: str, base: Callable[[int], str]
 ) -> str:
     """Format an integer with a constructor prefix."""
     if _purescript_int_fits_in_int32(value=value):
@@ -334,6 +335,7 @@ def _apply_purescript_integer_formatter(
 
 @beartype
 def _build_purescript_integer_formatter(
+    *,
     prefix: str,
     base: Callable[[int], str],
 ) -> Callable[[int], str]:
@@ -343,7 +345,7 @@ def _build_purescript_integer_formatter(
     """
 
     @beartype
-    def _format(value: int) -> str:
+    def _format(value: int, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_purescript_integer_formatter(
             value=value, prefix=prefix, base=base
@@ -364,7 +366,7 @@ def _purescript_float_literal(formatted: str, /) -> str:
 
 @beartype
 def _apply_purescript_float_wrapper(
-    value: float, prefix: str, inner: Callable[[float], str]
+    *, value: float, prefix: str, inner: Callable[[float], str]
 ) -> str:
     """Format a float with a constructor prefix."""
     formatted = _purescript_float_literal(inner(value))
@@ -375,6 +377,7 @@ def _apply_purescript_float_wrapper(
 
 @beartype
 def _build_purescript_float_wrapper(
+    *,
     prefix: str,
     inner: Callable[[float], str],
 ) -> Callable[[float], str]:
@@ -383,7 +386,7 @@ def _build_purescript_float_wrapper(
     """
 
     @beartype
-    def _format(value: float) -> str:
+    def _format(value: float, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_purescript_float_wrapper(
             value=value, prefix=prefix, inner=inner
@@ -393,7 +396,7 @@ def _build_purescript_float_wrapper(
 
 
 @beartype
-def _purescript_native_string(value: str) -> str:
+def _purescript_native_string(value: str, /) -> str:
     """Render a string with PureScript escaping rules."""
     has_greedy_hex_boundary = any(
         character <= "\x1f"
@@ -424,13 +427,14 @@ def _purescript_native_string(value: str) -> str:
 
 
 @beartype
-def _apply_purescript_string(value: str, prefix: str) -> str:
+def _apply_purescript_string(*, value: str, prefix: str) -> str:
     """Wrap the shared string representation in a value constructor."""
-    return f"{prefix}Str {_purescript_native_string(value=value)}"
+    return f"{prefix}Str {_purescript_native_string(value)}"
 
 
 @beartype
 def _build_purescript_str_formatter(
+    *,
     prefix: str,
 ) -> Callable[[str], str]:
     """Build a string formatter that produces ``{prefix}Str``
@@ -438,7 +442,7 @@ def _build_purescript_str_formatter(
     """
 
     @beartype
-    def _format(value: str) -> str:
+    def _format(value: str, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_purescript_string(value=value, prefix=prefix)
 
@@ -447,7 +451,7 @@ def _build_purescript_str_formatter(
 
 @beartype
 def _purescript_dict_entry(
-    key: str, _raw_value: Value, formatted_value: str
+    key: str, _raw_value: Value, formatted_value: str, /
 ) -> str:
     """Format an entry whose key already has dictionary-key syntax."""
     return f"(Tuple {key} ({formatted_value}))"
@@ -456,8 +460,8 @@ def _purescript_dict_entry(
 # Backward-compatible module-level aliases used by the Enum members.
 _format_purescript_date_iso = _build_purescript_date_iso(prefix="P")
 _format_purescript_datetime_iso = _build_purescript_datetime_iso(prefix="P")
-_format_purescript_bytes_hex = _build_purescript_bytes_hex(prefix="P")
-_format_purescript_bytes_base64 = _build_purescript_bytes_base64(prefix="P")
+_format_purescript_bytes_hex = _build_purescript_bytes_hex("P")
+_format_purescript_bytes_base64 = _build_purescript_bytes_base64("P")
 _format_purescript_integer_decimal = _build_purescript_integer_formatter(
     prefix="P",
     base=str,
@@ -485,13 +489,13 @@ _format_purescript_string = _build_purescript_str_formatter(prefix="P")
 
 
 @beartype
-def _purescript_negative_float(val: float) -> bool:
+def _purescript_negative_float(*, val: float) -> bool:
     """Return True if *val* is a float requiring ``import Prelude``."""
     return math.copysign(1, val) < 0 or math.isinf(val) or math.isnan(val)
 
 
 @beartype
-def _purescript_children(val: Value) -> list[Value]:
+def _purescript_children(*, val: Value) -> list[Value]:
     """Return the values nested inside *val*."""
     match val:
         case list():
@@ -511,7 +515,7 @@ def _purescript_children(val: Value) -> list[Value]:
 
 @beartype
 def _purescript_scalar_needs_prelude(
-    val: Value, datetime_type_produced: type[object]
+    *, val: Value, datetime_type_produced: type[object]
 ) -> bool:
     """Return True if *val* is a scalar needing ``import Prelude``."""
     # Check bool before int (bool is a subclass of int).
@@ -533,7 +537,7 @@ def _purescript_scalar_needs_prelude(
 
 @beartype
 def _purescript_needs_prelude(
-    val: Value, datetime_type_produced: type[object]
+    *, val: Value, datetime_type_produced: type[object]
 ) -> bool:
     """Return True if *val* needs ``import Prelude``.
 
@@ -632,6 +636,7 @@ def _build_purescript_body_preamble(
 
 @beartype
 def _build_purescript_call_stub_lines(
+    *,
     parts: Sequence[str],
     params: Sequence[str],
     stub_return: StubReturn,
@@ -685,6 +690,7 @@ def _build_purescript_call_stub_lines(
 
 @beartype
 def _build_purescript_call_stub(
+    *,
     type_name: str | None,
 ) -> Callable[
     [Sequence[str], Sequence[str], StubReturn, Sequence[Value]],
@@ -726,7 +732,7 @@ def _purescript_format_call_arg(_original: Value, formatted: str, /) -> str:
 
 @beartype
 def _purescript_native_record_literal(
-    _value: dict[Scalar, Value], formatted_fields: Mapping[str, str]
+    _value: dict[Scalar, Value], formatted_fields: Mapping[str, str], /
 ) -> RenderedRecordLiteral:
     """Render a string-keyed mapping as a PureScript record."""
     return RenderedRecordLiteral(
@@ -748,7 +754,7 @@ def _purescript_native_record_shapes(
 
 
 @beartype
-def _purescript_native_shape(data: Value) -> str:
+def _purescript_native_shape(*, data: Value) -> str:
     """Describe the inferred type of a native record field."""
     if isinstance(data, dict):
         return repr(
@@ -774,7 +780,7 @@ def _purescript_native_shape(data: Value) -> str:
 
 
 @beartype
-def _check_purescript_native_int_widths(data: list[Value]) -> None:
+def _check_purescript_native_int_widths(*, data: list[Value]) -> None:
     """Require one numeric representation for array integers."""
     int_widths = {
         _purescript_native_shape(data=value)
@@ -788,7 +794,7 @@ def _check_purescript_native_int_widths(data: list[Value]) -> None:
 
 @beartype
 def _validate_purescript_native_record(
-    data: Value, reserved_fields: frozenset[str]
+    *, data: Value, reserved_fields: frozenset[str]
 ) -> None:
     """Reject shapes that cannot be inferred as native records."""
     if isinstance(data, OrderedMap):
@@ -830,7 +836,9 @@ def _validate_purescript_native_record(
 
 
 @beartype
-def _purescript_native_integer(value: int, base: Callable[[int], str]) -> str:
+def _purescript_native_integer(
+    *, value: int, base: Callable[[int], str]
+) -> str:
     """Emit an ``Int`` or exactly representable ``Number`` literal."""
     if _purescript_int_fits_in_int32(value=value):
         return _purescript_int_literal(value=value, base=base)
@@ -842,12 +850,13 @@ def _purescript_native_integer(value: int, base: Callable[[int], str]) -> str:
 
 @beartype
 def _build_purescript_native_float(
+    *,
     finite: Callable[[float], str],
 ) -> Callable[[float], str]:
     """Build a bare Number formatter including non-finite values."""
 
     @beartype
-    def _format(value: float) -> str:
+    def _format(value: float, /) -> str:
         """Render a Number without a ``Val`` constructor."""
         if math.isinf(value):
             return "(-(1.0 / 0.0))" if value < 0 else "(1.0 / 0.0)"
@@ -867,7 +876,7 @@ def _purescript_native_body_preamble(
 
 
 @beartype
-def _indent_purescript_let_calls(calls: str, indent: str) -> str:
+def _indent_purescript_let_calls(*, calls: str, indent: str) -> str:
     """Indent call expressions for a PureScript ``let`` block.
 
     Each statement receives two levels of *indent* plus ``_ = ``.  The
@@ -891,7 +900,7 @@ def _indent_purescript_let_calls(calls: str, indent: str) -> str:
 
 
 @beartype
-def _hoist_purescript_imports(preamble: str) -> str:
+def _hoist_purescript_imports(*, preamble: str) -> str:
     """Move every ``import ...`` line to the top of *preamble* and
     drop duplicates.
 
@@ -909,6 +918,7 @@ def _hoist_purescript_imports(preamble: str) -> str:
 
 @beartype
 def _build_purescript_call_output(
+    *,
     preamble: str,
     decl_part: str,
     calls: str,
@@ -1046,7 +1056,7 @@ def _argonaut_value_body_preamble(
 
 
 @beartype
-def _argonaut_parse_expression(data: Value) -> str:
+def _argonaut_parse_expression(*, data: Value) -> str:
     """Render a ``fromRight jsonNull (jsonParser "...")`` expression.
 
     ``jsonParser`` returns ``Either String Json``.  The literalizer
@@ -1066,10 +1076,7 @@ def _argonaut_parse_expression(data: Value) -> str:
 
 @beartype
 def _format_purescript_json_declaration(
-    name: str,
-    _value: str,
-    data: Value,
-    _modifiers: frozenset[enum.Enum],
+    name: str, _value: str, data: Value, _modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Format a ``Json`` declaration backed by ``jsonParser``."""
     expression = _argonaut_parse_expression(data=data)
@@ -1078,9 +1085,7 @@ def _format_purescript_json_declaration(
 
 @beartype
 def _format_purescript_json_assignment(
-    name: str,
-    _value: str,
-    data: Value,
+    name: str, _value: str, data: Value, /
 ) -> str:
     """Format a ``Json`` assignment backed by ``jsonParser``.
 
@@ -1095,7 +1100,9 @@ def _format_purescript_json_assignment(
 
 
 @beartype
-def _format_purescript_json_call_arg(raw_value: Value, _formatted: str) -> str:
+def _format_purescript_json_call_arg(
+    raw_value: Value, _formatted: str, /
+) -> str:
     """Format a direct call argument as a ``Json`` parse expression.
 
     PureScript curried calls parenthesize each argument so the inner
@@ -1568,7 +1575,7 @@ class PureScript(metaclass=LanguageCls):
         NON_KEBAB_REF_CASES
     )
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Raise if the spec cannot produce valid code for *data*.
 
         Under :attr:`json_type` the data must round-trip through a JSON
@@ -1656,6 +1663,7 @@ class PureScript(metaclass=LanguageCls):
 
     def wrap_calls_with_declarations(
         self,
+        *,
         declarations: tuple[str, ...],
         calls: str,
         context: FileWrapperContext,
@@ -1687,6 +1695,7 @@ class PureScript(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -1713,9 +1722,9 @@ class PureScript(metaclass=LanguageCls):
             f"module {self.module_name} where\n\n\n{preamble}\n\n\n{content}"
         )
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = unsupported_wrap_combined_in_file_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        unsupported_wrap_combined_in_file_static
+    )
 
     date_format: DateFormats = DateFormats.ISO
     datetime_format: DatetimeFormats = DatetimeFormats.ISO
@@ -2102,7 +2111,7 @@ class PureScript(metaclass=LanguageCls):
             base = _INT_BASE[self.integer_format.name]
 
             @beartype
-            def _native_integer(value: int) -> str:
+            def _native_integer(value: int, /) -> str:
                 """Render a bare native numeric literal."""
                 return _purescript_native_integer(value=value, base=base)
 
@@ -2134,7 +2143,7 @@ class PureScript(metaclass=LanguageCls):
         )
 
         @beartype
-        def _format_float_with_specials(value: float) -> str:
+        def _format_float_with_specials(value: float, /) -> str:
             """Format a float, handling inf and nan."""
             if math.isinf(value):
                 if value < 0:
@@ -2191,6 +2200,7 @@ class PureScript(metaclass=LanguageCls):
             value: str,
             data: Value,
             _modifiers: frozenset[enum.Enum],
+            /,
         ) -> str:
             """Format a variable declaration with type annotation."""
             base = _base_declaration(name, value, data, _modifiers)

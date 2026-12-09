@@ -167,7 +167,7 @@ class RefRendering:
         )
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class LiteralizeRefCase:
     """A parameterized literalize-ref golden-file test case."""
 
@@ -235,7 +235,7 @@ def discover_literalize_ref_cases(
     ]
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class LiteralizeRefVariantCase:
     """A reference scenario paired with an effective language variant."""
 

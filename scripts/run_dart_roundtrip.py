@@ -31,7 +31,7 @@ _LABEL = "Dart"
 _EXCLUDED_KEYS = ("biginteger",)
 
 
-def _build_program(json_text: str) -> str:
+def _build_program(*, json_text: str) -> str:
     """Return a runnable Dart program literalized from *json_text*."""
     trimmed = roundtrip_common.trim_keys(
         json_text=json_text,

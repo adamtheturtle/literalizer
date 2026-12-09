@@ -20,7 +20,7 @@ def make_i64_min_safe_formatter(
     """Render ``INT64_MIN`` without an overflowing positive operand."""
 
     @beartype
-    def _format(value: int) -> str:
+    def _format(value: int, /) -> str:
         """Format one integer, special-casing the signed 64-bit
         minimum.
         """
@@ -47,7 +47,7 @@ def make_negative_nondecimal_i64_formatter(
     additional_suffix = suffix.removeprefix(base_suffix)
 
     @beartype
-    def _format(value: int) -> str:
+    def _format(value: int, /) -> str:
         """Format one integer with a wide signed suffix when needed."""
         rendered = base(value)
         if value > _I32_MIN:
@@ -69,7 +69,7 @@ def _format_with_base(*, value: int, prefix: str, fmt: str) -> str:
 
 
 @beartype
-def format_integer_hex(value: int) -> str:
+def format_integer_hex(value: int, /) -> str:
     """Format an integer as a hexadecimal literal.
 
     Negative values are formatted with a leading ``-``.
@@ -80,7 +80,7 @@ def format_integer_hex(value: int) -> str:
 
 
 @beartype
-def format_integer_octal(value: int) -> str:
+def format_integer_octal(value: int, /) -> str:
     """Format an integer as an octal literal with ``0o`` prefix.
 
     Negative values are formatted with a leading ``-``.
@@ -91,7 +91,7 @@ def format_integer_octal(value: int) -> str:
 
 
 @beartype
-def format_integer_octal_c_style(value: int) -> str:
+def format_integer_octal_c_style(value: int, /) -> str:
     """Format an integer as a C-style octal literal with ``0`` prefix.
 
     Negative values are formatted with a leading ``-``.
@@ -106,7 +106,7 @@ def format_integer_octal_c_style(value: int) -> str:
 
 
 @beartype
-def format_integer_binary(value: int) -> str:
+def format_integer_binary(value: int, /) -> str:
     """Format an integer as a binary literal with ``0b`` prefix.
 
     Negative values are formatted with a leading ``-``.
@@ -117,7 +117,7 @@ def format_integer_binary(value: int) -> str:
 
 
 @beartype
-def format_integer_hex_erlang(value: int) -> str:
+def format_integer_hex_erlang(value: int, /) -> str:
     """Format an integer as an Erlang hexadecimal literal.
 
     Negative values are formatted with a leading ``-``.
@@ -128,7 +128,7 @@ def format_integer_hex_erlang(value: int) -> str:
 
 
 @beartype
-def format_integer_binary_erlang(value: int) -> str:
+def format_integer_binary_erlang(value: int, /) -> str:
     """Format an integer as an Erlang binary literal.
 
     Negative values are formatted with a leading ``-``.
@@ -159,7 +159,7 @@ def _format_integer_grouped(*, value: int, separator: str) -> str:
 
 
 @beartype
-def format_integer_underscore(value: int) -> str:
+def format_integer_underscore(value: int, /) -> str:
     """Format an integer with underscore separators every 3 digits.
 
     Example: ``1000000`` -> ``"1_000_000"``.
@@ -168,7 +168,7 @@ def format_integer_underscore(value: int) -> str:
 
 
 @beartype
-def format_integer_tick(value: int) -> str:
+def format_integer_tick(value: int, /) -> str:
     """Format an integer with tick (apostrophe) separators every 3 digits.
 
     Used by C++ digit separators.
@@ -179,14 +179,14 @@ def format_integer_tick(value: int) -> str:
 
 
 @beartype
-def _format_long_suffix(value: int, base: Callable[[int], str]) -> str:
+def _format_long_suffix(*, value: int, base: Callable[[int], str]) -> str:
     """Format with ``L`` suffix."""
     return f"{base(value)}L"
 
 
 @beartype
 def make_long_suffix_formatter(
-    base: Callable[[int], str],
+    base: Callable[[int], str], /
 ) -> Callable[[int], str]:
     """Wrap a formatter so its output gets an ``L`` suffix.
 
@@ -194,7 +194,7 @@ def make_long_suffix_formatter(
     """
 
     @beartype
-    def _format(value: int) -> str:
+    def _format(value: int, /) -> str:
         """Delegate to module-level implementation."""
         return _format_long_suffix(value=value, base=base)
 
@@ -203,6 +203,7 @@ def make_long_suffix_formatter(
 
 @beartype
 def _format_overflow_suffix(
+    *,
     value: int,
     base: Callable[[int], str],
     min_value: int,
@@ -236,7 +237,7 @@ def make_overflow_suffix_formatter(
     """
 
     @beartype
-    def _format(value: int) -> str:
+    def _format(value: int, /) -> str:
         """Delegate to module-level implementation."""
         return _format_overflow_suffix(
             value=value,
@@ -250,13 +251,14 @@ def make_overflow_suffix_formatter(
 
 
 @beartype
-def _format_int64_cast(value: int, base: Callable[[int], str]) -> str:
+def _format_int64_cast(*, value: int, base: Callable[[int], str]) -> str:
     """Format with ``int64()`` cast."""
     return f"int64({base(value)})"
 
 
 @beartype
 def make_int64_cast_formatter(
+    *,
     base: Callable[[int], str],
 ) -> Callable[[int], str]:
     """Wrap a formatter so its output is cast to ``int64``.
@@ -265,7 +267,7 @@ def make_int64_cast_formatter(
     """
 
     @beartype
-    def _format(value: int) -> str:
+    def _format(value: int, /) -> str:
         """Delegate to module-level implementation."""
         return _format_int64_cast(value=value, base=base)
 
@@ -289,7 +291,7 @@ def make_overflow_fallback_formatter(
     """
 
     @beartype
-    def _format(value: int) -> str:
+    def _format(value: int, /) -> str:
         """Format, delegating to *fallback* when out of range."""
         if min_value <= value <= max_value:
             return base(value)
@@ -313,7 +315,7 @@ def raise_for_unrepresentable_int(
     """
 
     @beartype
-    def _format(value: int) -> str:
+    def _format(value: int, /) -> str:
         """Raise ``UnrepresentableIntegerError``."""
         msg = (
             f"{language_name} cannot represent integer {value} without "
@@ -340,7 +342,7 @@ def make_unsigned_overflow_fallback(
     """
 
     @beartype
-    def _format(value: int) -> str:
+    def _format(value: int, /) -> str:
         """Delegate to *format_positive*, raising outside ``u64``."""
         if value < 0:
             msg = (
@@ -376,7 +378,7 @@ def make_ull_fallback(
     """
 
     @beartype
-    def _format_positive_ull(value: int) -> str:
+    def _format_positive_ull(value: int, /) -> str:
         """Format a non-negative integer with a ``ULL`` suffix."""
         return f"{value}ULL"
 

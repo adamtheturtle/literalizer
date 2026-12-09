@@ -35,7 +35,7 @@ _REF_DATA_ADAPTER = TypeAdapter[RefData](type=RefData)
 
 
 @beartype
-def collect_ref_names(data: RefData, *, ref_key: str) -> Iterator[str]:
+def collect_ref_names(*, data: RefData, ref_key: str) -> Iterator[str]:
     """Yield reference names in document order without intermediate lists.
 
     Binding preparation retains the first position of each repeated name,

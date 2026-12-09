@@ -99,7 +99,7 @@ def _required_library(*, libraries: set[Path], crate: str) -> str:
 @click.option(
     "--github-env", is_flag=True, help="Emit GitHub environment file entries."
 )
-def main(destination: Path, *, github_env: bool) -> None:
+def main(*, destination: Path, github_env: bool) -> None:
     """Stage dependencies in a new directory and print shell exports."""
     cargo = shutil.which(cmd="cargo")
     if cargo is None:

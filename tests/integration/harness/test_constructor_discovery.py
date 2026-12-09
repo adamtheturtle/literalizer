@@ -14,7 +14,7 @@ from tests.integration.case_manifests import (
 from tests.integration.golden_outcomes import Exclusion
 
 
-def test_selected_backend_requires_native_consumer(tmp_path: Path) -> None:
+def test_selected_backend_requires_native_consumer(*, tmp_path: Path) -> None:
     """A consumer table must not silently narrow capability selection."""
     case_dir = tmp_path / "data_declaration"
     case_dir.mkdir()
@@ -37,7 +37,7 @@ def test_selected_backend_requires_native_consumer(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(argnames="owner_count", argvalues=[0, 2])
 def test_every_matching_owner(
-    tmp_path: Path, cases_dir: Path, owner_count: int
+    *, tmp_path: Path, cases_dir: Path, owner_count: int
 ) -> None:
     """Keep every native owner and reject missing fixture ownership."""
     baseline = constructor_cases.constructor_binding_cases(cases_dir=cases_dir)
@@ -75,7 +75,9 @@ def test_every_matching_owner(
         assert len(matching) == owner_count
 
 
-def test_unsupported_constructor_binding_is_excluded(cases_dir: Path) -> None:
+def test_unsupported_constructor_binding_is_excluded(
+    *, cases_dir: Path
+) -> None:
     """A backend that cannot bind the call result supplies no golden
     work.
     """

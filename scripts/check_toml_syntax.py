@@ -20,7 +20,7 @@ def check_file(*, path: Path) -> bool:
 
 @click.command()
 @click.argument("filename")
-def main(filename: str) -> None:
+def main(*, filename: str) -> None:
     """Check syntax of the given TOML file."""
     if not check_file(path=Path(filename)):
         sys.exit(1)

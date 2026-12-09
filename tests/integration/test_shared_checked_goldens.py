@@ -26,7 +26,7 @@ _CHECKED_CASES = shared_checked_cases(
     ],
 )
 def test_shared_checked_golden(
-    case: SharedCheckedCase, file_regression: FileRegressionFixture
+    *, case: SharedCheckedCase, file_regression: FileRegressionFixture
 ) -> None:
     """The actual public result must call receivers and pair expected rows."""
     recipe = case.recipe

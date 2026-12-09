@@ -88,7 +88,7 @@ def _emit(*, value: JsonValue, path_expr: str) -> str:
     return '"null"'
 
 
-def _build_program(json_text: str) -> str:
+def _build_program(*, json_text: str) -> str:
     """Return a runnable Tcl script literalized from *json_text*."""
     result = roundtrip_common.literalize_new_variable(
         language=Tcl(),

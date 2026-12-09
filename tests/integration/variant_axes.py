@@ -96,7 +96,7 @@ class _EscapesNullByte(Protocol):
     string_literals_escape_null_byte: bool
 
 
-def _comment_suffix(selected: enum.Enum) -> bool:
+def _comment_suffix(selected: enum.Enum, /) -> bool:
     """Return whether a comment format closes with a terminator."""
     return bool(
         enum_payload(
@@ -105,20 +105,20 @@ def _comment_suffix(selected: enum.Enum) -> bool:
     )
 
 
-def _escapes_null_byte(selected: enum.Enum) -> bool:
+def _escapes_null_byte(selected: enum.Enum, /) -> bool:
     """Return whether this member's formatter escapes an embedded null."""
     if not isinstance(selected, _EscapesNullByte):
         raise NotImplementedError
     return selected.string_literals_escape_null_byte
 
 
-def _json_type_label(target: AxisTarget, selected: enum.Enum) -> str:
+def _json_type_label(target: AxisTarget, selected: enum.Enum, /) -> str:
     """Prefer the language's name for its JSON representation."""
     declared = target.lang_cls.json_type_variant_name_suffix
     return selected.name.lower() if declared is None else declared
 
 
-def _empty_container_hints(target: AxisTarget) -> Options | None:
+def _empty_container_hints(target: AxisTarget, /) -> Options | None:
     """Select languages with explicit empty-container hints and apply them."""
     settings = target.metadata.variants.empty_container_type_hint
     if settings is None:
@@ -130,7 +130,7 @@ def _empty_container_hints(target: AxisTarget) -> Options | None:
     }
 
 
-def _mixed_map_default_value_type(target: AxisTarget) -> Options | None:
+def _mixed_map_default_value_type(target: AxisTarget, /) -> Options | None:
     """Select a concrete fallback type for a mixed-value map fixture."""
     default_type = target.metadata.variants.mixed_map_default_value_type
     if default_type is None:
@@ -138,7 +138,7 @@ def _mixed_map_default_value_type(target: AxisTarget) -> Options | None:
     return {"default_dict_value_type": default_type}
 
 
-def _empty_container_strategy(metadata: LanguageMetadata) -> str | None:
+def _empty_container_strategy(metadata: LanguageMetadata, /) -> str | None:
     """Return the heterogeneous strategy paired with the declared
     hints.
     """
@@ -148,6 +148,7 @@ def _empty_container_strategy(metadata: LanguageMetadata) -> str | None:
 
 def _external_cpp_type_preamble(
     target: AxisTarget,
+    /,
     *,
     name: str,
     source: str,
@@ -185,12 +186,12 @@ def _external_cpp_type_preamble(
 
 def _named_sample(*, suffix: str, option: str) -> Name:
     """Include the declared sample value in the variant name."""
-    return lambda target, _label: (
+    return lambda target, _label, /: (
         f"{target.name}_{suffix}_{sample_value(target=target, kwarg=option)}"
     )
 
 
-def _multiline_delimiter_choices(target: AxisTarget) -> tuple[Choice, ...]:
+def _multiline_delimiter_choices(target: AxisTarget, /) -> tuple[Choice, ...]:
     """Exercise native custom, punctuation and exhausted delimiters."""
     kwarg = "multiline_raw_string_delimiter_base"
     return (
@@ -210,7 +211,7 @@ def _registry(**axes: Axis) -> Mapping[str, Axis]:
 
 _record_version = metadata_member(
     option=_LANGUAGE_VERSION,
-    read=lambda metadata: metadata.variants.record_language_version,
+    read=lambda metadata, /: metadata.variants.record_language_version,
     optional=True,
 )
 
@@ -242,7 +243,7 @@ _ERROR_RECORD_SHAPE_NAMES_OPTIONS = (
 _NESTED_MAP_WIDENING_SCALAR_WRAPPING_OPTIONS = (
     member_with_behavior(
         option=_HETEROGENEOUS_STRATEGY,
-        admits=lambda spec: (
+        admits=lambda spec, /: (
             spec.heterogeneous_behavior.widens_nested_maps_by_wrapping_scalars
         ),
     ),
@@ -298,7 +299,7 @@ AXES: Mapping[str, Axis] = _registry(
         layouts=BOTH_LAYOUTS,
     ),
     array_inference_policy_mutable=expand(
-        name=lambda target, label: (
+        name=lambda target, label, /: (
             f"{target.name}_array_inference_{label}_mutable"
         ),
         choices=_array_inference_policy_choices,
@@ -306,7 +307,7 @@ AXES: Mapping[str, Axis] = _registry(
         overrides=(member(option=_DECLARATION_STYLE, name="VAR"),),
     ),
     array_inference_policy_tuple=expand(
-        name=lambda target, label: (
+        name=lambda target, label, /: (
             f"{target.name}_array_inference_{label}_tuple"
         ),
         choices=_array_inference_policy_choices,
@@ -332,7 +333,9 @@ AXES: Mapping[str, Axis] = _registry(
     csharp_object_carrier=expand(
         name=named(suffix="object_carrier"),
         requires=(
-            lambda target: target.lang_cls.supports_nullable_object_fallbacks,
+            lambda target, /: (
+                target.lang_cls.supports_nullable_object_fallbacks
+            ),
         ),
         overrides=_CSHARP_OBJECT_CARRIER_OPTIONS,
         layouts=BOTH_LAYOUTS,
@@ -340,7 +343,9 @@ AXES: Mapping[str, Axis] = _registry(
     csharp_object_carrier_records=expand(
         name=named(suffix="object_carrier_records"),
         requires=(
-            lambda target: target.lang_cls.supports_nullable_object_fallbacks,
+            lambda target, /: (
+                target.lang_cls.supports_nullable_object_fallbacks
+            ),
         ),
         overrides=(
             *_CSHARP_OBJECT_CARRIER_OPTIONS,
@@ -357,7 +362,9 @@ AXES: Mapping[str, Axis] = _registry(
             dynamic="dynamic",
         ),
         requires=(
-            lambda target: target.lang_cls.supports_nullable_object_fallbacks,
+            lambda target, /: (
+                target.lang_cls.supports_nullable_object_fallbacks
+            ),
         ),
         overrides=(member(option=_SEQUENCE_FORMAT, name="ARRAY"),),
     ),
@@ -380,7 +387,7 @@ AXES: Mapping[str, Axis] = _registry(
     # middle name segment is language metadata, because the COBOL fixtures
     # call it ``layout`` rather than ``collection_layout``.
     collection_layout=expand(
-        name=lambda target, _label: (
+        name=lambda target, _label, /: (
             f"{target.name}_{target.metadata.golden.collection_layout_category}"
         ),
         layouts=((COMPACT, "_compact"), (MULTILINE, "_multiline")),
@@ -393,8 +400,8 @@ AXES: Mapping[str, Axis] = _registry(
     comment_terminator_call=filtered(
         base=_comment_terminator_axis,
         requires=(
-            lambda variant: bool(variant.lang_cls.CallStyles),
-            lambda variant: (
+            lambda variant, /: bool(variant.lang_cls.CallStyles),
+            lambda variant, /: (
                 variant.lang_cls.supports_standalone_comments_in_wrapped_calls
             ),
         ),
@@ -473,7 +480,7 @@ AXES: Mapping[str, Axis] = _registry(
     mixed_map_default_value_type=expand(
         name=named(suffix="mixed_map_default_value_type"),
         requires=(
-            lambda target: target.lang_cls.supports_default_dict_value_type,
+            lambda target, /: target.lang_cls.supports_default_dict_value_type,
         ),
         overrides=(_mixed_map_default_value_type,),
     ),
@@ -503,7 +510,7 @@ AXES: Mapping[str, Axis] = _registry(
     nested_map_widening_uniform_keys=expand(
         name=named(suffix="nested_map_widening"),
         requires=(
-            lambda target: (
+            lambda target, /: (
                 target.metadata.variants.nested_map_widening == "uniform_keys"
             ),
         ),
@@ -560,7 +567,7 @@ AXES: Mapping[str, Axis] = _registry(
     empty_map_narrowing=expand(
         name=named(suffix="empty_map_narrowing"),
         requires=(
-            lambda target: (
+            lambda target, /: (
                 target.default_spec.dict_format_config.narrowed_empty_form
                 is not None
             ),
@@ -568,10 +575,12 @@ AXES: Mapping[str, Axis] = _registry(
         layouts=BOTH_LAYOUTS,
     ),
     error_record_shape_names=expand(
-        name=lambda target, _label: (
+        name=lambda target, _label, /: (
             f"{target.name}_error_record_shape_names_{_EXTERNAL_RECORD}"
         ),
-        requires=(lambda target: target.lang_cls.supports_record_shape_names,),
+        requires=(
+            lambda target, /: target.lang_cls.supports_record_shape_names,
+        ),
         overrides=_ERROR_RECORD_SHAPE_NAMES_OPTIONS,
         fixture_options=_record_version,
         preamble=functools.partial(
@@ -611,7 +620,7 @@ AXES: Mapping[str, Axis] = _registry(
     heterogeneous_strategy_tuple_ref_elements=expand(
         name=named(suffix="heterogeneous_strategy_tuple"),
         requires=(
-            lambda target: (
+            lambda target, /: (
                 target.lang_cls.variant_metadata.supports_ref_elements_in_tuple_strategy
             ),
         ),
@@ -655,7 +664,7 @@ AXES: Mapping[str, Axis] = _registry(
         overrides=(
             metadata_member(
                 option=_HETEROGENEOUS_STRATEGY,
-                read=lambda metadata: (
+                read=lambda metadata, /: (
                     metadata.variants.heterogeneous_value_variant_name_strategy
                 ),
             ),
@@ -690,7 +699,7 @@ AXES: Mapping[str, Axis] = _registry(
     ),
     # Preserve the C++ variable-form layout regression from issue #3595.
     json_type_variable_multiline=expand(
-        name=lambda target, label: (
+        name=lambda target, label, /: (
             f"{target.name}_json_type_{label}_variable_multiline"
         ),
         choices=_json_type_choices,
@@ -700,7 +709,9 @@ AXES: Mapping[str, Axis] = _registry(
     json_type_call_result=filtered(
         base=_json_type_axis,
         requires=(
-            lambda variant: variant.lang_cls.supports_json_call_result_binding,
+            lambda variant, /: (
+                variant.lang_cls.supports_json_call_result_binding
+            ),
         ),
     ),
     json_type_datetime_cross=expand(
@@ -737,13 +748,13 @@ AXES: Mapping[str, Axis] = _registry(
     # with each JSON value type.  Unlike that axis, the fixture hosts no
     # external shape declaration: the JSON inputs render the shape inline.
     json_type_record_shape_names_cross=expand(
-        name=lambda target, label: (
+        name=lambda target, label, /: (
             f"{target.name}_json_type_{label}_record_shape_names_{_EXTERNAL_RECORD}"
         ),
         choices=_json_type_choices,
         requires=(
             has_option(option="json_type"),
-            lambda target: target.lang_cls.supports_record_shape_names,
+            lambda target, /: target.lang_cls.supports_record_shape_names,
         ),
         overrides=_ERROR_RECORD_SHAPE_NAMES_OPTIONS,
         fixture_options=_record_version,
@@ -857,7 +868,9 @@ AXES: Mapping[str, Axis] = _registry(
     multiline_string=expand(
         name=named(suffix="string_format_multiline"),
         requires=(
-            lambda target: target.lang_cls.supports_multiline_string_literals,
+            lambda target, /: (
+                target.lang_cls.supports_multiline_string_literals
+            ),
         ),
         overrides=(member(option=_STRING_FORMAT, name="MULTILINE"),),
     ),
@@ -866,7 +879,9 @@ AXES: Mapping[str, Axis] = _registry(
     multiline_string_list=expand(
         name=named(suffix="string_format_multiline_list"),
         requires=(
-            lambda target: target.lang_cls.supports_multiline_string_literals,
+            lambda target, /: (
+                target.lang_cls.supports_multiline_string_literals
+            ),
         ),
         overrides=(
             pin(option=_SEQUENCE_FORMAT, name="LIST"),
@@ -940,7 +955,7 @@ AXES: Mapping[str, Axis] = _registry(
     nested_map_widening=expand(
         name=named(suffix="nested_map_widening"),
         requires=(
-            lambda target: (
+            lambda target, /: (
                 target.metadata.variants.nested_map_widening == "default"
             ),
         ),
@@ -957,7 +972,7 @@ AXES: Mapping[str, Axis] = _registry(
     nested_map_widening_scalar_wrapping=expand(
         name=named(suffix="nested_map_widening"),
         requires=(
-            lambda target: (
+            lambda target, /: (
                 target.metadata.variants.nested_map_widening == "none"
             ),
         ),
@@ -1015,7 +1030,7 @@ AXES: Mapping[str, Axis] = _registry(
     record_field_type_split=expand(
         name=named(suffix="record_field_type_split"),
         requires=(
-            lambda target: (
+            lambda target, /: (
                 "field_type_split" in target.metadata.record_variants
             ),
         ),
@@ -1024,7 +1039,7 @@ AXES: Mapping[str, Axis] = _registry(
     record_empty_dict_field=expand(
         name=named(suffix="record_empty_dict_field"),
         requires=(
-            lambda target: (
+            lambda target, /: (
                 "empty_dict_field" in target.metadata.record_variants
             ),
         ),
@@ -1033,7 +1048,7 @@ AXES: Mapping[str, Axis] = _registry(
     record_list_field_type_split=expand(
         name=named(suffix="record_list_field_type_split"),
         requires=(
-            lambda target: (
+            lambda target, /: (
                 "list_field_type_split" in target.metadata.record_variants
             ),
         ),
@@ -1042,14 +1057,18 @@ AXES: Mapping[str, Axis] = _registry(
     record_keyword_field=expand(
         name=named(suffix="record_keyword_field"),
         requires=(
-            lambda target: "keyword_field" in target.metadata.record_variants,
+            lambda target, /: (
+                "keyword_field" in target.metadata.record_variants
+            ),
         ),
         overrides=(member(option=_HETEROGENEOUS_STRATEGY, name="RECORD"),),
     ),
     native_record_keyword_fields=expand(
         name=named(suffix="record_keyword_fields"),
         requires=(
-            lambda target: "keyword_field" in target.metadata.record_variants,
+            lambda target, /: (
+                "keyword_field" in target.metadata.record_variants
+            ),
         ),
         overrides=(member(option=_HETEROGENEOUS_STRATEGY, name="RECORD"),),
         fixture_options=_record_version,
@@ -1100,7 +1119,7 @@ AXES: Mapping[str, Axis] = _registry(
     record_nested_map_fallback=expand(
         name=named(suffix="record_nested_map_fallback"),
         overrides=(pin(option=_HETEROGENEOUS_STRATEGY, name="RECORD"),),
-        requires_configured=lambda spec: (
+        requires_configured=lambda spec, /: (
             spec.heterogeneous_behavior.widens_unrecordizable_nested_sibling_maps
         ),
         layouts=BOTH_LAYOUTS,
@@ -1125,7 +1144,7 @@ AXES: Mapping[str, Axis] = _registry(
     record_nonrecord_dict_field=expand(
         name=named(suffix="record_nonrecord_dict_field"),
         requires=(
-            lambda target: (
+            lambda target, /: (
                 "nonrecord_dict_field" in target.metadata.record_variants
             ),
         ),
@@ -1134,7 +1153,9 @@ AXES: Mapping[str, Axis] = _registry(
     record_null_substitutions_record=expand(
         name=named(suffix="record_null_substitutions_record"),
         requires=(
-            lambda target: target.lang_cls.supports_record_struct_name_prefix,
+            lambda target, /: (
+                target.lang_cls.supports_record_struct_name_prefix
+            ),
         ),
         overrides=(member(option=_HETEROGENEOUS_STRATEGY, name="RECORD"),),
         fixture_options=_record_version,
@@ -1159,12 +1180,14 @@ AXES: Mapping[str, Axis] = _registry(
     record_quoted_field=expand(
         name=named(suffix="record_quoted_field"),
         requires=(
-            lambda target: "quoted_field" in target.metadata.record_variants,
+            lambda target, /: (
+                "quoted_field" in target.metadata.record_variants
+            ),
         ),
         overrides=(member(option=_HETEROGENEOUS_STRATEGY, name="RECORD"),),
     ),
     qualified_import_call=expand(
-        name=lambda target, _label: f"{target.name}_qualified_import",
+        name=lambda target, _label, /: f"{target.name}_qualified_import",
         requires=(has_option(option="qualified_imports"),),
         overrides=(
             member(option=_DICT_FORMAT, name="RECORD"),
@@ -1172,10 +1195,12 @@ AXES: Mapping[str, Axis] = _registry(
         ),
     ),
     record_shape_names=expand(
-        name=lambda target, _label: (
+        name=lambda target, _label, /: (
             f"{target.name}_record_shape_names_{_NAMED_RECORD}"
         ),
-        requires=(lambda target: target.lang_cls.supports_record_shape_names,),
+        requires=(
+            lambda target, /: target.lang_cls.supports_record_shape_names,
+        ),
         overrides=(
             member(option=_HETEROGENEOUS_STRATEGY, name="RECORD"),
             fixed_options(
@@ -1199,7 +1224,7 @@ AXES: Mapping[str, Axis] = _registry(
     record_unify_optional_fields=expand(
         name=named(suffix="record_unify_optional_fields"),
         requires=(
-            lambda target: (
+            lambda target, /: (
                 "unify_optional_fields" in target.metadata.record_variants
             ),
         ),
@@ -1288,7 +1313,7 @@ AXES: Mapping[str, Axis] = _registry(
         name=named_choice(suffix="string_embedded_nul"),
         choices=members(option=_STRING_FORMAT, include_default=True),
         requires=(
-            lambda target: (
+            lambda target, /: (
                 target.lang_cls.variant_metadata.string_literals_escape_null_byte
             ),
         ),
@@ -1310,7 +1335,7 @@ AXES: Mapping[str, Axis] = _registry(
     scalar_string_embedded_nul=expand(
         name=named(suffix="scalar_string_embedded_nul"),
         requires=(
-            lambda target: (
+            lambda target, /: (
                 target.lang_cls.variant_metadata.string_literals_escape_null_byte
             ),
         ),
@@ -1319,7 +1344,7 @@ AXES: Mapping[str, Axis] = _registry(
         name=named_choice(suffix="string_format"),
         choices=members(
             option=_STRING_FORMAT,
-            accepts=lambda selected: selected.name != "MULTILINE",
+            accepts=lambda selected, /: selected.name != "MULTILINE",
         ),
     ),
     erlang_noncharacter_string=expand(
@@ -1353,7 +1378,7 @@ AXES: Mapping[str, Axis] = _registry(
         choices=cross(
             primary=members(
                 option=_STRING_FORMAT,
-                accepts=lambda selected: selected.name != "MULTILINE",
+                accepts=lambda selected, /: selected.name != "MULTILINE",
             ),
             date=members(option=_DATE_FORMAT),
         ),
@@ -1363,7 +1388,7 @@ AXES: Mapping[str, Axis] = _registry(
         choices=cross(
             primary=members(
                 option=_STRING_FORMAT,
-                accepts=lambda selected: selected.name != "MULTILINE",
+                accepts=lambda selected, /: selected.name != "MULTILINE",
             ),
             dt=members(option=_DATETIME_FORMAT),
         ),
@@ -1396,7 +1421,7 @@ AXES: Mapping[str, Axis] = _registry(
     ),
     typed_dict_null_filtering=expand(
         name=named(suffix="skip_null_dict_values"),
-        requires=(lambda target: target.lang_cls.supports_typed_dict_open,),
+        requires=(lambda target, /: target.lang_cls.supports_typed_dict_open,),
         overrides=(fixed_options(skip_null_dict_values=True),),
     ),
     type_name=expand(
@@ -1413,7 +1438,7 @@ AXES: Mapping[str, Axis] = _registry(
     nested_empty_map_cousins=expand(
         name=named(suffix="nested_empty_map_cousins"),
         requires=(
-            lambda target: (
+            lambda target, /: (
                 target.default_spec.dict_format_config.narrowed_empty_form
                 is not None
             ),
@@ -1422,7 +1447,7 @@ AXES: Mapping[str, Axis] = _registry(
     nested_list_integer_widening=expand(
         name=named(suffix="nested_list_integer_widening"),
         requires=(
-            lambda target: (
+            lambda target, /: (
                 target.metadata.variants.nested_list_widening
                 == "integer_width"
             ),
@@ -1432,7 +1457,7 @@ AXES: Mapping[str, Axis] = _registry(
     kotlin_widened_i64_min=expand(
         name=named(suffix="widened_i64_min"),
         requires=(
-            lambda target: _supports_widened_integer_formatter(
+            lambda target, /: _supports_widened_integer_formatter(
                 target.lang_cls
             ),
         ),
@@ -1452,7 +1477,9 @@ AXES: Mapping[str, Axis] = _registry(
     special_float_dict_key=expand(
         name=named(suffix="special_float_dict_key"),
         requires=(
-            lambda target: _supports_special_float_dict_keys(target.lang_cls),
+            lambda target, /: _supports_special_float_dict_keys(
+                target.lang_cls
+            ),
         ),
     ),
     datetime_epoch_far_future=expand(
@@ -1463,13 +1490,13 @@ AXES: Mapping[str, Axis] = _registry(
     nested_map_mixed_int_widths=expand(
         name=named(suffix="nested_map_mixed_int_widths"),
         requires=(
-            lambda target: _supports_widened_integer_formatter(
+            lambda target, /: _supports_widened_integer_formatter(
                 target.lang_cls
             ),
         ),
     ),
     union_format_type_hints=expand(
-        name=lambda target, label: (
+        name=lambda target, label, /: (
             f"{target.name}_union_format_{label}_type_hints_always"
         ),
         choices=members(option=_UNION_FORMAT),
@@ -1561,7 +1588,7 @@ AXES: Mapping[str, Axis] = _registry(
     default_empty_dict_key=expand(
         name=named(suffix="default_empty_dict_key"),
         requires=(
-            lambda target: _default_allows_empty_ordered_map_keys(
+            lambda target, /: _default_allows_empty_ordered_map_keys(
                 target.lang_cls
             ),
         ),
@@ -1573,7 +1600,7 @@ AXES: Mapping[str, Axis] = _registry(
         layouts=BOTH_LAYOUTS,
     ),
     list_rendering_policy_prefix=expand(
-        name=lambda target, label: (
+        name=lambda target, label, /: (
             f"{target.name}_list_rendering_{label}_prefix"
         ),
         choices=_list_rendering_policy_choices,
@@ -1581,7 +1608,7 @@ AXES: Mapping[str, Axis] = _registry(
         overrides=(sample(kwarg="constructor_prefix"),),
     ),
     list_rendering_policy_json=expand(
-        name=lambda target, label: (
+        name=lambda target, label, /: (
             f"{target.name}_list_rendering_{label}_json"
         ),
         choices=_list_rendering_policy_choices,
@@ -1589,7 +1616,7 @@ AXES: Mapping[str, Axis] = _registry(
         overrides=(member(option=_JSON_TYPE, name="JSON_ENCODE_VALUE"),),
     ),
     list_rendering_policy_record=expand(
-        name=lambda target, label: (
+        name=lambda target, label, /: (
             f"{target.name}_list_rendering_{label}_record"
         ),
         choices=_list_rendering_policy_choices,
@@ -1598,7 +1625,7 @@ AXES: Mapping[str, Axis] = _registry(
     ),
     # Render an external C++ binding with a move-only record field.
     cpp_external_record_move=expand(
-        name=lambda target, _label: (
+        name=lambda target, _label, /: (
             f"{target.name}_external_record_move_{_MOVE_ONLY_RECORD}"
         ),
         requires=(

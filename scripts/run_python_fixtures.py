@@ -43,7 +43,7 @@ def _find_runtime(*, runtime: str) -> str:
 @click.command()
 @click.argument("version", type=click.Choice(choices=("py38", "py39")))
 @click.option("--runtime", required=True)
-def main(version: str, *, runtime: str) -> None:
+def main(*, version: str, runtime: str) -> None:
     """Check both stages for every fixture in the selected VERSION."""
     executable = _find_runtime(runtime=runtime)
     fixtures = fixture_paths(extension=".py", version=version)

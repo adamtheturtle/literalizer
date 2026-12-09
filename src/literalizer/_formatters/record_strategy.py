@@ -208,7 +208,7 @@ class ActiveRecordStrategy(RecordStrategy):
     compute_shapes: Callable[[Value], Mapping[int, RecordShape]]
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class RecordSequenceType:
     """A nesting depth and the native record name at each leaf."""
 
@@ -327,7 +327,7 @@ def _record_dicts_in_document_order(
     seen: set[int] = set()
 
     @beartype
-    def walk(node: Value) -> None:
+    def walk(*, node: Value) -> None:
         """Append record dicts under *node* in document order."""
         match node:
             case dict():
@@ -899,6 +899,7 @@ def _accumulate_field_requests(
 @beartype
 def _alias_record_ids(
     id_map: Mapping[int, int],
+    /,
     *,
     id_to_shape: dict[int, RecordShape],
 ) -> None:
@@ -939,7 +940,7 @@ def _collect_strategy_shapes(
 
 
 @beartype
-def _compute_wrap_ids(data: Value) -> frozenset[int]:
+def _compute_wrap_ids(data: Value, /) -> frozenset[int]:
     """Return ids of maps widened out of the record-shape mapping."""
     raw_shapes_by_id = collect_record_shapes(data=data)
     widened_shapes_by_id = drop_unrecordizable_nested_sibling_maps(
@@ -950,7 +951,7 @@ def _compute_wrap_ids(data: Value) -> frozenset[int]:
 
 
 @beartype
-def _identity_scalar_wrapper(_raw: Scalar, formatted: str) -> str:
+def _identity_scalar_wrapper(_raw: Scalar, formatted: str, /) -> str:
     """Leave a scalar unchanged inside a top-type widened map."""
     return formatted
 
@@ -972,9 +973,9 @@ def _record_name_for_value(
     return None
 
 
-@dataclasses.dataclass(slots=True, kw_only=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _RecordStrategyState:
-    """Mutable caches and callbacks owned by one record strategy.
+    """Caches and callbacks owned by one record strategy.
 
     These methods replace closures created inside the runtime-checked
     :func:`build_record_strategy` boundary.  Like those closures, the methods
@@ -990,7 +991,7 @@ class _RecordStrategyState:
     emit_order: list[RecordShape]
     preamble_by_value: dict[str, tuple[str, ...]]
 
-    def compute_shapes(self, data: Value) -> Mapping[int, RecordShape]:
+    def compute_shapes(self, data: Value, /) -> Mapping[int, RecordShape]:
         """Assign record shapes and reset the per-pass caches."""
         # Field inference may look up record names through the renderer.
         # Clear prior identities before those callbacks inspect the new data.
@@ -1032,7 +1033,7 @@ class _RecordStrategyState:
         )
         return shapes_by_id
 
-    def field_type_request(self, field_value: Value) -> RecordFieldType:
+    def field_type_request(self, field_value: Value, /) -> RecordFieldType:
         """Build the structured field-type request for *field_value*."""
         nested_name = None
         if (
@@ -1054,9 +1055,7 @@ class _RecordStrategyState:
         )
 
     def render_literal(
-        self,
-        value: dict[Scalar, Value],
-        fields: Mapping[str, str],
+        self, value: dict[Scalar, Value], fields: Mapping[str, str], /
     ) -> RenderedRecordLiteral | None:
         """Render a record dict and cache its declaration field types."""
         if id(value) not in self.id_to_shape:
@@ -1064,17 +1063,14 @@ class _RecordStrategyState:
         shape = self.id_to_shape[id(value)]
         _ = self.request_by_shape.setdefault(
             shape,
-            {
-                key: self.field_type_request(field_value=value[key])
-                for key in shape.keys
-            },
+            {key: self.field_type_request(value[key]) for key in shape.keys},
         )
         literal_fields = [
             RecordLiteralField(
                 identifier=self.renderer.field_identifier(key),
                 formatted=fields[key],
                 type_name=self.renderer.field_type(
-                    self.field_type_request(field_value=value[key]),
+                    self.field_type_request(value[key]),
                 ),
             )
             for key in shape.keys

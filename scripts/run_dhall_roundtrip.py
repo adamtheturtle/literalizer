@@ -164,8 +164,8 @@ def _scalar_to_json(*, expression: str, value: object) -> str:
 
 
 def _entry_line(
-    key: str,
     *,
+    key: str,
     is_first: bool,
     value: object,
     has_union: bool,
@@ -192,7 +192,7 @@ def _entry_line(
     return f'"{sep}\\"{key}\\":" ++ {converted}'
 
 
-def _build_program(json_text: str) -> str:
+def _build_program(*, json_text: str) -> str:
     """Return a runnable Dhall program literalized from *json_text*."""
     trimmed_json = roundtrip_common.trim_keys(
         json_text=json_text,

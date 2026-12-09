@@ -52,7 +52,6 @@ from literalizer._language import (
     DeclarationStyleConfig,
     DictFormatConfig,
     DottedCommandCallStyle,
-    FileWrapperContext,
     FloatSpecialsMixin,
     FormatValueMixin,
     HeterogeneousBehavior,
@@ -68,6 +67,8 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
+    WrapInFile,
     body_preamble_from_scalars,
     declares_binding,
     default_call_data_dependent_preamble,
@@ -127,7 +128,7 @@ def _powershell_call_arg(
 
 
 @beartype
-def _reject_invalid_dict_keys(data: Value) -> None:
+def _reject_invalid_dict_keys(*, data: Value) -> None:
     """Reject null and case-insensitively colliding hash-table keys."""
     match data:
         case dict():
@@ -154,7 +155,7 @@ def _reject_invalid_dict_keys(data: Value) -> None:
 
 
 @beartype
-def _format_sequence_entry(original: Value, item: str) -> str:
+def _format_sequence_entry(original: Value, item: str, /) -> str:
     """Prevent nested array flattening with a unary comma prefix.
 
     In PowerShell ``@()`` collects pipeline output and arrays written to the
@@ -167,7 +168,7 @@ def _format_sequence_entry(original: Value, item: str) -> str:
 
 
 @beartype
-def _format_string(value: str) -> str:
+def _format_string(value: str, /) -> str:
     """Format a string using PowerShell back-tick escaping."""
     escaped = (
         value.replace("`", "``")
@@ -418,7 +419,7 @@ class PowerShell(metaclass=LanguageCls):
         date_type = self.date_format.value.type_produced
 
         @beartype
-        def _format(value: Value, formatted: str) -> str:
+        def _format(value: Value, formatted: str, /) -> str:
             """Parenthesize arguments emitted with a type literal."""
             return _powershell_call_arg(value, formatted, date_type=date_type)
 
@@ -664,7 +665,7 @@ class PowerShell(metaclass=LanguageCls):
     )
 
     @staticmethod
-    def validate_spec_for_data(data: Value) -> None:
+    def validate_spec_for_data(data: Value, /) -> None:
         """Reject null and case-insensitively colliding hash-table
         keys.
         """
@@ -676,13 +677,11 @@ class PowerShell(metaclass=LanguageCls):
 
     wrap_calls_with_declarations = default_wrap_calls_with_declarations
 
-    wrap_in_file: ClassVar["staticmethod[[str, FileWrapperContext], str]"] = (
-        wrap_in_file_noop_static
-    )
+    wrap_in_file: ClassVar[WrapInFile] = wrap_in_file_noop_static
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = wrap_combined_in_file_noop_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        wrap_combined_in_file_noop_static
+    )
 
     date_format: DateFormats = DateFormats.POWERSHELL
     datetime_format: DatetimeFormats = DatetimeFormats.ISO

@@ -34,7 +34,7 @@ _LABEL = "TOML"
 _EXCLUDED_KEYS = ("biginteger",)
 
 
-def _build_document(json_text: str) -> str:
+def _build_document(*, json_text: str) -> str:
     """Return a TOML document literalized from *json_text*."""
     result = literalize(
         source=json_text,

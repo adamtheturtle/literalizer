@@ -201,32 +201,32 @@ _format_string_single_base = make_backslash_string_formatter(
 
 
 @beartype
-def _escape_es2015_string_line_separators(value: str) -> str:
+def _escape_es2015_string_line_separators(*, value: str) -> str:
     """Escape line terminators forbidden in ES2015 string literals."""
     return value.replace("\u2028", r"\u2028").replace("\u2029", r"\u2029")
 
 
 @beartype
-def _format_string_double(value: str) -> str:
+def _format_string_double(value: str, /) -> str:
     """Format an ES2015-compatible double-quoted string."""
     return _escape_es2015_string_line_separators(
-        value=_format_string_double_base(value=value)
+        value=_format_string_double_base(value)
     )
 
 
 @beartype
-def _format_string_single(value: str) -> str:
+def _format_string_single(value: str, /) -> str:
     """Format an ES2015-compatible single-quoted string."""
     return _escape_es2015_string_line_separators(
-        value=_format_string_single_base(value=value)
+        value=_format_string_single_base(value)
     )
 
 
 @beartype
-def _format_string_multiline(value: str) -> str:
+def _format_string_multiline(value: str, /) -> str:
     r"""Format *value* as a non-interpolating template literal."""
     if "\r" in value:
-        return _format_string_double(value=value)
+        return _format_string_double(value)
     escaped = (
         value.replace("\\", "\\\\")
         .replace("\0", "\\x00")
@@ -473,8 +473,7 @@ def _format_ts_typed_declaration(
 
 @beartype
 def _render_ts_tuple(
-    value: list[Value],
-    elements: Sequence[str],
+    value: list[Value], elements: Sequence[str], /
 ) -> RenderedTupleLiteral:
     """Render a heterogeneous scalar array as an ``as const`` tuple.
 
@@ -888,6 +887,7 @@ class TypeScript(metaclass=LanguageCls):
 
         def wrap_formatter(
             self,
+            *,
             formatter: Callable[[str, str, Value, frozenset[enum.Enum]], str],
         ) -> Callable[[str, str, Value, frozenset[enum.Enum]], str]:
             """Wrap a formatter to match this statement terminator
@@ -902,6 +902,7 @@ class TypeScript(metaclass=LanguageCls):
                 value: str,
                 data: Value,
                 _modifiers: frozenset[enum.Enum],
+                /,
             ) -> str:
                 """Format without a trailing semicolon."""
                 return formatter(name, value, data, _modifiers).removesuffix(
@@ -1015,6 +1016,7 @@ class TypeScript(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -1091,6 +1093,7 @@ class TypeScript(metaclass=LanguageCls):
                 value: str,
                 data: Value,
                 modifiers: frozenset[enum.Enum],
+                /,
             ) -> str:
                 """Adapt :func:`_format_ts_typed_declaration` to the
                 positional formatter interface.
@@ -1116,6 +1119,7 @@ class TypeScript(metaclass=LanguageCls):
                 value: str,
                 data: Value,
                 modifiers: frozenset[enum.Enum],
+                /,
             ) -> str:
                 """Annotate only when inference would go wrong.
 
@@ -1130,7 +1134,7 @@ class TypeScript(metaclass=LanguageCls):
                 """
 
                 @beartype
-                def _value_hint(value: Value) -> str:
+                def _value_hint(value: Value, /) -> str:
                     """Type hint for one map value, for the
                     homogeneity check.
                     """
@@ -1148,10 +1152,10 @@ class TypeScript(metaclass=LanguageCls):
                     value_hint=_value_hint,
                 ):
                     return _typed_formatter(
-                        name=name,
-                        value=value,
-                        data=data,
-                        modifiers=modifiers,
+                        name,
+                        value,
+                        data,
+                        modifiers,
                     )
                 return auto_formatter(name, value, data, modifiers)
 
@@ -1243,6 +1247,7 @@ class TypeScript(metaclass=LanguageCls):
 
     @staticmethod
     def wrap_in_file(
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -1259,6 +1264,7 @@ class TypeScript(metaclass=LanguageCls):
 
     @staticmethod
     def wrap_combined_in_file(
+        *,
         declaration: str,
         assignment: str,
         context: FileWrapperContext,

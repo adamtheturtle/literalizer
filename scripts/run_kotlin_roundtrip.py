@@ -44,7 +44,7 @@ _RECORD_CONSUMER = Path(__file__).with_name(
 )
 
 
-def _build_program(json_text: str) -> str:
+def _build_program(*, json_text: str) -> str:
     """Return a runnable Kotlin script literalized from *json_text*."""
     trimmed_json = roundtrip_common.trim_keys(
         json_text=json_text,

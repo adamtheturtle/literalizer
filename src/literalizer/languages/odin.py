@@ -160,7 +160,7 @@ _format_string_odin = make_backslash_string_formatter(
 
 
 @beartype
-def _format_set_entry(_original: Value, item: str) -> str:
+def _format_set_entry(_original: Value, item: str, /) -> str:
     """Format an Odin set entry as a map entry with empty struct value.
 
     Example: ``"apple"`` → ``"apple" = {}``.
@@ -170,6 +170,7 @@ def _format_set_entry(_original: Value, item: str) -> str:
 
 @beartype
 def _apply_odin_nil_safe_declaration(
+    *,
     name: str,
     value: str,
     data: Value,
@@ -184,6 +185,7 @@ def _apply_odin_nil_safe_declaration(
 
 @beartype
 def _nil_safe_declaration(
+    *,
     base_formatter: Callable[[str, str, Value, frozenset[enum.Enum]], str],
 ) -> Callable[[str, str, Value, frozenset[enum.Enum]], str]:
     """Wrap *base_formatter* so top-level ``nil`` gets a typed form.
@@ -195,10 +197,7 @@ def _nil_safe_declaration(
 
     @beartype
     def _format(
-        name: str,
-        value: str,
-        data: Value,
-        modifiers: frozenset[enum.Enum],
+        name: str, value: str, data: Value, modifiers: frozenset[enum.Enum], /
     ) -> str:
         """Delegate to module-level implementation."""
         return _apply_odin_nil_safe_declaration(
@@ -521,7 +520,7 @@ _JSON_VALUE_ORDERED_MAP_CONFIG = OrderedMapFormatConfig(
 
 
 @beartype
-def _format_odin_json_value(data: Value) -> str:
+def _format_odin_json_value(*, data: Value) -> str:
     """Serialize *data* as a single-line JSON expression.
 
     A byte order mark is written as its JSON escape rather than as the
@@ -534,7 +533,7 @@ def _format_odin_json_value(data: Value) -> str:
 
 
 @beartype
-def _odin_parse_expression(data: Value) -> str:
+def _odin_parse_expression(*, data: Value) -> str:
     """Render an ``_json_parse`` call call.
 
     Odin's raw-string literal (backtick-delimited) carries the JSON
@@ -548,10 +547,7 @@ def _odin_parse_expression(data: Value) -> str:
 
 @beartype
 def _format_odin_json_declaration(
-    name: str,
-    _value: str,
-    data: Value,
-    _modifiers: frozenset[enum.Enum],
+    name: str, _value: str, data: Value, _modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Format a ``json.Value`` declaration backed by ``_json_parse``."""
     return f"{name} := {_odin_parse_expression(data=data)}"
@@ -559,16 +555,14 @@ def _format_odin_json_declaration(
 
 @beartype
 def _format_odin_json_assignment(
-    name: str,
-    _value: str,
-    data: Value,
+    name: str, _value: str, data: Value, /
 ) -> str:
     """Format a ``json.Value`` assignment backed by ``_json_parse``."""
     return f"{name} = {_odin_parse_expression(data=data)}"
 
 
 @beartype
-def _format_odin_json_call_arg(raw_value: Value, _formatted: str) -> str:
+def _format_odin_json_call_arg(raw_value: Value, _formatted: str, /) -> str:
     """Format a direct call argument as a ``json.Value`` literal."""
     return _odin_parse_expression(data=raw_value)
 
@@ -828,7 +822,7 @@ class Odin(metaclass=LanguageCls):
             )
         )
 
-        def __call__(self, default_type: str) -> SetFormatConfig:
+        def __call__(self, *, default_type: str) -> SetFormatConfig:
             """Create a set format config for the given type."""
             return self.value(default_type)
 
@@ -912,6 +906,7 @@ class Odin(metaclass=LanguageCls):
 
         def get_formatter(
             self,
+            *,
             numeric_separator: enum.Enum,
         ) -> Callable[[int], str]:
             """Return the integer formatter for the given separator."""
@@ -1041,7 +1036,7 @@ class Odin(metaclass=LanguageCls):
         NON_KEBAB_REF_CASES
     )
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Raise if the spec cannot produce valid code for *data*.
 
         When :attr:`json_type` is active, walk *data* to reject
@@ -1164,7 +1159,7 @@ class Odin(metaclass=LanguageCls):
                 return
 
     @staticmethod
-    def _reject_empty_key(key: str) -> None:
+    def _reject_empty_key(*, key: str) -> None:
         """Raise if *key* is the empty name Odin's parser discards."""
         if key == "":
             msg = (
@@ -1175,7 +1170,7 @@ class Odin(metaclass=LanguageCls):
             raise UnrepresentableInputError(msg)
 
     @staticmethod
-    def _reject_backtick(value: str) -> None:
+    def _reject_backtick(*, value: str) -> None:
         """Raise if *value* contains an Odin raw-string terminator."""
         if "`" in value:
             msg = (
@@ -1206,6 +1201,7 @@ class Odin(metaclass=LanguageCls):
 
     @staticmethod
     def wrap_in_file(
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -1527,6 +1523,7 @@ class Odin(metaclass=LanguageCls):
             value: str,
             _data: Value,
             _modifiers: frozenset[enum.Enum],
+            /,
         ) -> str:
             """Format an inferred Odin declaration binding a call."""
             return f"{name} := {value}"
@@ -1548,7 +1545,7 @@ class Odin(metaclass=LanguageCls):
         """
 
         @beartype
-        def _format_call_assign(name: str, value: str, _data: Value) -> str:
+        def _format_call_assign(name: str, value: str, _data: Value, /) -> str:
             """Format an Odin assignment binding a call."""
             return f"{name} = {value}"
 

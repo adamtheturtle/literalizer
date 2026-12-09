@@ -1002,7 +1002,7 @@ def _validate_consumer_sources(
 
 @functools.cache
 @beartype
-def load_case_manifest(case_dir: Path) -> CaseManifest:
+def load_case_manifest(*, case_dir: Path) -> CaseManifest:
     """Return one fully validated ``case.toml`` manifest."""
     path = case_dir / MANIFEST_NAME
     if not path.is_file():
@@ -1070,7 +1070,7 @@ def case_input(*, case_dir: Path) -> CaseInput:
 
 @functools.cache
 @beartype
-def load_case_manifests(cases_dir: Path) -> tuple[CaseManifest, ...]:
+def load_case_manifests(*, cases_dir: Path) -> tuple[CaseManifest, ...]:
     """Load every case manifest in stable directory-name order."""
     case_dirs = sorted(path for path in cases_dir.iterdir() if path.is_dir())
     return tuple(
@@ -1080,7 +1080,7 @@ def load_case_manifests(cases_dir: Path) -> tuple[CaseManifest, ...]:
 
 @functools.cache
 @beartype
-def call_case_specs(cases_dir: Path) -> tuple[CallCaseSpec, ...]:
+def call_case_specs(*, cases_dir: Path) -> tuple[CallCaseSpec, ...]:
     """Return every declared ``literalize_call`` case configuration."""
     return tuple(
         config

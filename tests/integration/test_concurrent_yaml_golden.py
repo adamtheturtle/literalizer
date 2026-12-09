@@ -21,7 +21,7 @@ from .manifest_queries import (
 )
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class _ConcurrentGolden:
     """A source document and its independently checked native result."""
 
@@ -32,7 +32,7 @@ class _ConcurrentGolden:
     expected: str
 
 
-def test_concurrent_yaml_golden_files(cases_dir: Path) -> None:
+def test_concurrent_yaml_golden_files(*, cases_dir: Path) -> None:
     """Preserve values and comments across shared and fresh threads.
 
     Compare each result with the existing golden file for ordinary
@@ -47,7 +47,7 @@ def test_concurrent_yaml_golden_files(cases_dir: Path) -> None:
     base = next(family for family in GOLDEN_SCENARIOS if family.name == "base")
     renderings = [
         rendering
-        for cls in sorted(languages, key=lambda cls: cls.__name__)
+        for cls in sorted(languages, key=lambda cls, /: cls.__name__)
         for rendering in base.build(cases_dir=cases_dir, lang_cls=cls)
         if rendering.case_dir_name in names
     ]
@@ -78,7 +78,7 @@ def test_concurrent_yaml_golden_files(cases_dir: Path) -> None:
 
     assert {case.rendering.lang_cls for case in cases} == languages
 
-    def render(index: int) -> None:
+    def render(index: int, /) -> None:
         """Check one fresh language instance against its existing
         golden.
         """

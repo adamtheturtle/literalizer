@@ -26,7 +26,10 @@ def _require(*, tool: str) -> str:
 
 @click.command()
 @click.argument("stage", type=click.Choice(choices=("lint", "run")))
-def main(stage: str) -> None:
+def main(
+    *,
+    stage: str,
+) -> None:
     """Lint or execute the complete Elm 0.19 fixture population."""
     _ = _require(tool="elm")
     fixtures = fixture_paths(extension=".elm")

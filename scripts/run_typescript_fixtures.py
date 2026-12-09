@@ -14,7 +14,10 @@ from tests.integration.list_fixtures import fixture_paths
 
 @click.command()
 @click.argument("stage", type=click.Choice(choices=("typecheck", "run")))
-def main(stage: str) -> None:
+def main(
+    *,
+    stage: str,
+) -> None:
     """Type-check consumer probes or execute all TypeScript V5
     fixtures.
     """

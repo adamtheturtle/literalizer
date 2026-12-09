@@ -84,6 +84,7 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
     body_preamble_from_scalars,
     default_call_data_dependent_preamble,
     default_consumable_ref_value_inhibits_consuming_form,
@@ -115,13 +116,14 @@ from literalizer.exceptions import (
 
 
 @beartype
-def _apply_elm_date_iso(value: dt.date, prefix: str) -> str:
+def _apply_elm_date_iso(*, value: dt.date, prefix: str) -> str:
     """Format a date as an Elm string via ISO 8601."""
-    return f"{prefix}Str {format_date_iso(value=value)}"
+    return f"{prefix}Str {format_date_iso(value)}"
 
 
 @beartype
 def _build_elm_date_iso(
+    *,
     prefix: str,
 ) -> Callable[[dt.date], str]:
     """Build a date formatter that produces ``{prefix}Str``
@@ -129,7 +131,7 @@ def _build_elm_date_iso(
     """
 
     @beartype
-    def _format(value: dt.date) -> str:
+    def _format(value: dt.date, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_elm_date_iso(value=value, prefix=prefix)
 
@@ -137,13 +139,14 @@ def _build_elm_date_iso(
 
 
 @beartype
-def _apply_elm_time_iso(value: dt.time, prefix: str) -> str:
+def _apply_elm_time_iso(*, value: dt.time, prefix: str) -> str:
     """Format a time as an Elm string via ISO 8601."""
-    return f"{prefix}Str {format_time_iso(value=value)}"
+    return f"{prefix}Str {format_time_iso(value)}"
 
 
 @beartype
 def _build_elm_time_iso(
+    *,
     prefix: str,
 ) -> Callable[[dt.time], str]:
     """Build a time formatter that produces ``{prefix}Str``
@@ -151,7 +154,7 @@ def _build_elm_time_iso(
     """
 
     @beartype
-    def _format(value: dt.time) -> str:
+    def _format(value: dt.time, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_elm_time_iso(value=value, prefix=prefix)
 
@@ -159,13 +162,14 @@ def _build_elm_time_iso(
 
 
 @beartype
-def _apply_elm_datetime_iso(value: dt.datetime, prefix: str) -> str:
+def _apply_elm_datetime_iso(*, value: dt.datetime, prefix: str) -> str:
     """Format a datetime as an Elm string via ISO 8601."""
-    return f"{prefix}Str {format_datetime_iso(value=value)}"
+    return f"{prefix}Str {format_datetime_iso(value)}"
 
 
 @beartype
 def _build_elm_datetime_iso(
+    *,
     prefix: str,
 ) -> Callable[[dt.datetime], str]:
     """Build a datetime formatter that produces ``{prefix}Str``
@@ -173,7 +177,7 @@ def _build_elm_datetime_iso(
     """
 
     @beartype
-    def _format(value: dt.datetime) -> str:
+    def _format(value: dt.datetime, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_elm_datetime_iso(value=value, prefix=prefix)
 
@@ -182,6 +186,7 @@ def _build_elm_datetime_iso(
 
 @beartype
 def _build_elm_datetime_epoch(
+    *,
     prefix: str,
 ) -> Callable[[dt.datetime], str]:
     """Build a datetime formatter that produces ``{prefix}Int`` from
@@ -193,21 +198,19 @@ def _build_elm_datetime_epoch(
 
 
 @beartype
-def _apply_elm_bytes_hex(value: bytes, prefix: str) -> str:
+def _apply_elm_bytes_hex(*, value: bytes, prefix: str) -> str:
     """Format bytes as an Elm hex string."""
-    return f"{prefix}Str {format_bytes_hex(value=value)}"
+    return f"{prefix}Str {format_bytes_hex(value)}"
 
 
 @beartype
-def _build_elm_bytes_hex(
-    prefix: str,
-) -> Callable[[bytes], str]:
+def _build_elm_bytes_hex(prefix: str, /) -> Callable[[bytes], str]:
     """Build a bytes formatter that produces ``{prefix}Str`` hex
     constructors.
     """
 
     @beartype
-    def _format(value: bytes) -> str:
+    def _format(value: bytes, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_elm_bytes_hex(value=value, prefix=prefix)
 
@@ -215,21 +218,19 @@ def _build_elm_bytes_hex(
 
 
 @beartype
-def _apply_elm_bytes_base64(value: bytes, prefix: str) -> str:
+def _apply_elm_bytes_base64(*, value: bytes, prefix: str) -> str:
     """Format bytes as an Elm base64 string."""
-    return f"{prefix}Str {format_bytes_base64(value=value)}"
+    return f"{prefix}Str {format_bytes_base64(value)}"
 
 
 @beartype
-def _build_elm_bytes_base64(
-    prefix: str,
-) -> Callable[[bytes], str]:
+def _build_elm_bytes_base64(prefix: str, /) -> Callable[[bytes], str]:
     """Build a bytes formatter that produces ``{prefix}Str`` base64
     constructors.
     """
 
     @beartype
-    def _format(value: bytes) -> str:
+    def _format(value: bytes, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_elm_bytes_base64(value=value, prefix=prefix)
 
@@ -238,7 +239,7 @@ def _build_elm_bytes_base64(
 
 @beartype
 def _apply_elm_integer_formatter(
-    value: int, prefix: str, base: Callable[[int], str]
+    *, value: int, prefix: str, base: Callable[[int], str]
 ) -> str:
     """Format an integer with a constructor prefix."""
     formatted = base(value)
@@ -249,6 +250,7 @@ def _apply_elm_integer_formatter(
 
 @beartype
 def _build_elm_integer_formatter(
+    *,
     prefix: str,
     base: Callable[[int], str],
 ) -> Callable[[int], str]:
@@ -257,7 +259,7 @@ def _build_elm_integer_formatter(
     """
 
     @beartype
-    def _format(value: int) -> str:
+    def _format(value: int, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_elm_integer_formatter(
             value=value, prefix=prefix, base=base
@@ -268,7 +270,7 @@ def _build_elm_integer_formatter(
 
 @beartype
 def _apply_elm_float_wrapper(
-    value: float, prefix: str, inner: Callable[[float], str]
+    *, value: float, prefix: str, inner: Callable[[float], str]
 ) -> str:
     """Format a float with a constructor prefix."""
     formatted = inner(value)
@@ -279,6 +281,7 @@ def _apply_elm_float_wrapper(
 
 @beartype
 def _build_elm_float_wrapper(
+    *,
     prefix: str,
     inner: Callable[[float], str],
 ) -> Callable[[float], str]:
@@ -287,7 +290,7 @@ def _build_elm_float_wrapper(
     """
 
     @beartype
-    def _format(value: float) -> str:
+    def _format(value: float, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_elm_float_wrapper(
             value=value, prefix=prefix, inner=inner
@@ -297,14 +300,15 @@ def _build_elm_float_wrapper(
 
 
 @beartype
-def _apply_elm_string(value: str, prefix: str) -> str:
+def _apply_elm_string(*, value: str, prefix: str) -> str:
     """Format a string with a constructor prefix."""
-    escaped = _elm_native_string(value=value)
+    escaped = _elm_native_string(value)
     return f"{prefix}Str {escaped}"
 
 
 @beartype
 def _build_elm_str_formatter(
+    *,
     prefix: str,
 ) -> Callable[[str], str]:
     """Build a string formatter that produces ``{prefix}Str``
@@ -312,7 +316,7 @@ def _build_elm_str_formatter(
     """
 
     @beartype
-    def _format(value: str) -> str:
+    def _format(value: str, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_elm_string(value=value, prefix=prefix)
 
@@ -320,7 +324,9 @@ def _build_elm_str_formatter(
 
 
 @beartype
-def _elm_dict_entry(key: str, _raw_value: Value, formatted_value: str) -> str:
+def _elm_dict_entry(
+    key: str, _raw_value: Value, formatted_value: str, /
+) -> str:
     """Format an entry whose key already has dictionary-key syntax."""
     return f"({key}, {formatted_value})"
 
@@ -329,8 +335,8 @@ def _elm_dict_entry(key: str, _raw_value: Value, formatted_value: str) -> str:
 _format_elm_date_iso = _build_elm_date_iso(prefix="E")
 _format_elm_datetime_iso = _build_elm_datetime_iso(prefix="E")
 _format_elm_datetime_epoch = _build_elm_datetime_epoch(prefix="E")
-_format_elm_bytes_hex = _build_elm_bytes_hex(prefix="E")
-_format_elm_bytes_base64 = _build_elm_bytes_base64(prefix="E")
+_format_elm_bytes_hex = _build_elm_bytes_hex("E")
+_format_elm_bytes_base64 = _build_elm_bytes_base64("E")
 _format_elm_integer_decimal = _build_elm_integer_formatter(
     prefix="E",
     base=str,
@@ -413,7 +419,7 @@ def _build_elm_body_preamble(
 
 
 @beartype
-def _elm_flatten_dotted(parts: Sequence[str]) -> str:
+def _elm_flatten_dotted(parts: Sequence[str], /) -> str:
     """Flatten call target parts to an Elm identifier.
 
     Elm identifiers cannot contain ``.``, so ``["app", "client", "fetch"]``
@@ -459,7 +465,7 @@ def _elm_call_stub(
     ``a -> b -> ()``, ``a -> b -> c -> d -> ()``) and the
     implementation takes one ``_`` per parameter.
     """
-    flat_name = _elm_flatten_dotted(parts=parts)
+    flat_name = _elm_flatten_dotted(parts)
     parameter_count = len(params)
     type_variables = [
         _elm_type_var(index=position) for position in range(parameter_count)
@@ -482,13 +488,14 @@ def _elm_format_call_arg(_original: Value, formatted: str, /) -> str:
 
 @beartype
 def _build_elm_native_record_literal(
+    *,
     indent: str,
 ) -> Callable[[dict[Scalar, Value], Mapping[str, str]], RenderedRecordLiteral]:
     """Build a record renderer with the configured closing indentation."""
 
     @beartype
     def _render(
-        _value: dict[Scalar, Value], formatted_fields: Mapping[str, str]
+        _value: dict[Scalar, Value], formatted_fields: Mapping[str, str], /
     ) -> RenderedRecordLiteral:
         """Render a string-keyed mapping as an Elm record."""
         return RenderedRecordLiteral(
@@ -510,7 +517,7 @@ def _elm_native_record_shapes(data: Value, /) -> Mapping[int, RecordShape]:
 
 
 @beartype
-def _elm_native_shape(data: Value) -> str:
+def _elm_native_shape(*, data: Value) -> str:
     """Describe the inferred type of a native Elm record field."""
     if isinstance(data, dict):
         return repr(
@@ -531,7 +538,7 @@ def _elm_native_shape(data: Value) -> str:
 
 @beartype
 def _validate_elm_native_record(
-    data: Value, reserved_fields: frozenset[str]
+    *, data: Value, reserved_fields: frozenset[str]
 ) -> None:
     """Reject data that cannot become a valid Elm record expression."""
     if isinstance(data, OrderedMap):
@@ -572,7 +579,7 @@ def _validate_elm_native_record(
 
 
 @beartype
-def _elm_native_string(value: str) -> str:
+def _elm_native_string(value: str, /) -> str:
     """Render a bare Elm string without a ``Val`` constructor."""
     return format_string_backslash_control(
         value=value,
@@ -583,12 +590,13 @@ def _elm_native_string(value: str) -> str:
 
 @beartype
 def _build_elm_native_float(
+    *,
     finite: Callable[[float], str],
 ) -> Callable[[float], str]:
     """Build a bare Elm float formatter including non-finite values."""
 
     @beartype
-    def _format(value: float) -> str:
+    def _format(value: float, /) -> str:
         """Render a float without a ``Val`` constructor."""
         if math.isinf(value):
             return "(-(1 / 0))" if value < 0 else "(1 / 0)"
@@ -620,7 +628,7 @@ _BYTES_FORMATTERS: dict[
 
 
 @beartype
-def _elm_platform_worker_suffix(indent: str) -> str:
+def _elm_platform_worker_suffix(*, indent: str) -> str:
     """Return the Elm ``Platform.worker`` suffix indented by
     ``indent``.
     """
@@ -654,7 +662,7 @@ _JSON_ENCODE_VALUE_TYPE = "Json.Encode.Value"
 
 @beartype
 def _format_elm_json_with_ctor(
-    formatted: str, ctor: str, *, negative: bool
+    *, formatted: str, ctor: str, negative: bool
 ) -> str:
     """Apply ``ctor`` to a ``formatted`` numeric literal.
 
@@ -669,12 +677,13 @@ def _format_elm_json_with_ctor(
 
 @beartype
 def _build_elm_json_int_formatter(
+    *,
     base: Callable[[int], str],
 ) -> Callable[[int], str]:
     """Build an integer formatter producing ``Json.Encode.int <n>``."""
 
     @beartype
-    def _format(value: int) -> str:
+    def _format(value: int, /) -> str:
         """Apply the ``Json.Encode.int`` constructor."""
         return _format_elm_json_with_ctor(
             formatted=base(value), ctor="Json.Encode.int", negative=value < 0
@@ -685,12 +694,13 @@ def _build_elm_json_int_formatter(
 
 @beartype
 def _build_elm_json_float_formatter(
+    *,
     inner: Callable[[float], str],
 ) -> Callable[[float], str]:
     """Build a float formatter producing ``Json.Encode.float <n>``."""
 
     @beartype
-    def _format(value: float) -> str:
+    def _format(value: float, /) -> str:
         """Apply the ``Json.Encode.float`` constructor."""
         return _format_elm_json_with_ctor(
             formatted=inner(value),
@@ -702,40 +712,40 @@ def _build_elm_json_float_formatter(
 
 
 @beartype
-def _format_elm_json_string(value: str) -> str:
+def _format_elm_json_string(value: str, /) -> str:
     """Format a string as ``Json.Encode.string "..."``."""
-    escaped = _elm_native_string(value=value)
+    escaped = _elm_native_string(value)
     return f"Json.Encode.string {escaped}"
 
 
 @beartype
-def _format_elm_json_date_iso(value: dt.date) -> str:
+def _format_elm_json_date_iso(value: dt.date, /) -> str:
     """Format a date as ``Json.Encode.string`` of its ISO 8601 form."""
-    return f"Json.Encode.string {format_date_iso(value=value)}"
+    return f"Json.Encode.string {format_date_iso(value)}"
 
 
 @beartype
-def _format_elm_json_time_iso(value: dt.time) -> str:
+def _format_elm_json_time_iso(value: dt.time, /) -> str:
     """Format a time as ``Json.Encode.string`` of its ISO 8601 form."""
-    return f"Json.Encode.string {format_time_iso(value=value)}"
+    return f"Json.Encode.string {format_time_iso(value)}"
 
 
 @beartype
-def _format_elm_json_datetime_iso(value: dt.datetime) -> str:
+def _format_elm_json_datetime_iso(value: dt.datetime, /) -> str:
     """Format a datetime as ``Json.Encode.string`` of its ISO form."""
-    return f"Json.Encode.string {format_datetime_iso(value=value)}"
+    return f"Json.Encode.string {format_datetime_iso(value)}"
 
 
 @beartype
-def _format_elm_json_bytes_hex(value: bytes) -> str:
+def _format_elm_json_bytes_hex(value: bytes, /) -> str:
     """Format bytes as ``Json.Encode.string`` of their hex form."""
-    return f"Json.Encode.string {format_bytes_hex(value=value)}"
+    return f"Json.Encode.string {format_bytes_hex(value)}"
 
 
 @beartype
-def _format_elm_json_bytes_base64(value: bytes) -> str:
+def _format_elm_json_bytes_base64(value: bytes, /) -> str:
     """Format bytes as ``Json.Encode.string`` of their base64 form."""
-    return f"Json.Encode.string {format_bytes_base64(value=value)}"
+    return f"Json.Encode.string {format_bytes_base64(value)}"
 
 
 _JSON_BYTES_FORMATTERS: dict[str, Callable[[bytes], str]] = {
@@ -785,7 +795,7 @@ def _elm_json_call_stub(
     is ``Json.Encode.Value`` rather than ``()``.  The implementation
     returns ``Json.Encode.null`` so the placeholder type-checks.
     """
-    flat_name = _elm_flatten_dotted(parts=parts)
+    flat_name = _elm_flatten_dotted(parts)
     parameter_count = len(params)
     type_variables = [
         _elm_type_var(index=position) for position in range(parameter_count)
@@ -1304,7 +1314,7 @@ class Elm(metaclass=LanguageCls):
         """``True`` when ``Json.Encode.Value`` rendering is selected."""
         return self.json_type is not None
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Validate Elm-specific data/format combinations.
 
         Under :attr:`json_type` every dict key must be a string because
@@ -1352,6 +1362,7 @@ class Elm(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -1380,6 +1391,7 @@ class Elm(metaclass=LanguageCls):
 
     def wrap_calls_with_declarations(
         self,
+        *,
         declarations: tuple[str, ...],
         calls: str,
         context: FileWrapperContext,
@@ -1410,9 +1422,9 @@ class Elm(metaclass=LanguageCls):
             indent=self.indent,
         )
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = unsupported_wrap_combined_in_file_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        unsupported_wrap_combined_in_file_static
+    )
 
     date_format: DateFormats = DateFormats.ISO
     datetime_format: DatetimeFormats = DatetimeFormats.ISO
@@ -1871,7 +1883,7 @@ class Elm(metaclass=LanguageCls):
         )
 
         @beartype
-        def _format_float_with_specials(value: float) -> str:
+        def _format_float_with_specials(value: float, /) -> str:
             """Format a float, handling inf and nan."""
             if math.isinf(value):
                 if value < 0:
@@ -1929,6 +1941,7 @@ class Elm(metaclass=LanguageCls):
                 value: str,
                 data: Value,
                 _modifiers: frozenset[enum.Enum],
+                /,
             ) -> str:
                 """Format a ``Json.Encode.Value`` declaration."""
                 base = _base_declaration(name, value, data, _modifiers)
@@ -1947,6 +1960,7 @@ class Elm(metaclass=LanguageCls):
             value: str,
             data: Value,
             _modifiers: frozenset[enum.Enum],
+            /,
         ) -> str:
             """Format a variable declaration with type annotation."""
             base = _base_declaration(name, value, data, _modifiers)
@@ -1991,6 +2005,7 @@ class Elm(metaclass=LanguageCls):
 
     def wrap_call_variable_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -2069,7 +2084,7 @@ class Elm(metaclass=LanguageCls):
         _nan_val = "Json.Encode.float (0 / 0)"
 
         @beartype
-        def _format(value: float) -> str:
+        def _format(value: float, /) -> str:
             """Format a float, handling inf and nan."""
             if math.isinf(value):
                 if value < 0:

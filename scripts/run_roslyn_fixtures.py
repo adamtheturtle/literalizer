@@ -17,7 +17,10 @@ _SCRIPTS = Path(__file__).resolve().parent
 
 @click.command()
 @click.argument("backend", type=click.Choice(choices=tuple(_HOSTS)))
-def main(backend: str) -> None:
+def main(
+    *,
+    backend: str,
+) -> None:
     """Publish the selected BACKEND host, then compile and run its
     fixtures.
     """

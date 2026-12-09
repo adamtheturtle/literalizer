@@ -63,7 +63,7 @@ def checked_consumer_for_language(*, language_name: str) -> CheckedConsumer:
         raise CaseManifestError(msg) from exc
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class SharedCheckedCase:
     """One checked-call recipe, native consumer and backend version."""
 

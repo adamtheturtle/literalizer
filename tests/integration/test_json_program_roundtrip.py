@@ -69,7 +69,7 @@ json_scalars: st.SearchStrategy[_JSONValue] = (
 
 
 def _json_collection_values(
-    children: st.SearchStrategy[_JSONValue],
+    children: st.SearchStrategy[_JSONValue], /
 ) -> st.SearchStrategy[_JSONValue]:
     """Return recursive JSON collection strategies."""
     return st.lists(elements=children, max_size=3) | dictionaries(
@@ -165,7 +165,7 @@ def _run_python_program(*, program: str) -> None:
     argnames="version", argvalues=list(Python.VersionFormats)
 )
 def test_json_program_matches_native_golden(
-    contract: _Contract, version: enum.Enum, cases_dir: Path
+    *, contract: _Contract, version: enum.Enum, cases_dir: Path
 ) -> None:
     """Use each canonical document and complete checked-in Python
     program.
@@ -200,7 +200,7 @@ def test_json_program_matches_native_golden(
 @settings(deadline=None, suppress_health_check=[HealthCheck.filter_too_much])
 @given(draw=st.data())
 def test_json_documents_execute_as_complete_programs(
-    contract: _Contract, version: enum.Enum, draw: st.DataObject
+    *, contract: _Contract, version: enum.Enum, draw: st.DataObject
 ) -> None:
     """Preserve the original recursive scalar, array, and object
     generators.

@@ -27,6 +27,7 @@ class _OrderedMapFormatBuilder(Protocol):
     def __call__(
         self,
         default_type: str,
+        /,
         *,
         default_key_type: str,
     ) -> OrderedMapFormatConfig:
@@ -103,7 +104,10 @@ def sequence_format_factory(
     """
 
     @beartype
-    def _build(default_type: str) -> SequenceFormatConfig:
+    def _build(
+        default_type: str,
+        /,
+    ) -> SequenceFormatConfig:
         """Delegate to module-level implementation."""
         return _build_sequence_format_config(
             default_type=default_type,
@@ -180,7 +184,10 @@ def set_format_factory(
     """
 
     @beartype
-    def _build(default_type: str) -> SetFormatConfig:
+    def _build(
+        default_type: str,
+        /,
+    ) -> SetFormatConfig:
         """Delegate to module-level implementation."""
         return _build_set_format_config(
             default_type=default_type,
@@ -249,8 +256,8 @@ def dict_format_factory(
 
     @beartype
     def _build(
-        default_type: str,
         *,
+        default_type: str,
         default_key_type: str,
     ) -> DictFormatConfig:
         """Delegate to module-level implementation."""
@@ -305,6 +312,7 @@ def ordered_map_format_factory(
     @beartype
     def _build(
         default_type: str,
+        /,
         *,
         default_key_type: str,
     ) -> OrderedMapFormatConfig:

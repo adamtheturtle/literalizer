@@ -131,7 +131,7 @@ class _SystemVerilogIdentifierSyntax:
 
 @beartype
 def _systemverilog_validate_spec_for_data(
-    _self: "SystemVerilog", data: Value
+    *, _self: "SystemVerilog", data: Value
 ) -> None:
     """Reject nesting whose repeated string escaping grows
     exponentially.
@@ -144,7 +144,7 @@ def _systemverilog_validate_spec_for_data(
 
 
 @beartype
-def _data_has_null(data: Value) -> bool:
+def _data_has_null(*, data: Value) -> bool:
     """Return whether *data* contains null in a value position."""
     if data is None:
         return True
@@ -156,7 +156,7 @@ def _data_has_null(data: Value) -> bool:
 
 
 @beartype
-def _format_integer_hex_sv(value: int) -> str:
+def _format_integer_hex_sv(value: int, /) -> str:
     """Format an integer as a SystemVerilog hexadecimal literal."""
     bits = 64
     if value < 0:
@@ -165,7 +165,7 @@ def _format_integer_hex_sv(value: int) -> str:
 
 
 @beartype
-def _format_integer_decimal_sv(value: int) -> str:
+def _format_integer_decimal_sv(value: int, /) -> str:
     """Format an integer as a SystemVerilog decimal literal.
 
     Values whose signed magnitude needs more than 31 bits get an explicit
@@ -180,14 +180,14 @@ def _format_integer_decimal_sv(value: int) -> str:
 
 
 @beartype
-def _escape_nested(text: str) -> str:
+def _escape_nested(*, text: str) -> str:
     """Escape a nested collection literal for embedding as a string."""
     return text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
 
 
 @beartype
 def _format_sv_entry(
-    original: Value, formatted: str, *, datetime_as_int: bool
+    *, original: Value, formatted: str, datetime_as_int: bool
 ) -> str:
     """Wrap a formatted entry in a named ``_VVal`` struct literal."""
     match original:
@@ -219,7 +219,7 @@ def _build_sv_entry_formatter(
     """Build an entry formatter from datetime output metadata."""
 
     @beartype
-    def _format(original: Value, formatted: str) -> str:
+    def _format(original: Value, formatted: str, /) -> str:
         """Wrap one SystemVerilog value."""
         return _format_sv_entry(
             original=original,
@@ -238,10 +238,7 @@ def _build_sv_variable_declaration(
 
     @beartype
     def _format(
-        name: str,
-        value: str,
-        data: Value,
-        _modifiers: frozenset[enum.Enum],
+        name: str, value: str, data: Value, _modifiers: frozenset[enum.Enum], /
     ) -> str:
         """Declare one SystemVerilog value."""
         match data:
@@ -263,7 +260,7 @@ def _build_sv_variable_assignment(
     """Build a SystemVerilog variable assignment formatter."""
 
     @beartype
-    def _format(name: str, value: str, data: Value) -> str:
+    def _format(name: str, value: str, data: Value, /) -> str:
         """Assign one SystemVerilog value."""
         if isinstance(data, (list, set, dict)):
             return f"{name} = {value};"
@@ -292,6 +289,7 @@ def _sv_call_stub(
     stub_return: StubReturn,
     _args: Sequence[Value],
     /,
+    *,
     indent: str,
 ) -> tuple[str, ...]:
     """Return SystemVerilog stub declarations for a call expression.
@@ -378,10 +376,7 @@ _CALL_LITERAL_SYNTAX = CallLiteralSyntax(
 
 @beartype
 def _format_systemverilog_call_declaration(
-    name: str,
-    value: str,
-    _data: Value,
-    _modifiers: frozenset[enum.Enum],
+    name: str, value: str, _data: Value, _modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Format a SystemVerilog declaration binding a call result.
 
@@ -409,9 +404,7 @@ def _format_systemverilog_call_declaration(
 
 @beartype
 def _format_systemverilog_call_assignment(
-    name: str,
-    value: str,
-    _data: Value,
+    name: str, value: str, _data: Value, /
 ) -> str:
     """Format a SystemVerilog reassignment binding a call result.
 
@@ -892,7 +885,7 @@ class SystemVerilog(metaclass=LanguageCls):
         NON_KEBAB_REF_CASES
     )
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Reject excessive nesting and ambiguous null values."""
         _systemverilog_validate_spec_for_data(_self=self, data=data)
         if _data_has_null(data=data):
@@ -915,6 +908,7 @@ class SystemVerilog(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -945,6 +939,7 @@ class SystemVerilog(metaclass=LanguageCls):
 
     def wrap_call_variable_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:

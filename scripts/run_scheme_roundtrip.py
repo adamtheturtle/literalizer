@@ -49,7 +49,7 @@ _HEADER = """\
 """
 
 
-def _build_program(json_text: str) -> str:
+def _build_program(*, json_text: str) -> str:
     """Return a runnable Scheme program literalized from *json_text*."""
     result = roundtrip_common.literalize_new_variable(
         language=Scheme(json_type=Scheme.json_types.GUILE_JSON),

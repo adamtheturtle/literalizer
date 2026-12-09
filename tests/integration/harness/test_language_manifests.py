@@ -55,7 +55,7 @@ def _write_metadata(*, tmp_path: Path, contents: str) -> Path:
     ids=[case.name for case in _CASES.cases],
 )
 def test_invalid_metadata_is_actionable(
-    tmp_path: Path, case: _MetadataErrorCase
+    *, tmp_path: Path, case: _MetadataErrorCase
 ) -> None:
     """Invalid schema data reports the file and the specific problem."""
     languages_dir = _write_metadata(tmp_path=tmp_path, contents=case.contents)
@@ -67,7 +67,7 @@ def test_invalid_metadata_is_actionable(
         )
 
 
-def test_invalid_toml_is_actionable(tmp_path: Path) -> None:
+def test_invalid_toml_is_actionable(*, tmp_path: Path) -> None:
     """TOML syntax errors retain the file path and parser detail."""
     languages_dir = _write_metadata(
         tmp_path=tmp_path,
@@ -83,7 +83,7 @@ def test_invalid_toml_is_actionable(tmp_path: Path) -> None:
         )
 
 
-def test_missing_metadata_is_actionable(tmp_path: Path) -> None:
+def test_missing_metadata_is_actionable(*, tmp_path: Path) -> None:
     """A language cannot silently participate without test metadata."""
     with pytest.raises(
         expected_exception=LanguageMetadataError,
@@ -208,7 +208,7 @@ def test_declaration_style_overrides_name_real_formats() -> None:
         )
 
 
-def test_defaults_apply_to_a_minimal_file(tmp_path: Path) -> None:
+def test_defaults_apply_to_a_minimal_file(*, tmp_path: Path) -> None:
     """A language that opts into nothing still loads its policy."""
     languages_dir = _write_metadata(
         tmp_path=tmp_path,

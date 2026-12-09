@@ -37,7 +37,7 @@ _VAR_NAME = "my_data"
 _LABEL = "Gleam"
 
 
-def _build_program(json_text: str) -> str:
+def _build_program(*, json_text: str) -> str:
     """Return a runnable Gleam module literalized from *json_text*."""
     result = roundtrip_common.literalize_new_variable(
         language=Gleam(json_type=Gleam.json_types.GLEAM_JSON_JSON),

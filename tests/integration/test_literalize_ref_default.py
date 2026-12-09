@@ -32,6 +32,7 @@ from .reference_cases import (
     ),
 )
 def test_literalize_ref_default_golden_file(
+    *,
     renderings: tuple[RefRendering, ...],
     cases_dir: Path,
     file_regression: FileRegressionFixture,

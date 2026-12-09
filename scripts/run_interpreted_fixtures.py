@@ -70,7 +70,10 @@ def _phase_executable(*, config: _Backend, executable: str, phase: str) -> str:
 
 @click.command()
 @click.argument("backend", type=click.Choice(choices=tuple(_BACKENDS)))
-def main(backend: str) -> None:
+def main(
+    *,
+    backend: str,
+) -> None:
     """Validate the selected BACKEND's fixtures, retaining every version.
 
     Syntax checks complete before execution starts. The independently

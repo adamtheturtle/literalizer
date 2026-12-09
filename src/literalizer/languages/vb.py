@@ -137,7 +137,7 @@ def _format_vb_long(value: int, /, *, base: Callable[[int], str]) -> str:
 
 
 @beartype
-def _format_vb_ulong_positive(value: int) -> str:
+def _format_vb_ulong_positive(value: int, /) -> str:
     """Format a positive value above signed 64-bit range as a VB.NET
     ``UL`` unsigned 64-bit literal.
 
@@ -161,7 +161,7 @@ def _flush_vb_current(
 
 
 @beartype
-def _vb_string_parts(value: str) -> list[str]:
+def _vb_string_parts(*, value: str) -> list[str]:
     """Generate VB.NET string parts for control character handling."""
     control_char_threshold = 32
     parts: list[str] = []
@@ -194,7 +194,7 @@ def _vb_string_parts(value: str) -> list[str]:
 
 
 @beartype
-def _format_string_vb(value: str) -> str:
+def _format_string_vb(value: str, /) -> str:
     r"""Format a string using VB.NET string escaping rules.
 
     VB.NET strings use ``""`` to escape embedded double quotes and do not
@@ -477,10 +477,7 @@ def _vb_call_stub(
 
 @beartype
 def _format_variable_declaration(
-    name: str,
-    value: str,
-    _data: Value,
-    _modifiers: frozenset[enum.Enum],
+    name: str, value: str, _data: Value, _modifiers: frozenset[enum.Enum], /
 ) -> str:
     """Format a VB.NET variable declaration."""
     return f"Dim {name} = {value}"
@@ -706,7 +703,7 @@ class VisualBasic(metaclass=LanguageCls):
             )
         )
 
-        def __call__(self, default_type: str) -> SetFormatConfig:
+        def __call__(self, *, default_type: str) -> SetFormatConfig:
             """Create a set format config for the given type."""
             return self.value(default_type)
 
@@ -752,8 +749,8 @@ class VisualBasic(metaclass=LanguageCls):
 
         def __call__(
             self,
-            default_type: str,
             *,
+            default_type: str,
             default_key_type: str = "String",
         ) -> DictFormatConfig:
             """Create a dict format config for the given type."""
@@ -904,6 +901,7 @@ class VisualBasic(metaclass=LanguageCls):
 
     def wrap_in_file(
         self,
+        *,
         content: str,
         context: FileWrapperContext,
     ) -> str:
@@ -946,6 +944,7 @@ class VisualBasic(metaclass=LanguageCls):
 
     def wrap_combined_in_file(
         self,
+        *,
         declaration: str,
         assignment: str,
         context: FileWrapperContext,
@@ -1066,7 +1065,7 @@ class VisualBasic(metaclass=LanguageCls):
         return make_overflow_fallback_formatter(
             base=partial(
                 _format_vb_long,
-                base=make_long_suffix_formatter(base=str),
+                base=make_long_suffix_formatter(str),
             ),
             fallback=make_unsigned_overflow_fallback(
                 format_positive=_format_vb_ulong_positive,

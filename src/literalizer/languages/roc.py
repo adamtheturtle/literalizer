@@ -81,6 +81,7 @@ from literalizer._language import (
     StubReturn,
     TrailingCommaConfig,
     VariantMetadata,
+    WrapCombinedInFile,
     default_call_data_dependent_preamble,
     default_consumable_ref_value_inhibits_consuming_form,
     default_format_call_arg_ref_identifier,
@@ -113,7 +114,7 @@ from literalizer.exceptions import (
 
 
 @beartype
-def _escape_roc_string_body(value: str) -> str:
+def _escape_roc_string_body(*, value: str) -> str:
     r"""Apply Roc string escapes to *value* (no surrounding quotes).
 
     Escapes ``\\``, ``"``, ``\r``, ``\n``, ``\t``, the interpolation
@@ -137,7 +138,7 @@ def _escape_roc_string_body(value: str) -> str:
 
 
 @beartype
-def _format_roc_string_literal(value: str) -> str:
+def _format_roc_string_literal(value: str, /) -> str:
     """Quote and escape strings, including unprintable Unicode."""
     literal = f'"{_escape_roc_string_body(value=value)}"'
     return "".join(
@@ -152,9 +153,7 @@ _I128_MAX = 2**127 - 1
 
 @beartype
 def _roc_dict_entry(
-    key: str,
-    _raw_value: Value,
-    formatted_value: str,
+    key: str, _raw_value: Value, formatted_value: str, /
 ) -> str:
     """Format a dict entry with its already-rendered plain-string key."""
     return f"({key}, {formatted_value})"
@@ -219,7 +218,7 @@ def _build_roc_body_preamble(
 
 @beartype
 def _roc_record_literal(
-    _value: dict[Scalar, Value], formatted_fields: Mapping[str, str]
+    _value: dict[Scalar, Value], formatted_fields: Mapping[str, str], /
 ) -> RenderedRecordLiteral:
     """Render a string-keyed object using native Roc record syntax."""
     return RenderedRecordLiteral(
@@ -261,7 +260,7 @@ _ROC_RECORD_RESERVED_FIELDS = frozenset(
 
 
 @beartype
-def _roc_native_type_shape(data: Value) -> str:
+def _roc_native_type_shape(*, data: Value) -> str:
     """Describe a value's native type for sibling-record validation."""
     result: str
     if isinstance(data, dict):
@@ -296,7 +295,7 @@ def _roc_native_type_shape(data: Value) -> str:
 
 
 @beartype
-def _validate_roc_record_data(data: Value) -> None:
+def _validate_roc_record_data(*, data: Value) -> None:
     """Reject shapes that the opt-in native record mode cannot
     preserve.
     """
@@ -331,7 +330,7 @@ def _validate_roc_record_data(data: Value) -> None:
 
 
 @beartype
-def _roc_format_call_target(parts: Sequence[str]) -> str:
+def _roc_format_call_target(parts: Sequence[str], /) -> str:
     """Flatten a sequence of call target parts to an underscored Roc
     identifier.
 
@@ -350,7 +349,7 @@ def _roc_call_body_stub(
     /,
 ) -> tuple[str, ...]:
     """Declare a polymorphic function with unused parameter bindings."""
-    name = _roc_format_call_target(parts=parts)
+    name = _roc_format_call_target(parts)
     wildcards = ", ".join("_" for _ in params)
     return (f"{name} = |{wildcards}| {{}}",)
 
@@ -405,7 +404,7 @@ def _roc_nominal_scalar[DataT](
     """Compose a raw scalar formatter with a new-compiler constructor."""
 
     @beartype
-    def format_value(value: DataT) -> str:
+    def format_value(value: DataT, /) -> str:
         """Render a scalar, optionally tagging it for the nominal
         union.
         """
@@ -851,7 +850,7 @@ class Roc(metaclass=LanguageCls):
         NON_KEBAB_REF_CASES
     )
 
-    def validate_spec_for_data(self, data: Value) -> None:
+    def validate_spec_for_data(self, data: Value, /) -> None:
         """Ensure native-record output has only representable shapes."""
         if self.dict_format is type(self.dict_format).RECORD:
             _validate_roc_record_data(data=data)
@@ -860,7 +859,9 @@ class Roc(metaclass=LanguageCls):
 
     format_call_statement = default_format_call_statement
 
-    def wrap_in_file(self, content: str, context: FileWrapperContext) -> str:
+    def wrap_in_file(
+        self, *, content: str, context: FileWrapperContext
+    ) -> str:
         """Wrap a value or pure calls in a complete default-platform app.
 
         Keep the nominal value type only when a literal declaration uses it.
@@ -915,6 +916,7 @@ class Roc(metaclass=LanguageCls):
 
     def wrap_calls_with_declarations(
         self,
+        *,
         declarations: tuple[str, ...],
         calls: str,
         context: FileWrapperContext,
@@ -927,9 +929,9 @@ class Roc(metaclass=LanguageCls):
             declarations=declarations, calls=calls, preamble=preamble_str
         )
 
-    wrap_combined_in_file: ClassVar[
-        "staticmethod[[str, str, FileWrapperContext], str]"
-    ] = unsupported_wrap_combined_in_file_static
+    wrap_combined_in_file: ClassVar[WrapCombinedInFile] = (
+        unsupported_wrap_combined_in_file_static
+    )
 
     date_format: DateFormats = DateFormats.ISO
     datetime_format: DatetimeFormats = DatetimeFormats.ISO
@@ -1222,7 +1224,7 @@ class Roc(metaclass=LanguageCls):
         base = self.integer_format
 
         @beartype
-        def integer(value: int) -> str:
+        def integer(value: int, /) -> str:
             """Pin a raw integer to the union's I128 payload type."""
             return f"{base(value)}.I128"
 
@@ -1243,7 +1245,7 @@ class Roc(metaclass=LanguageCls):
         base = self.float_format
 
         @beartype
-        def floating(value: float) -> str:
+        def floating(value: float, /) -> str:
             """Pin finite literals and spell the new float constants."""
             if math.isnan(value):
                 return "F64.nan"
@@ -1296,6 +1298,7 @@ class Roc(metaclass=LanguageCls):
             value: str,
             data: Value,
             _modifiers: frozenset[enum.Enum],
+            /,
         ) -> str:
             """Format a Roc variable declaration with type annotation."""
             base = _base_declaration(name, value, data, _modifiers)

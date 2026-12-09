@@ -299,12 +299,15 @@ class _KnownZipUsageTransform(Protocol):
 
 
 @beartype
-@dataclasses.dataclass
 class _CallTransformUsage:
     """Collect usage at each actual transform invocation."""
 
-    transform: Callable[[CallContext], str]
-    uses_zipped: bool
+    __slots__ = ("transform", "uses_zipped")
+
+    def __init__(self, *, transform: Callable[[CallContext], str]) -> None:
+        """Start tracking a transform before its first invocation."""
+        self.transform = transform
+        self.uses_zipped = False
 
     def __call__(self, context: CallContext, /) -> str:
         """Retain known usage or handle opaque caller text at its boundary."""
@@ -4609,7 +4612,6 @@ def _literalize_impl(
         ref_key: The key used to identify ref markers in the input.
         collection_layout: Controls layout for collections nested
             inside other collections.
-        json_comments: JSONC/JSON5 comment metadata, or ``None``.
         raw_yaml_data: The comment-preserving ruamel node corresponding
             to *data*, or ``None`` for non-YAML/comment-free input.
         toml_comment_doc: The comment-preserving tomlkit document
@@ -4619,6 +4621,10 @@ def _literalize_impl(
             shared record-shape context.
         record_context_data: Composition-wide data used to restore shared
             inference caches after calculating declaration-local wrap IDs.
+        json_comments: JSONC/JSON5 comment metadata, or ``None``.
+
+    Returns:
+        The rendered native literal.
     """
     _validate_ref_case_is_injective(
         value=data,
@@ -5270,7 +5276,7 @@ def _literalize_pre_form_impl(
         ref_key=ref_key,
     )
 
-    language.validate_spec_for_data(data=data)
+    language.validate_spec_for_data(data)
 
     effective_raw_yaml_data = None
     if isinstance(parsed, ParsedYaml) and parsed.needs_comment_resolve:
@@ -5371,7 +5377,7 @@ def _literalize_pre_form_impl(
         )
         data_for_preamble = resolution.inference_value()
         has_preamble_value = resolution.include
-        language.validate_spec_for_data(data=data_for_preamble)
+        language.validate_spec_for_data(data_for_preamble)
 
     return _PreFormState(
         data=data,
@@ -6145,7 +6151,7 @@ def literalize_bound_refs(
                 language.validate_reference_binding_hint(
                     bound_value, explicit_hint_values[name]
                 )
-        language.validate_spec_for_data(data=bound_value)
+        language.validate_spec_for_data(bound_value)
         converted_name = name
         if ref_case is not None:
             converted_name = ref_case.convert(name=name)
@@ -9465,7 +9471,7 @@ def _resolve_zip_literals(
     literals: list[str] = []
     values: list[Value] = []
     for value in zip_values:
-        language.validate_spec_for_data(data=value)
+        language.validate_spec_for_data(value)
         values.append(value)
         literals.append(
             _render_zip_literal(
@@ -9487,7 +9493,7 @@ class _DirectCallRecordLanguage(Protocol):
         ...
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _CallInferenceContexts:
     """Paired inference data for call preambles and argument rendering."""
 
@@ -9631,7 +9637,7 @@ def _render_parsed_call(
     return result
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _CallArgumentRows:
     """The original per-element collection and arguments for each call."""
 
@@ -9798,9 +9804,7 @@ def literalize_call_parsed(
     transform_usage = None
     rendering_transform = call_transform
     if call_transform is not None:
-        transform_usage = _CallTransformUsage(
-            transform=call_transform, uses_zipped=False
-        )
+        transform_usage = _CallTransformUsage(transform=call_transform)
         rendering_transform = transform_usage
 
     result = _render_parsed_call(

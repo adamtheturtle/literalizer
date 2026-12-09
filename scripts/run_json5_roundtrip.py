@@ -27,7 +27,7 @@ from scripts import roundtrip_common
 _LABEL = "JSON5"
 
 
-def _build_document(json_text: str) -> str:
+def _build_document(*, json_text: str) -> str:
     """Return a JSON5 document literalized from *json_text*."""
     result = literalize(
         source=json_text,

@@ -32,7 +32,7 @@ _LABEL = "Swift"
 _EXCLUDED_KEYS = ("biginteger",)
 
 
-def _build_program(json_text: str, language: Language) -> str:
+def _build_program(*, json_text: str, language: Language) -> str:
     """Return a runnable Swift program literalized from *json_text*."""
     trimmed_json = roundtrip_common.trim_keys(
         json_text=json_text,
@@ -57,7 +57,7 @@ def _build_program(json_text: str, language: Language) -> str:
     )
 
 
-def _check_array_inference(swift: str) -> None:
+def _check_array_inference(*, swift: str) -> None:
     """Round-trip both policies and assert exact nested array types."""
     case_dir = (
         Path(__file__).resolve().parent.parent

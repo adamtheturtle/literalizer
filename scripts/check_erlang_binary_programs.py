@@ -67,7 +67,7 @@ def _run_program(
 @example(data=b"")
 @example(data=bytes(range(256)))
 @given(data=st.binary())
-def check_binary_document(data: bytes) -> None:
+def check_binary_document(*, data: bytes) -> None:
     """Retain every generated source and API option from the regex
     test.
     """

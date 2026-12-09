@@ -26,6 +26,7 @@ from .golden_checks import golden_test_parameters
     ),
 )
 def test_call_golden_file(
+    *,
     renderings: tuple[CallRendering, ...],
     cases_dir: Path,
     file_regression: FileRegressionFixture,

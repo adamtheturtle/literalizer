@@ -76,6 +76,7 @@ def fixture_paths(
 def main(
     extension: str | None,
     version: str | None,
+    /,
     *,
     include_default_module_names: bool,
     language: str | None,

@@ -11,7 +11,7 @@ from literalizer.exceptions import UnrepresentableStringError
 
 
 @beartype
-def escape_trailing_whitespace(match: re.Match[str]) -> str:
+def escape_trailing_whitespace(match: re.Match[str], /) -> str:
     r"""Return one ``\x20`` escape per character of the whitespace run."""
     return r"\x20" * len(match[0])
 
@@ -20,7 +20,7 @@ def escape_trailing_whitespace(match: re.Match[str]) -> str:
 class _StringFormatter(Protocol):
     """Protocol for string formatting functions."""
 
-    def __call__(self, value: str) -> str:
+    def __call__(self, value: str, /) -> str:
         """Format *value* using backslash escaping."""
         ...
 
@@ -82,6 +82,7 @@ def _backslash_escape(*, value: str, quote_char: str) -> str:
 
 @beartype
 def _apply_backslash_formatter(
+    *,
     value: str,
     quote_char: str,
     extra_replacements: Sequence[tuple[str, str]],
@@ -125,7 +126,7 @@ def make_backslash_string_formatter(
     """
 
     @beartype
-    def _format(value: str) -> str:
+    def _format(value: str, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_backslash_formatter(
             value=value,
@@ -183,12 +184,12 @@ def format_string_c_utf8_characters(*, value: str) -> str:
 
 
 @beartype
-def format_string_c(value: str) -> str:
+def format_string_c(value: str, /) -> str:
     r"""Render bidirectional controls as a terminated UTF-8 character array."""
     if not value.isascii() and has_bidi_formatting_character(value=value):
         entries = format_string_c_utf8_characters(value=value)
         return f"(const char[]){{{entries}, '\\000'}}"
-    return format_string_backslash_nul_octal(value=value)
+    return format_string_backslash_nul_octal(value)
 
 
 format_string_backslash_nul_unicode: _StringFormatter = (
@@ -248,7 +249,7 @@ def reject_nul_string_formatter(
     """Wrap *formatter* to reject strings with an embedded null byte."""
 
     @beartype
-    def _format(value: str) -> str:
+    def _format(value: str, /) -> str:
         """Reject a null byte, then delegate to the wrapped formatter."""
         if "\0" in value:
             raise UnrepresentableStringError(
@@ -292,7 +293,7 @@ def format_string_concat_control(
     empty = f"{quote_char}{quote_char}"
 
     @beartype
-    def _format(value: str) -> str:
+    def _format(value: str, /) -> str:
         """Delegate to module-level implementation."""
         return _apply_concat_control(
             value=value,
@@ -309,8 +310,8 @@ def format_string_concat_control(
 
 @beartype
 def _apply_concat_control(
-    value: str,
     *,
+    value: str,
     quote_char: str,
     quote_escape: str,
     control_char_template: str,
@@ -358,7 +359,7 @@ def _apply_concat_control(
 
 
 @beartype
-def _format_control_char(match: re.Match[str], *, fmt: str) -> str:
+def _format_control_char(match: re.Match[str], /, *, fmt: str) -> str:
     """Return the escape sequence for the control character in *match*."""
     return fmt.format(ord(match.group()))
 
@@ -415,7 +416,7 @@ def format_string_backslash_control(
 
 
 @beartype
-def format_string_backslash_single_minimal(value: str) -> str:
+def format_string_backslash_single_minimal(*, value: str) -> str:
     r"""Format a string with single quotes, escaping only ``\\`` and ``\'``.
 
     For languages like Ruby, Perl, and PHP where single-quoted strings
