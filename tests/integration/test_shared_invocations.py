@@ -1,7 +1,5 @@
 """Shared recipes retain the established call and native contracts."""
 
-from typing import TypedDict
-
 import pytest
 
 from literalizer import (
@@ -33,15 +31,6 @@ from .golden_outcomes import Rejection
 _LANGUAGES: list[LanguageCls] = sorted(
     ALL_LANGUAGES, key=lambda cls, /: cls.__name__
 )
-
-
-class _BindingOptions(TypedDict, closed=True):
-    """A caller-owned result binding."""
-
-    source: str
-    input_format: InputFormat
-    language: Language
-    variable_form: NewVariable | ExistingVariable
 
 
 def _constructor_rejection(*, language: Language) -> Rejection | None:
@@ -80,12 +69,6 @@ def test_constructor_recipe_reuses_backend_syntax(
         if existing
         else NewVariable(name="counter", modifiers=frozenset())
     )
-    kwargs: _BindingOptions = {
-        "source": "[[]]",
-        "input_format": InputFormat.JSON,
-        "language": language,
-        "variable_form": form,
-    }
     target = language.format_constructor_target("Counter")
     invocation: dict[str, object] = {
         "default": {"constructor-class": "Counter", "parameter-names": []},
@@ -93,9 +76,18 @@ def test_constructor_recipe_reuses_backend_syntax(
     rejection = _constructor_rejection(language=language)
     if rejection is None:
         assert literalize_call(
-            **kwargs, invocation=invocation
+            source="[[]]",
+            input_format=InputFormat.JSON,
+            language=language,
+            variable_form=form,
+            invocation=invocation,
         ) == literalize_call(
-            **kwargs, target_function=target, parameter_names=[]
+            source="[[]]",
+            input_format=InputFormat.JSON,
+            language=language,
+            variable_form=form,
+            target_function=target,
+            parameter_names=[],
         )
         return
 
@@ -103,12 +95,23 @@ def test_constructor_recipe_reuses_backend_syntax(
         expected_exception=rejection.error, match=rejection.match
     ) as direct_error:
         _ = literalize_call(
-            **kwargs, target_function=target, parameter_names=[]
+            source="[[]]",
+            input_format=InputFormat.JSON,
+            language=language,
+            variable_form=form,
+            target_function=target,
+            parameter_names=[],
         )
     with pytest.raises(
         expected_exception=rejection.error, match=rejection.match
     ) as recipe_error:
-        _ = literalize_call(**kwargs, invocation=invocation)
+        _ = literalize_call(
+            source="[[]]",
+            input_format=InputFormat.JSON,
+            language=language,
+            variable_form=form,
+            invocation=invocation,
+        )
     assert direct_error.type is rejection.error
     assert recipe_error.type is rejection.error
 

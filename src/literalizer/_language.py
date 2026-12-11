@@ -15,10 +15,8 @@ from typing import (
     Any,
     ClassVar,
     Final,
-    Generic,
     Literal,
     TypeIs,
-    TypeVar,
     assert_never,
     override,
     runtime_checkable,
@@ -435,12 +433,6 @@ def validate_call_parameter_names(
             )
 
 
-# An explicit TypeVar preserves covariance and the default type argument.
-_Declaration_co = TypeVar(
-    "_Declaration_co", bound=str | None, default=str | None, covariant=True
-)
-
-
 @beartype
 @dataclasses.dataclass(frozen=True)
 class RenderedEmptySequence:
@@ -462,7 +454,7 @@ def empty_container_code(literal: str | RenderedEmptySequence, /) -> str:
 
 @beartype
 @dataclasses.dataclass(frozen=True)
-class SequenceFormatConfig(Generic[_Declaration_co]):
+class SequenceFormatConfig[Declaration: str | None = str | None]:
     """Configuration for a sequence format and its declared type.
 
     Native formats retain their required ``str`` template. The default
@@ -480,7 +472,7 @@ class SequenceFormatConfig(Generic[_Declaration_co]):
     typed_opener_fallback: str | None
     uses_typed_literal_for_scalars: bool
     requires_uniform_record_shapes: bool
-    declared_type: _Declaration_co
+    declared_type: Declaration
     narrowed_empty_form: (
         Callable[[Sequence[list[Value]]], str | RenderedEmptySequence] | None
     )
