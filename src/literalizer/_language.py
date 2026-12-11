@@ -15,8 +15,10 @@ from typing import (
     Any,
     ClassVar,
     Final,
+    Generic,
     Literal,
     TypeIs,
+    TypeVar,
     assert_never,
     override,
     runtime_checkable,
@@ -433,6 +435,12 @@ def validate_call_parameter_names(
             )
 
 
+# Pyright and ty infer invariance for the PEP 695 form of this dataclass.
+_Declaration_co = TypeVar(
+    "_Declaration_co", bound=str | None, default=str | None, covariant=True
+)
+
+
 @beartype
 @dataclasses.dataclass(frozen=True)
 class RenderedEmptySequence:
@@ -454,7 +462,7 @@ def empty_container_code(literal: str | RenderedEmptySequence, /) -> str:
 
 @beartype
 @dataclasses.dataclass(frozen=True)
-class SequenceFormatConfig[Declaration: str | None = str | None]:
+class SequenceFormatConfig(Generic[_Declaration_co]):  # noqa: UP046
     """Configuration for a sequence format and its declared type.
 
     Native formats retain their required ``str`` template. The default
@@ -472,7 +480,7 @@ class SequenceFormatConfig[Declaration: str | None = str | None]:
     typed_opener_fallback: str | None
     uses_typed_literal_for_scalars: bool
     requires_uniform_record_shapes: bool
-    declared_type: Declaration
+    declared_type: _Declaration_co
     narrowed_empty_form: (
         Callable[[Sequence[list[Value]]], str | RenderedEmptySequence] | None
     )
