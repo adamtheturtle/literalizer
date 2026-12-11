@@ -103,4 +103,4 @@ See the `full documentation <https://adamtheturtle.github.io/literalizer/>`__ fo
    :target: https://badge.fury.io/py/literalizer
 .. |CodSpeed| image:: https://img.shields.io/endpoint?url=https://codspeed.io/badge.json
    :target: https://codspeed.io/adamtheturtle/literalizer?utm_source=badge
-.. |minimum-python-version| replace:: 3.12
+.. |minimum-python-version| replace:: 3.13

@@ -1808,7 +1808,7 @@ class Python(metaclass=LanguageCls):
         This selects typing-alias syntax; it is *not* the runtime
         version floor.  The floor under which the default fixtures are
         exercised in CI is governed by ``requires-python`` in
-        ``pyproject.toml`` (``>=3.12``), not by this enum.
+        ``pyproject.toml`` (``>=3.13``), not by this enum.
 
         * ``VersionFormats.PY38`` — target Python 3.8; uses built-in
           collection generics with postponed annotations and ``typing``

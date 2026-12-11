@@ -4,7 +4,7 @@ import json
 import math
 import tomllib
 from collections.abc import Iterator
-from typing import assert_never
+from typing import TypeIs, assert_never
 
 import json5_document
 import jsonc_document
@@ -12,7 +12,6 @@ from beartype import beartype
 from pydantic import TypeAdapter
 from ruamel.yaml import YAML
 from ruamel.yaml.comments import TaggedScalar
-from typing_extensions import TypeIs
 
 import literalizer
 from literalizer._language import NewVariableNameSyntax

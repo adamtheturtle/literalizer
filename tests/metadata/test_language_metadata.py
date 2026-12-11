@@ -4,11 +4,10 @@ import dataclasses
 import inspect
 from collections.abc import Mapping
 from types import new_class
-from typing import Protocol, runtime_checkable
+from typing import Protocol, get_protocol_members, runtime_checkable
 
 import pytest
 from pygments.lexers import find_lexer_class_by_name
-from typing_extensions import get_protocol_members
 
 import literalizer.languages
 from literalizer import Language, LanguageCls

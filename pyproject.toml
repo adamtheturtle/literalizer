@@ -14,11 +14,10 @@ license = "MIT"
 authors = [
     { name = "Adam Dangoor", email = "adamdangoor@gmail.com" },
 ]
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 classifiers = [
     "Development Status :: 4 - Beta",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
@@ -41,9 +40,6 @@ dependencies = [
     # and ruamel.yaml falls back to its pure-Python loader there.
     "ruamel-yaml-clib>=0.2.15; platform_python_implementation=='CPython' and sys_platform!='emscripten'",
     "tomlkit>=0.15",
-    # typing_extensions for ``TypeIs`` (PEP 742), which is in the stdlib
-    # ``typing`` module only from Python 3.13.
-    "typing-extensions>=4.10",
 ]
 urls.Documentation = "https://adamtheturtle.github.io/literalizer/"
 urls.Source = "https://github.com/adamtheturtle/literalizer"
