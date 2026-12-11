@@ -10,7 +10,7 @@ import re
 import sys
 import threading
 from collections.abc import Iterable, Mapping
-from typing import Protocol, assert_never, runtime_checkable
+from typing import Protocol, TypeIs, assert_never, runtime_checkable
 
 import json5_document
 import jsonc_document
@@ -36,7 +36,6 @@ from tomlkit.exceptions import TOMLKitError
 from tomlkit.items import Float as TomlFloat
 from tomlkit.items import Integer as TomlInteger
 from tomlkit.toml_document import TOMLDocument
-from typing_extensions import TypeIs
 
 from literalizer._json_comments import JsonComments, extract_json_comments
 from literalizer._types import OrderedMap, Scalar, Value

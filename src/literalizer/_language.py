@@ -17,6 +17,8 @@ from typing import (
     Final,
     Generic,
     Literal,
+    TypeIs,
+    TypeVar,
     assert_never,
     override,
     runtime_checkable,
@@ -26,7 +28,6 @@ from beartype import beartype
 from beartype.door import die_if_unbearable
 from beartype.roar import BeartypeDoorHintViolation
 from humps import camelize, decamelize, dekebabize, kebabize
-from typing_extensions import TypeIs, TypeVar
 
 from literalizer._enums import enum_payload
 from literalizer._formatters.collection_openers import (
@@ -434,7 +435,7 @@ def validate_call_parameter_names(
             )
 
 
-# Python 3.12 needs a TypeVar to express the default type argument.
+# An explicit TypeVar preserves covariance and the default type argument.
 _Declaration_co = TypeVar(
     "_Declaration_co", bound=str | None, default=str | None, covariant=True
 )

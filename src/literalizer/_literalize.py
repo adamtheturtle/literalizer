@@ -12,6 +12,7 @@ from typing import (
     Protocol,
     Self,
     TypeGuard,
+    TypeIs,
     assert_never,
     overload,
     runtime_checkable,
@@ -25,7 +26,6 @@ from ruamel.yaml.comments import (
     TaggedScalar,
 )
 from tomlkit.toml_document import TOMLDocument
-from typing_extensions import TypeIs
 
 from literalizer._checks import check_data
 from literalizer._comment_types import CollectionComments, ElementComments

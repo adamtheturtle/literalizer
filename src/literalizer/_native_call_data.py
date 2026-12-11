@@ -3,9 +3,9 @@
 import dataclasses
 import datetime as dt
 from collections.abc import Mapping, Sequence
+from typing import TypeIs
 
 from beartype import beartype
-from typing_extensions import TypeIs
 
 from literalizer import _native_rendering
 from literalizer._language import Language

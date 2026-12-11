@@ -8,10 +8,9 @@ from collections import Counter
 from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
 from functools import cached_property
 from types import MappingProxyType
-from typing import TYPE_CHECKING, ClassVar, Final, assert_never
+from typing import TYPE_CHECKING, ClassVar, Final, TypeIs, assert_never
 
 from beartype import beartype
-from typing_extensions import TypeIs
 
 from literalizer._checks import (
     reject_aware_datetimes,

@@ -12,7 +12,7 @@ from literalizer import ValueInput
 from literalizer._types import Scalar
 
 if TYPE_CHECKING:
-    from typing_extensions import TypeIs
+    from typing import TypeIs
 
 
 class OffsetDatetimeSource(

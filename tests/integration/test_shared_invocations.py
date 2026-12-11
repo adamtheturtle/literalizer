@@ -1,7 +1,8 @@
 """Shared recipes retain the established call and native contracts."""
 
+from typing import TypedDict
+
 import pytest
-from typing_extensions import TypedDict
 
 from literalizer import (
     ExistingVariable,

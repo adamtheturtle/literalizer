@@ -75,7 +75,7 @@ jobs:
       # The completion job still requires every matrix cell to pass.
       fail-fast: false
       matrix:
-        python-version: ['3.12', '3.13', '3.14']
+        python-version: ['3.13', '3.14']
         # Type checkers inspect version-specific Python branches. Generic
         # formatting, lint and documentation checks run once, while ci.yml
         # retains the full Python and operating-system runtime matrix.
@@ -296,10 +296,10 @@ jobs:
         timeout-minutes: 10
         uses: astral-sh/setup-uv@v10.4.2
         with:
-          # Pinned to the ``requires-python = ">=3.12"`` floor in
+          # Pinned to the ``requires-python = ">=3.13"`` floor in
           # ``pyproject.toml``; the roundtrip helpers below import the
           # project and need at least this interpreter version.
-          python-version: '3.12'
+          python-version: '3.13'
 
       # The fixture set spans every `Java.VersionFormats` member in
       # `src/literalizer/languages/java.py`; the installed JDK must be at
@@ -2935,7 +2935,7 @@ jobs:
         run: uv run --no-dev --group=roundtrip python -m scripts.run_nim_roundtrip
 
   # Check py38 fixtures on Python 3.8 and both typing-alias formats on
-  # the project's Python 3.12 floor. Keep each interpreter/tag pair once.
+  # the project's Python 3.13 floor. Keep each interpreter/tag pair once.
   lint-python:
     needs: [native-changes]
     if: >-
@@ -2947,9 +2947,9 @@ jobs:
         include:
           - python-version: '3.8'
             fixture-tag: py38
-          - python-version: '3.12'
+          - python-version: '3.13'
             fixture-tag: py38
-          - python-version: '3.12'
+          - python-version: '3.13'
             fixture-tag: py39
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -2970,7 +2970,7 @@ jobs:
       # Resolve the inventory with the project minimum Python, then
       # run the selected fixtures with the matrix runtime.
       - name: Validate Python fixtures
-        run: uv run --python 3.12 --no-dev --group=fixture-inventory python -m scripts.run_python_fixtures
+        run: uv run --python 3.13 --no-dev --group=fixture-inventory python -m scripts.run_python_fixtures
           "$PYTHON_FIXTURE_TAG" --runtime "$PYTHON_VERSION"
 
   lint-racket:
