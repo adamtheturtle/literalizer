@@ -16,6 +16,7 @@ from typing import Annotated, Literal, assert_never
 
 from beartype import beartype
 from pydantic import BaseModel, Field
+from unopt import unwrap
 
 import literalizer
 
@@ -122,18 +123,18 @@ def language_gate_admits(
         case CapabilityFlagGate():
             admits = CAPABILITY_FLAGS[gate.flag](lang_cls) == gate.value
         case SpecFieldPresentGate() | SpecFieldAbsentGate():
-            assert spec is not None  # noqa: S101
             present = any(
                 spec_field.name == gate.field
-                for spec_field in dataclasses.fields(class_or_instance=spec)
+                for spec_field in dataclasses.fields(
+                    class_or_instance=unwrap(obj=spec)
+                )
             )
             admits = present == isinstance(gate, SpecFieldPresentGate)
         case EnumMemberPresentGate():
-            assert spec is not None  # noqa: S101
             option = OPTIONS[gate.option]
             admits = (
                 find_enum_member(
-                    enum_cls=option.get_members(spec),
+                    enum_cls=option.get_members(unwrap(obj=spec)),
                     name=gate.member,
                 )
                 is not None

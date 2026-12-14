@@ -9,6 +9,7 @@ from collections.abc import Iterable, Iterator, Mapping
 from pathlib import Path
 
 from beartype import beartype
+from unopt import unwrap
 
 import literalizer
 from literalizer._checks import (
@@ -66,10 +67,10 @@ def _nesting_contract() -> dict[literalizer.LanguageCls, int]:
     for case in rejected_examples(
         contract="excessive_nesting", error=ExcessiveNestingError
     ):
-        assert case.source is not None  # noqa: S101 - literalize example
         depths[case.lang_cls] = _collection_depth(
             data=parse_input(
-                source=case.source, input_format=literalizer.InputFormat.JSON
+                source=unwrap(obj=case.source),
+                input_format=literalizer.InputFormat.JSON,
             ).data,
         )
     return depths

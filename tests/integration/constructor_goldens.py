@@ -6,6 +6,7 @@ import json
 
 from beartype import beartype
 from pytest_regressions.file_regression import FileRegressionFixture
+from unopt import unwrap
 
 from literalizer import InputFormat, NewVariable, literalize, literalize_call
 
@@ -26,8 +27,7 @@ def _render_constructor_binding(
     language = with_per_fixture_module_name(
         spec=rendering.spec, golden_path=golden_path
     )
-    config = manifest.constructor
-    assert config is not None  # noqa: S101
+    config = unwrap(obj=manifest.constructor)
     consumer_template = case.consumer_template
     source = manifest.input.path.read_text(encoding="utf-8")
     input_format = manifest.input.input_format
