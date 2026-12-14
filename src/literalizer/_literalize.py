@@ -26,6 +26,7 @@ from ruamel.yaml.comments import (
     TaggedScalar,
 )
 from tomlkit.toml_document import TOMLDocument
+from unopt import unwrap
 
 from literalizer._checks import check_data
 from literalizer._comment_types import CollectionComments, ElementComments
@@ -7700,11 +7701,9 @@ class _CallRecordContext:
     def restore(self, *, language: Language) -> frozenset[int]:
         """Restore names and carrier types after local argument checks."""
         behavior = language.heterogeneous_behavior
-        compute_shapes = behavior.compute_record_shapes
-        alias_ids = behavior.alias_record_ids
         # Only a language with active record inference opts into this context.
-        assert compute_shapes is not None  # noqa: S101
-        assert alias_ids is not None  # noqa: S101
+        compute_shapes = unwrap(obj=behavior.compute_record_shapes)
+        alias_ids = unwrap(obj=behavior.alias_record_ids)
         _ = compute_shapes(self.data)
         alias_ids(self.source_ids)
         return _source_container_ids(

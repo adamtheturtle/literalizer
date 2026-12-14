@@ -6,6 +6,7 @@ import functools
 from pathlib import Path
 
 from beartype import beartype
+from unopt import unwrap
 
 from literalizer import Language, NewVariable
 from literalizer.exceptions import IncompatibleFormatsError
@@ -37,8 +38,7 @@ class ConstructorBindingCase(ConstructorBindingSpec):
     @functools.cached_property
     def consumer_template(self) -> str | None:
         """Resolve the native consumer for a participating backend."""
-        config = self.manifest.constructor
-        assert config is not None  # noqa: S101
+        config = unwrap(obj=self.manifest.constructor)
         return config.consumer_for_language(
             language_name=self.lang_cls.__name__
         )
@@ -46,8 +46,7 @@ class ConstructorBindingCase(ConstructorBindingSpec):
     @functools.cached_property
     def renderings(self) -> tuple["ConstructorRendering", ...]:
         """Expand the versions used by execution and fixture inventory."""
-        config = self.manifest.constructor
-        assert config is not None  # noqa: S101
+        config = unwrap(obj=self.manifest.constructor)
         return tuple(
             ConstructorRendering(
                 case=self,
@@ -97,8 +96,7 @@ class ConstructorRendering:
         """Check constructor applicability before predicting API
         errors.
         """
-        config = self.case.manifest.constructor
-        assert config is not None  # noqa: S101
+        config = unwrap(obj=self.case.manifest.constructor)
         if not config.renders_target:
             exclusion = scenario_exclusion(
                 case_id=f"{self.case.manifest.case_dir.name}/{self.case.name}",

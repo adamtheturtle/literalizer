@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, Field
+from unopt import unwrap
 
 import literalizer
 from literalizer._language import CallStubDeclarations
@@ -76,10 +77,9 @@ def integer_receiver_declarations(
     *, config: CallCaseSpec, spec: literalizer.Language
 ) -> CallStubDeclarations:
     """Bind independently authored events to native signature syntax."""
-    events = config.integer_receiver_events
     # Selection requires an authored stream; manifest validation rejects
     # empty streams, and the capability inventory requires native syntax.
-    assert events is not None  # noqa: S101
+    events = unwrap(obj=config.integer_receiver_events)
     syntax = integer_receiver_syntax()[spec.language_id]
     (parameter,) = config.parameter_names
     tags = {"call": 1, "result": 2, "zipped": 3}
