@@ -107,7 +107,7 @@ dev = [
     # table cannot drift from the per-language ``heterogeneous_strategies``
     # enums.
     "sphinx-jinja==2.0.2",
-    "sphinx-lint==1.0.2",
+    "sphinx-lint==1.1.0",
     "sphinx-pyproject==0.3.0",
     "sphinx-substitution-extensions==2026.10.9",
     "sphinxcontrib-spelling==8.0.2",
