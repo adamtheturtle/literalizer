@@ -60,7 +60,7 @@ dev = [
     "doccmd==2026.12.10",
     "furo==2025.12.19",
     # Keep CI on one published property-test runner, like the other tools.
-    "hypothesis==6.170.34",
+    "hypothesis==6.173.2",
     "import-linter==2.17",
     "interrogate==1.7.0",
     "mypy==2.4.1",
@@ -132,7 +132,7 @@ dev = [
 test = [
     { include-group = "cli" },
     "beartype==0.23.1",
-    "hypothesis==6.170.34",
+    "hypothesis==6.173.2",
     "pydantic==2.14.4",
     "pygments==2.21.0",
     "pytest==9.2.0",
