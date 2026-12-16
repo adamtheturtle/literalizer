@@ -791,7 +791,8 @@ jobs:
     # cache-apt-pkgs-action could not reliably restore (liblapack.so.3 kept
     # going missing even with the package listed explicitly).
     container:
-      image: gnuoctave/octave:9.2.0
+      # Avoid Docker Hub rate limits on shared runners.
+      image: mirror.gcr.io/gnuoctave/octave:9.2.0@sha256:100d394c57b86469748d26ddafcf73a1074338a66dabcababe2e4e05146772b9
     steps:
       - uses: actions/checkout@v7
         with:
