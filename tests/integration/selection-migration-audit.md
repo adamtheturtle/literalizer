@@ -66,13 +66,18 @@ The following changes preserve their effective configurations:
 `call_target_empty` and `call_target_empty_segment` resolve to [`invalid_call_target`](../errors/rejections/invalid_call_target/rejection.toml), with independent `InvalidCallTargetError` expectations for empty and malformed dotted components.
 Reserved-word cases retain independently declared success/rejection behavior and compiling successes where their target syntax is valid.
 
-The ordinary suite checks the complete current golden matrix, rejection expectations, version/axis expansion and orphan ownership. Existing native CI jobs continue to compile or execute the owned programs. Python multiline consumers execute locally; the native multiline consumers compare the complete string value. Compiler/runtime validation and the 100% line/branch coverage policy remain required.
+The ordinary suite checks the complete current golden matrix, rejection expectations, version/axis expansion and orphan ownership.
+Existing native CI jobs continue to compile or execute the owned programs.
+Python multiline consumers execute locally; the native multiline consumers compare the complete string value.
+Compiler/runtime validation and the 100% line/branch coverage policy remain required.
 Hosted status must be read from the pull request head; this inventory is not itself a claim that a pending native job passed.
 
 The retired request-alias and CI-cost proposals are outside this completion gate.
 The audit covers fixture selection.
 
-Local validation on the resulting code passed 38,475 tests and 123,285 subtests, with 12,450 expected skips and 100% source/test line and branch coverage, including rejection and orphan checks. All seven new validation cases pass; restoring the removed registry entry makes all seven fail. Six additional native controls passed: complete multiline-string runtime comparisons under C++14/17/20, and Rust 2021 compilation/execution for typed empty-array reuse, an escaped-character binding and a raw-prefix existing binding.
+Local validation on the resulting code passed 38,475 tests and 123,285 subtests, with 12,450 expected skips and 100% source/test line and branch coverage, including rejection and orphan checks.
+All seven new validation cases pass; restoring the removed registry entry makes all seven fail.
+Six additional native controls passed: complete multiline-string runtime comparisons under C++14/17/20, and Rust 2021 compilation/execution for typed empty-array reuse, an escaped-character binding and a raw-prefix existing binding.
 
 ## Historical destinations
 
