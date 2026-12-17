@@ -23,8 +23,8 @@ from scripts.bounded_command import bounded_command
 
 # Keep this platform paired with ROC_NIGHTLY_BUILD in the lint workflow.
 _BASIC_CLI_URL = (
-    "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/"
-    "7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst"
+    "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/"
+    "9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst"
 )
 _VAR_NAME = "my_data"
 _LABEL = "Roc"
