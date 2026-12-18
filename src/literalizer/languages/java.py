@@ -2404,14 +2404,14 @@ class Java(metaclass=LanguageCls):
         """
         if self._json_type_active:
             return no_data_preamble
-        record_preamble = self._record_strategy.preamble
+        return self._render_data_preamble
 
-        @beartype
-        def _preamble(data: Value, /) -> tuple[str, ...]:
-            """Combine the BigInteger import with record declarations."""
-            return _java_biginteger_preamble(data) + record_preamble(data)
-
-        return _preamble
+    @beartype
+    def _render_data_preamble(self, data: Value, /) -> tuple[str, ...]:
+        """Combine the BigInteger import with record declarations."""
+        return _java_biginteger_preamble(
+            data
+        ) + self._record_strategy.preamble(data)
 
     @cached_property
     @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853

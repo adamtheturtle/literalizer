@@ -4190,22 +4190,20 @@ class Rust(metaclass=LanguageCls):
         """Raise the macro recursion limit before every other file
         item.
         """
-        enabled = self._json_type_active
+        return self._recursion_limit
 
-        @beartype
-        def _recursion_limit(
-            _data: Value, /, *, has_variable_declaration: bool
-        ) -> tuple[str, ...]:
-            """Return the crate attribute for JSON macro output."""
-            del has_variable_declaration
-            if enabled:
-                return (
-                    "// Permit serde_json::json! to expand wide values.",
-                    '#![recursion_limit = "4096"]',
-                )
-            return ()
-
-        return _recursion_limit
+    @beartype
+    def _recursion_limit(
+        self, _data: Value, /, *, has_variable_declaration: bool
+    ) -> tuple[str, ...]:
+        """Return the crate attribute for JSON macro output."""
+        del has_variable_declaration
+        if self._json_type_active:
+            return (
+                "// Permit serde_json::json! to expand wide values.",
+                '#![recursion_limit = "4096"]',
+            )
+        return ()
 
     def wrap_in_file(
         self,

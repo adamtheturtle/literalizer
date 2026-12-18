@@ -2139,49 +2139,45 @@ class Python(metaclass=LanguageCls):
         ``@dataclasses.dataclass`` declaration per record shape present
         in the data; otherwise produces no preamble.
         """
-        record_preamble = self._record_strategy.preamble
+        return self._render_data_preamble
 
-        @beartype
-        def _preamble(data: Value, /) -> tuple[str, ...]:
-            """Prefix the record declarations with ``import
-            dataclasses``.
-            """
-            blocks = record_preamble(data)
-            if len(blocks) == 0:
-                return ()
-            requires_union = any(
-                isinstance(block, _PythonTypeDependencies)
-                and block.requires_union
-                for block in blocks
+    @beartype
+    def _render_data_preamble(self, data: Value, /) -> tuple[str, ...]:
+        """Prefix the record declarations with ``import
+        dataclasses``.
+        """
+        blocks = self._record_strategy.preamble(data)
+        if len(blocks) == 0:
+            return ()
+        requires_union = any(
+            isinstance(block, _PythonTypeDependencies) and block.requires_union
+            for block in blocks
+        )
+        if (
+            self.variable_type_hints is self.variable_type_hints_formats.ALWAYS
+            or _needs_type_annotation(
+                data=data,
+                record_eligible=self._record_eligible_for_annotation,
             )
-            if (
-                self.variable_type_hints
-                is self.variable_type_hints_formats.ALWAYS
-                or _needs_type_annotation(
-                    data=data,
-                    record_eligible=self._record_eligible_for_annotation,
-                )
-            ):
-                requires_union = (
-                    requires_union
-                    or self._type_hint_with_dependencies(data).requires_union
-                )
-            imports = {
-                name
-                for block in blocks
-                if isinstance(block, _PythonTypeDependencies)
-                for name in block.typing_imports
-            }
-            if requires_union:
-                imports.add("Union")
-            typing_import: tuple[str, ...] = ()
-            if len(imports) > 0:
-                typing_import = (
-                    f"from typing import {', '.join(sorted(imports))}",
-                )
-            return ("import dataclasses", *typing_import, *blocks)
-
-        return _preamble
+        ):
+            requires_union = (
+                requires_union
+                or self._type_hint_with_dependencies(data).requires_union
+            )
+        imports = {
+            name
+            for block in blocks
+            if isinstance(block, _PythonTypeDependencies)
+            for name in block.typing_imports
+        }
+        if requires_union:
+            imports.add("Union")
+        typing_import: tuple[str, ...] = ()
+        if len(imports) > 0:
+            typing_import = (
+                f"from typing import {', '.join(sorted(imports))}",
+            )
+        return ("import dataclasses", *typing_import, *blocks)
 
     @cached_property
     @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
@@ -2389,44 +2385,34 @@ class Python(metaclass=LanguageCls):
         emitted via :attr:`Language.leading_preamble` rather than the
         data-dependent preamble (which follows other imports).
         """
+        return self._render_leading_preamble
+
+    @beartype
+    def _render_leading_preamble(
+        self, data: Value, /, *, has_variable_declaration: bool
+    ) -> tuple[str, ...]:
+        """Return the future import only when annotated."""
         if (
             self.annotation_evaluation
             is type(self.annotation_evaluation).EAGER
         ):
-
-            @beartype
-            def _no_future_import(
-                _data: Value, /, *, has_variable_declaration: bool
-            ) -> tuple[str, ...]:
-                """Omit the future import for eager annotations."""
-                _ = has_variable_declaration
-                return ()
-
-            return _no_future_import
-
+            return ()
         record_preamble = self._record_strategy.preamble
         record_eligible = self._record_eligible_for_annotation
         always = (
             self.variable_type_hints is type(self.variable_type_hints).ALWAYS
         )
 
-        @beartype
-        def _leading(
-            data: Value, /, *, has_variable_declaration: bool
-        ) -> tuple[str, ...]:
-            """Return the future import only when annotated."""
-            has_record_blocks = bool(record_preamble(data))
-            has_inline_hint = has_variable_declaration and (
-                always
-                or _needs_type_annotation(
-                    data=data, record_eligible=record_eligible
-                )
+        has_record_blocks = bool(record_preamble(data))
+        has_inline_hint = has_variable_declaration and (
+            always
+            or _needs_type_annotation(
+                data=data, record_eligible=record_eligible
             )
-            if has_record_blocks or has_inline_hint:
-                return ("from __future__ import annotations",)
-            return ()
-
-        return _leading
+        )
+        if has_record_blocks or has_inline_hint:
+            return ("from __future__ import annotations",)
+        return ()
 
     @cached_property
     @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
