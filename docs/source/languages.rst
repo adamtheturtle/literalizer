@@ -308,7 +308,7 @@ See :ref:`heterogeneous-strategies` for the strategies, worked examples, and the
 JSON value types
 ----------------
 
-Some languages also have one runtime JSON value type that is a better fit than native narrow collection types.
+Some languages also have one type for JSON values at runtime that is a better fit than native narrow collection types.
 These languages support this through the ``json_type`` constructor argument, accessed as ``<Language>.json_types.<VALUE>``.
 
 .. seealso::
