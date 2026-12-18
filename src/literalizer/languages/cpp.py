@@ -832,6 +832,88 @@ class _CppTypeCtx:
     sequence type at all (issue #3948).
     """
 
+    def sequence_open(self, items: list[Value], /) -> str:
+        """Return a typed ``std::vector`` opener."""
+        inner = _compute_element_type_for_items(
+            items=items,
+            type_ctx=self,
+            in_mapping_value=False,
+        )
+        type_name = self.sequence_type(inner=inner, length=len(items))
+        delimiters = _cpp_singleton_constructor(items=items)
+        if delimiters is not None:
+            return SingleElementCollectionOpen(
+                f"{type_name}{{",
+                declared_type=type_name,
+                delimiters=delimiters,
+            )
+        return TypedCollectionOpen(f"{type_name}{{", declared_type=type_name)
+
+    def sequence_signature(self, items: list[Value], /) -> CollectionSignature:
+        """Retain target identity and the selected arity policy."""
+        inner = _compute_element_type_for_items(
+            items=items, type_ctx=self, in_mapping_value=False
+        )
+        return CollectionSignature(
+            type_key=inner,
+            arity=None,
+            arity_decision=False,
+            fallback_decision=False,
+            narrowing_decision=True,
+            uses_fallback_decision=inner == "std::nullptr_t",
+        )
+
+    def dict_open(self, items: dict[Scalar, Value], /) -> str:
+        """Return a typed ``std::map`` or ``std::unordered_map``
+        opener.
+        """
+        value_type = _compute_element_type_for_items(
+            items=list(items.values()),
+            type_ctx=self,
+            in_mapping_value=True,
+        )
+        type_name = self.dict_type(value_type)
+        return TypedCollectionOpen(f"{type_name}{{", declared_type=type_name)
+
+    def dict_signature(
+        self, items: dict[Scalar, Value], /
+    ) -> CollectionSignature:
+        """Retain target identity and the selected arity policy."""
+        inner = _compute_element_type_for_items(
+            items=list(items.values()),
+            type_ctx=self,
+            in_mapping_value=True,
+        )
+        return CollectionSignature(
+            type_key=inner,
+            arity=None,
+            arity_decision=False,
+            fallback_decision=self.variant_type_name != "std::variant",
+            narrowing_decision=True,
+            uses_fallback_decision=inner == "std::nullptr_t",
+        )
+
+    def ordered_map_open(self, data: dict[Scalar, Value], /) -> str:
+        """Return a typed ordered-map opener."""
+        values: list[Value] = list(data.values())
+        value_type = _compute_element_type_for_items(
+            items=values,
+            type_ctx=self,
+            in_mapping_value=True,
+        )
+        type_name = _CppTypeDependencies(
+            f"std::vector<std::pair<std::string, {value_type}>>",
+            headers=frozenset(
+                {
+                    "#include <vector>",
+                    "#include <utility>",
+                    "#include <string>",
+                }
+            )
+            | _cpp_type_headers(value_type),
+        )
+        return TypedCollectionOpen(f"{type_name}{{", declared_type=type_name)
+
     def sequence_type(self, *, inner: str, length: int) -> str:
         """Return the type the active sequence format renders."""
         if self.sequence_is_array:
@@ -992,7 +1074,9 @@ def _make_initializer_list_config(
 
     return SequenceFormatConfig(
         length_is_part_of_type=False,
-        sequence_open=_build_variant_sequence_open(type_ctx=type_ctx),
+        sequence_open=signature_open(
+            render=type_ctx.sequence_open, infer=type_ctx.sequence_signature
+        ),
         close="}",
         supports_heterogeneity=True,
         single_element_trailing_comma=False,
@@ -1962,50 +2046,48 @@ def _cpp14_variant_parent_ids(
 
 
 @beartype
-def _cpp14_explicit_variant_behavior(
-    *,
-    base: HeterogeneousBehavior,
-    type_ctx: _CppTypeCtx,
-) -> HeterogeneousBehavior:
-    """Add explicit fallback-variant construction to *base* behavior."""
+@dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
+class _Cpp14VariantCallbacks:
+    """Bind the active C++14 carrier and type policy for one render."""
 
-    @beartype
-    def _compute_wrap_ids(data: Value, /) -> frozenset[int]:
+    base: HeterogeneousBehavior
+    type_ctx: _CppTypeCtx
+
+    def compute_wrap_ids(self, data: Value, /) -> frozenset[int]:
         """Combine strategy-specific and fallback-variant parent ids."""
-        compute_record_shapes = base.compute_record_shapes
+        compute_record_shapes = self.base.compute_record_shapes
         if compute_record_shapes is None:
             record_ids = frozenset[int]()
         else:
             record_ids = frozenset(compute_record_shapes(data))
-        compute_tuple_list_ids = base.compute_tuple_list_ids
+        compute_tuple_list_ids = self.base.compute_tuple_list_ids
         if compute_tuple_list_ids is None:
             tuple_ids = frozenset[int]()
         else:
             tuple_ids = compute_tuple_list_ids(data)
-        return base.compute_wrap_ids(data) | _cpp14_variant_parent_ids(
+        return self.base.compute_wrap_ids(data) | _cpp14_variant_parent_ids(
             data=data,
-            type_ctx=type_ctx,
+            type_ctx=self.type_ctx,
             excluded_ids=record_ids | tuple_ids,
         )
 
-    @beartype
-    def _wrap(_raw_value: Value, formatted: str, /) -> str:
+    def wrap(self, _raw_value: Value, formatted: str, /) -> str:
         """Direct-list-initialize the fallback carrier."""
-        return f"{type_ctx.variant_type_name}{{{formatted}}}"
+        return f"{self.type_ctx.variant_type_name}{{{formatted}}}"
 
-    @beartype
-    def _compute_call_slot_wrap_ids(
+    def compute_call_slot_wrap_ids(
+        self,
         values: Sequence[Value],
         /,
     ) -> frozenset[int]:
         """Wrap divergent scalar call arguments passed as the carrier."""
-        base_ids = base.compute_call_slot_wrap_ids(values)
+        base_ids = self.base.compute_call_slot_wrap_ids(values)
         if (
             len(values) > 0
             and _compute_element_type_for_items(
-                items=list(values), type_ctx=type_ctx
+                items=list(values), type_ctx=self.type_ctx
             )
-            == type_ctx.variant_type_name
+            == self.type_ctx.variant_type_name
         ):
             return base_ids | frozenset(
                 id(value)
@@ -2026,21 +2108,29 @@ def _cpp14_explicit_variant_behavior(
             )
         return base_ids
 
-    @beartype
-    def _wrap_scalar(value: Scalar, formatted: str, /) -> str:
+    def wrap_scalar(self, value: Scalar, formatted: str, /) -> str:
         """Retain a homogeneous fallback map's concrete scalar type."""
-        if base.wrap_scalar is not None:
-            wrapped = base.wrap_scalar(value, formatted)
+        if self.base.wrap_scalar is not None:
+            wrapped = self.base.wrap_scalar(value, formatted)
             if isinstance(wrapped, _CppNarrowedMapScalar):
                 return formatted
-        return _wrap(value, formatted)
+        return self.wrap(value, formatted)
 
+
+@beartype
+def _cpp14_explicit_variant_behavior(
+    *,
+    base: HeterogeneousBehavior,
+    type_ctx: _CppTypeCtx,
+) -> HeterogeneousBehavior:
+    """Add explicit fallback-variant construction to *base* behavior."""
+    callbacks = _Cpp14VariantCallbacks(base=base, type_ctx=type_ctx)
     return dataclasses.replace(
         base,
-        compute_wrap_ids=_compute_wrap_ids,
-        wrap_scalar=_wrap_scalar,
-        wrap_non_scalar=_wrap,
-        compute_call_slot_wrap_ids=_compute_call_slot_wrap_ids,
+        compute_wrap_ids=callbacks.compute_wrap_ids,
+        wrap_scalar=callbacks.wrap_scalar,
+        wrap_non_scalar=callbacks.wrap,
+        compute_call_slot_wrap_ids=callbacks.compute_call_slot_wrap_ids,
     )
 
 
@@ -2710,164 +2800,13 @@ def _cpp_singleton_constructor(
 
 
 @beartype
-def _apply_cpp_variant_sequence_open(
-    *,
-    items: list[Value],
-    type_ctx: _CppTypeCtx,
-) -> str:
-    """Return a typed ``std::vector`` opener."""
-    inner = _compute_element_type_for_items(
-        items=items,
-        type_ctx=type_ctx,
-        in_mapping_value=False,
-    )
-    type_name = type_ctx.sequence_type(inner=inner, length=len(items))
-    delimiters = _cpp_singleton_constructor(items=items)
-    if delimiters is not None:
-        return SingleElementCollectionOpen(
-            f"{type_name}{{",
-            declared_type=type_name,
-            delimiters=delimiters,
-        )
-    return TypedCollectionOpen(f"{type_name}{{", declared_type=type_name)
-
-
-@beartype
-def _apply_cpp_variant_dict_open(
-    *,
-    items: dict[Scalar, Value],
-    type_ctx: _CppTypeCtx,
-) -> str:
-    """Return a typed ``std::map`` or ``std::unordered_map`` opener."""
-    value_type = _compute_element_type_for_items(
-        items=list(items.values()),
-        type_ctx=type_ctx,
-        in_mapping_value=True,
-    )
-    type_name = type_ctx.dict_type(value_type)
-    return TypedCollectionOpen(f"{type_name}{{", declared_type=type_name)
-
-
-@beartype
-def _apply_cpp_variant_ordered_map_open(
-    *,
-    data: dict[Scalar, Value],
-    type_ctx: _CppTypeCtx,
-) -> str:
-    """Return a typed ordered-map opener."""
-    values: list[Value] = list(data.values())
-    value_type = _compute_element_type_for_items(
-        items=values,
-        type_ctx=type_ctx,
-        in_mapping_value=True,
-    )
-    type_name = _CppTypeDependencies(
-        f"std::vector<std::pair<std::string, {value_type}>>",
-        headers=frozenset(
-            {"#include <vector>", "#include <utility>", "#include <string>"}
-        )
-        | _cpp_type_headers(value_type),
-    )
-    return TypedCollectionOpen(f"{type_name}{{", declared_type=type_name)
-
-
-@beartype
-def _build_variant_sequence_open(
-    *,
-    type_ctx: _CppTypeCtx,
-) -> Callable[[list[Value]], str]:
-    """Build a sequence opener that uses ``std::variant`` for
-    heterogeneous lists.
-    """
-
-    @beartype
-    def _open(items: list[Value], /) -> str:
-        """Delegate to module-level implementation."""
-        return _apply_cpp_variant_sequence_open(items=items, type_ctx=type_ctx)
-
-    @beartype
-    def _signature(items: list[Value], /) -> CollectionSignature:
-        """Retain target identity and the selected arity policy."""
-        inner = _compute_element_type_for_items(
-            items=items, type_ctx=type_ctx, in_mapping_value=False
-        )
-        return CollectionSignature(
-            type_key=inner,
-            arity=None,
-            arity_decision=False,
-            fallback_decision=False,
-            narrowing_decision=True,
-            uses_fallback_decision=inner == "std::nullptr_t",
-        )
-
-    return signature_open(render=_open, infer=_signature)
-
-
-@beartype
-def _build_variant_dict_open(
-    *,
-    type_ctx: _CppTypeCtx,
-) -> Callable[[dict[Scalar, Value]], str]:
-    """Build a dict opener that uses ``std::variant`` for
-    heterogeneous dict values.
-    """
-
-    @beartype
-    def _open(items: dict[Scalar, Value], /) -> str:
-        """Delegate to module-level implementation."""
-        return _apply_cpp_variant_dict_open(
-            items=items,
-            type_ctx=type_ctx,
-        )
-
-    @beartype
-    def _signature(items: dict[Scalar, Value], /) -> CollectionSignature:
-        """Retain target identity and the selected arity policy."""
-        inner = _compute_element_type_for_items(
-            items=list(items.values()),
-            type_ctx=type_ctx,
-            in_mapping_value=True,
-        )
-        return CollectionSignature(
-            type_key=inner,
-            arity=None,
-            arity_decision=False,
-            fallback_decision=type_ctx.variant_type_name != "std::variant",
-            narrowing_decision=True,
-            uses_fallback_decision=inner == "std::nullptr_t",
-        )
-
-    return signature_open(render=_open, infer=_signature)
-
-
-@beartype
-def _build_variant_ordered_map_open(
-    *,
-    type_ctx: _CppTypeCtx,
-) -> Callable[[dict[Scalar, Value]], str]:
-    """Build an ordered-map opener that uses
-    ``std::vector<std::pair<...>>``.
-    """
-
-    @beartype
-    def _open(data: dict[Scalar, Value], /) -> str:
-        """Delegate to module-level implementation."""
-        return _apply_cpp_variant_ordered_map_open(
-            data=data,
-            type_ctx=type_ctx,
-        )
-
-    return _open
-
-
-@beartype
 def _build_ordered_map_config(
     *,
     type_ctx: _CppTypeCtx,
 ) -> OrderedMapFormatConfig:
     """Build an ``OrderedMapFormatConfig`` with a variant opener."""
     return OrderedMapFormatConfig(
-        ordered_map_open=_build_variant_ordered_map_open(type_ctx=type_ctx),
+        ordered_map_open=type_ctx.ordered_map_open,
         close="}",
         preamble_lines=(
             import_preamble(code="#include <utility>"),
@@ -3717,8 +3656,8 @@ class Cpp(metaclass=LanguageCls):
             option: DictFormatConfig = self.value
             return dataclasses.replace(
                 option,
-                dict_open=_build_variant_dict_open(
-                    type_ctx=type_ctx,
+                dict_open=signature_open(
+                    render=type_ctx.dict_open, infer=type_ctx.dict_signature
                 ),
             )
 
