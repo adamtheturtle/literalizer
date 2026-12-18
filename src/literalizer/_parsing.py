@@ -999,17 +999,8 @@ def _reject_yaml_alias_cycle(*, source: str) -> None:
 
 
 @beartype
-def _parse_yaml(*, source: str) -> ParsedInput:
-    """Parse a YAML string into a ``ParsedInput``.
-
-    When the source contains no comments or other round-trip-only
-    constructs, uses a C-backed safe loader and marks the result with
-    ``yaml_needs_comment_resolve=False`` so the comment-resolution
-    phase can be skipped.  Otherwise uses the comment-preserving
-    (round-trip) loader so the same parse can later feed comment
-    extraction without a second pass through the YAML source.
-    """
-    _reject_yaml_alias_cycle(source=source)
+def _check_yaml_numbers(*, source: str) -> None:
+    """Translate numeric scanner failures and discard partial state."""
     try:
         _validate_yaml_float_tokens(source=source)
     except (
@@ -1024,6 +1015,36 @@ def _parse_yaml(*, source: str) -> ParsedInput:
         _YAML_PARSERS.round_trip = None
         message = f"Invalid YAML: {_yaml_load_detail(exc=exc)}"
         raise YAMLParseError(message) from exc
+
+
+@beartype
+def _parse_yaml(*, source: str) -> ParsedInput:
+    """Parse a YAML string into a ``ParsedInput``.
+
+    When the source contains no comments or other round-trip-only
+    constructs, uses a C-backed safe loader and marks the result with
+    ``yaml_needs_comment_resolve=False`` so the comment-resolution
+    phase can be skipped.  Otherwise uses the comment-preserving
+    (round-trip) loader so the same parse can later feed comment
+    extraction without a second pass through the YAML source.
+    """
+    _reject_yaml_alias_cycle(source=source)
+    # A plain exponent needs a mantissa and at least one exponent digit.
+    # The scanner still decides which matches are actual numeric tokens.
+    if re.search(pattern=r"[0-9_.][eE][-+]?[0-9]", string=source) is not None:
+        _check_yaml_numbers(source=source)
+    try:
+        return _load_yaml(source=source)
+    except YAMLParseError:
+        # Preserve scanner diagnostics for malformed input even when
+        # there was no reason to scan it before loading.
+        _check_yaml_numbers(source=source)
+        raise
+
+
+@beartype
+def _load_yaml(*, source: str) -> ParsedInput:
+    """Load YAML with the parser required for its document features."""
     if _yaml_needs_roundtrip(source=source):
         ruamel_yaml = get_yaml()
         try:
