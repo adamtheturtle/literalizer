@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import partial
 
 from beartype import beartype
 
@@ -15,21 +16,19 @@ _I32_MIN = -(2**31)
 
 
 @beartype
+def _format_i64_min_safe(value: int, /, *, base: Callable[[int], str]) -> str:
+    """Format the signed minimum without an overflowing operand."""
+    if value == I64_MIN:
+        return "(-9223372036854775807LL - 1)"
+    return base(value)
+
+
+@beartype
 def make_i64_min_safe_formatter(
     *, base: Callable[[int], str]
 ) -> Callable[[int], str]:
     """Render ``INT64_MIN`` without an overflowing positive operand."""
-
-    @beartype
-    def _format(value: int, /) -> str:
-        """Format one integer, special-casing the signed 64-bit
-        minimum.
-        """
-        if value == I64_MIN:
-            return "(-9223372036854775807LL - 1)"
-        return base(value)
-
-    return _format
+    return partial(_format_i64_min_safe, base=base)
 
 
 @beartype
@@ -180,7 +179,7 @@ def format_integer_tick(value: int, /) -> str:
 
 
 @beartype
-def _format_long_suffix(*, value: int, base: Callable[[int], str]) -> str:
+def _format_long_suffix(value: int, /, *, base: Callable[[int], str]) -> str:
     """Format with ``L`` suffix."""
     return f"{base(value)}L"
 
@@ -193,19 +192,14 @@ def make_long_suffix_formatter(
 
     Example: ``100`` → ``"100L"``, ``-10`` → ``"-10L"``.
     """
-
-    @beartype
-    def _format(value: int, /) -> str:
-        """Delegate to module-level implementation."""
-        return _format_long_suffix(value=value, base=base)
-
-    return _format
+    return partial(_format_long_suffix, base=base)
 
 
 @beartype
 def _format_overflow_suffix(
-    *,
     value: int,
+    /,
+    *,
     base: Callable[[int], str],
     min_value: int,
     max_value: int,
@@ -236,23 +230,17 @@ def make_overflow_suffix_formatter(
     Example with ``suffix="L"`` and i32 bounds: ``42`` → ``"42"``,
     ``2147483648`` → ``"2147483648L"``.
     """
-
-    @beartype
-    def _format(value: int, /) -> str:
-        """Delegate to module-level implementation."""
-        return _format_overflow_suffix(
-            value=value,
-            base=base,
-            min_value=min_value,
-            max_value=max_value,
-            suffix=suffix,
-        )
-
-    return _format
+    return partial(
+        _format_overflow_suffix,
+        base=base,
+        min_value=min_value,
+        max_value=max_value,
+        suffix=suffix,
+    )
 
 
 @beartype
-def _format_int64_cast(*, value: int, base: Callable[[int], str]) -> str:
+def _format_int64_cast(value: int, /, *, base: Callable[[int], str]) -> str:
     """Format with ``int64()`` cast."""
     return f"int64({base(value)})"
 
@@ -266,13 +254,7 @@ def make_int64_cast_formatter(
 
     Example: ``100`` → ``"int64(100)"``.
     """
-
-    @beartype
-    def _format(value: int, /) -> str:
-        """Delegate to module-level implementation."""
-        return _format_int64_cast(value=value, base=base)
-
-    return _format
+    return partial(_format_int64_cast, base=base)
 
 
 @beartype
