@@ -1490,10 +1490,11 @@ class OCaml(metaclass=LanguageCls):
     @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
     def format_integer(self) -> Callable[[int], str]:
         """Callable that formats an int value as a literal."""
-        fallback: Callable[[int], str]
-        fallback = _yojson_intlit_fallback
-        if not self._json_type_active:
-            fallback = raise_for_unrepresentable_int(language_name="OCaml")
+        fallback: Callable[[int], str] = (
+            _yojson_intlit_fallback
+            if self._json_type_active
+            else raise_for_unrepresentable_int(language_name="OCaml")
+        )
         return make_overflow_fallback_formatter(
             base=self.integer_format.get_formatter(
                 numeric_separator=self.numeric_separator,
