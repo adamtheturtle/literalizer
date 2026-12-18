@@ -6,7 +6,7 @@ import enum
 import re
 from collections import Counter
 from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
-from functools import cached_property
+from functools import cached_property, partial
 from types import MappingProxyType
 from typing import TYPE_CHECKING, ClassVar, Final, TypeIs, assert_never
 
@@ -507,7 +507,7 @@ def _rust_integer_type(*, value: int) -> str:
 
 @beartype
 def _apply_rust_integer_suffix(
-    *, value: int, base: Callable[[int], str]
+    value: int, /, *, base: Callable[[int], str]
 ) -> str:
     """Format with a Rust type suffix when *value* overflows i32."""
     formatted = base(value)
@@ -530,13 +530,7 @@ def _make_rust_integer_suffix_formatter(
     ``literal out of range for i32``.  The suffix chosen matches the
     narrowest type that holds *value*.
     """
-
-    @beartype
-    def _format(value: int, /) -> str:
-        """Delegate to module-level implementation."""
-        return _apply_rust_integer_suffix(value=value, base=base)
-
-    return _format
+    return partial(_apply_rust_integer_suffix, base=base)
 
 
 @beartype
@@ -550,13 +544,13 @@ def _make_rust_i128_formatter(
     ``i128`` (mixed signed-64-bit / beyond-i64 magnitudes) so every
     element agrees with the container type rustc infers.
     """
+    return partial(_format_i128, base=base)
 
-    @beartype
-    def _format(value: int, /) -> str:
-        """Format *value* as ``<base>i128``."""
-        return f"{base(value)}i128"
 
-    return _format
+@beartype
+def _format_i128(value: int, /, *, base: Callable[[int], str]) -> str:
+    """Append the explicit Rust i128 suffix."""
+    return f"{base(value)}i128"
 
 
 @beartype
@@ -1325,8 +1319,9 @@ def _rust_value_at_path(*, data: Value, path: EmptyContainerPath) -> Value:
 
 @beartype
 def _rust_empty_container_literal_overrides(
-    *,
     data: Value,
+    /,
+    *,
     hints: Mapping[EmptyContainerPath, str],
 ) -> Mapping[int, str]:
     """Resolve configured empty-container paths to typed Rust literals."""
@@ -1359,16 +1354,10 @@ def _rust_empty_container_literal_override_hook(
     """Return an empty-container override hook with this strategy
     configuration.
     """
-
-    @beartype
-    def _overrides(data: Value, /) -> Mapping[int, str]:
-        """Resolve typed empty-container literals in *data*."""
-        return _rust_empty_container_literal_overrides(
-            data=data,
-            hints=params.empty_container_type_hints,
-        )
-
-    return _overrides
+    return partial(
+        _rust_empty_container_literal_overrides,
+        hints=params.empty_container_type_hints,
+    )
 
 
 @beartype
@@ -1470,7 +1459,7 @@ def _rust_tuple_nested_vec_empty_override_hook(
         """Combine configured and sibling-inferred empty types."""
         overrides = dict(
             _rust_empty_container_literal_overrides(
-                data=data,
+                data,
                 hints=params.empty_container_type_hints,
             )
         )
@@ -5035,7 +5024,7 @@ class Rust(metaclass=LanguageCls):
             def _format_epoch(value: dt.datetime, /) -> str:
                 """Give wide epoch literals their required Rust suffix."""
                 return _apply_rust_integer_suffix(
-                    value=datetime_epoch_seconds(value=value), base=str
+                    datetime_epoch_seconds(value=value), base=str
                 )
 
             return _format_epoch

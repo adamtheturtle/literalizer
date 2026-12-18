@@ -9,7 +9,7 @@ import json
 import math
 import re
 from collections.abc import Callable, Mapping, Sequence
-from functools import cached_property
+from functools import cached_property, partial
 from types import MappingProxyType
 from typing import TYPE_CHECKING, ClassVar, Protocol, Self, TypeGuard
 
@@ -419,15 +419,17 @@ def _make_cpp_i32_min_safe_formatter(
     *, base: Callable[[int], str]
 ) -> Callable[[int], str]:
     """Keep the Int32 minimum expression typed as ``int``."""
+    return partial(_format_cpp_i32_min_safe, base=base)
 
-    @beartype
-    def _format(value: int, /) -> str:
-        """Avoid a positive operand outside the signed Int32 range."""
-        if value == _INT32_MIN:
-            return f"({base(_INT32_MIN + 1)} - 1)"
-        return base(value)
 
-    return _format
+@beartype
+def _format_cpp_i32_min_safe(
+    value: int, /, *, base: Callable[[int], str]
+) -> str:
+    """Avoid a positive operand outside the signed Int32 range."""
+    if value == _INT32_MIN:
+        return f"({base(_INT32_MIN + 1)} - 1)"
+    return base(value)
 
 
 @beartype
@@ -1587,29 +1589,43 @@ def _build_variant_preamble(
     force_variant: bool,
 ) -> Callable[[Value], tuple[str, ...]]:
     """Build a data preamble for the active variant implementation."""
+    return partial(
+        _variant_preamble,
+        type_ctx=type_ctx,
+        tuple_list_ids=tuple_list_ids,
+        record_dict_ids=record_dict_ids,
+        force_variant=force_variant,
+    )
+
+
+@beartype
+def _variant_preamble(
+    data: Value,
+    /,
+    *,
+    type_ctx: _CppTypeCtx,
+    tuple_list_ids: frozenset[int],
+    record_dict_ids: frozenset[int],
+    force_variant: bool,
+) -> tuple[str, ...]:
+    """Return headers required by variant/nullptr_t usage."""
     element_to_type = type_ctx.element_to_type(int_type="long long")
-
-    @beartype
-    def _variant_preamble(data: Value, /) -> tuple[str, ...]:
-        """Return headers required by variant/nullptr_t usage."""
-        lines: list[str] = []
-        if _has_empty_collection(data=data):
-            lines.append(import_preamble(code="#include <cstddef>"))
-        if force_variant or _needs_variant_type(
-            data=data,
-            element_to_type=element_to_type,
-            type_ctx=type_ctx,
-            tuple_list_ids=tuple_list_ids,
-            record_dict_ids=record_dict_ids,
-        ):
-            if type_ctx.variant_type_name == "std::variant":
-                lines.append(import_preamble(code="#include <variant>"))
-            else:
-                name = type_ctx.variant_type_name
-                lines.append(_cpp_carrier_declaration(name))
-        return tuple(lines)
-
-    return _variant_preamble
+    lines: list[str] = []
+    if _has_empty_collection(data=data):
+        lines.append(import_preamble(code="#include <cstddef>"))
+    if force_variant or _needs_variant_type(
+        data=data,
+        element_to_type=element_to_type,
+        type_ctx=type_ctx,
+        tuple_list_ids=tuple_list_ids,
+        record_dict_ids=record_dict_ids,
+    ):
+        if type_ctx.variant_type_name == "std::variant":
+            lines.append(import_preamble(code="#include <variant>"))
+        else:
+            name = type_ctx.variant_type_name
+            lines.append(_cpp_carrier_declaration(name))
+    return tuple(lines)
 
 
 @beartype

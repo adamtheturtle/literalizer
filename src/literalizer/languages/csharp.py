@@ -2279,19 +2279,6 @@ class CSharp(metaclass=LanguageCls):
             )
         element_type = self.default_sequence_element_type
         base = self.sequence_format(default_type=element_type)
-        empty = "ValueTuple.Create()"
-        if self.sequence_format is type(self.sequence_format).ARRAY:
-            empty = f"new {element_type}[] {{}}"
-
-        @beartype
-        def _narrowed_empty_form(siblings: Sequence[list[Value]], /) -> str:
-            """Return an empty literal matching its sibling array type."""
-            if self.sequence_format is self.sequence_formats.ARRAY:
-                items = [item for sibling in siblings for item in sibling]
-                array_type = self._array_type(items)
-                return f"new {array_type.declared_type} {{}}"
-            return empty
-
         return dataclasses.replace(
             base,
             length_is_part_of_type=self.sequence_format
@@ -2301,8 +2288,17 @@ class CSharp(metaclass=LanguageCls):
                 if element_type == "String"
                 else base.preamble_lines
             ),
-            narrowed_empty_form=_narrowed_empty_form,
+            narrowed_empty_form=self._narrowed_empty_form,
         )
+
+    @beartype
+    def _narrowed_empty_form(self, siblings: Sequence[list[Value]], /) -> str:
+        """Return an empty literal matching its sibling array type."""
+        if self.sequence_format is self.sequence_formats.ARRAY:
+            items = [item for sibling in siblings for item in sibling]
+            array_type = self._array_type(items)
+            return f"new {array_type.declared_type} {{}}"
+        return "ValueTuple.Create()"
 
     @cached_property
     @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
