@@ -1846,6 +1846,8 @@ def _check_data(
     """
     _check_raw_control_characters(data=data, spec=spec)
     _reject_unpreserved_aware_times(data=data, spec=spec)
+    if isinstance(data, Scalar):
+        return
     _check_scalar_identity_collisions(data=data, spec=spec)
     if not spec.set_format_config.preserves_set_semantics and _contains_set(
         data

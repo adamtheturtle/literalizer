@@ -197,6 +197,18 @@ def test_json_large_flat_records(*, benchmark: BenchmarkFixture) -> None:
     )
 
 
+def test_scala_scalar_arguments(*, benchmark: BenchmarkFixture) -> None:
+    """Measure a call that needs no collection shape inference."""
+    _ = benchmark(
+        literalize_call,
+        source="[[2, 200]]",
+        input_format=InputFormat.JSON,
+        language=Scala(),
+        target_function="update_score",
+        parameter_names=["player_id", "score"],
+    )
+
+
 def _run_small_cpp_call() -> str:
     """Render the small calls repeated throughout generated guides."""
     return literalize_call(
