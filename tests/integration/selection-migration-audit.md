@@ -1,4 +1,4 @@
-# Golden selection migration audit
+# Audit of the migration to golden selection
 
 This is the November 15, 2026 completion audit for [#5813](https://github.com/adamtheturtle/literalizer/issues/5813).
 It records historical regression destinations.
@@ -69,7 +69,7 @@ Reserved-word cases retain independently declared success/rejection behavior and
 The ordinary suite checks the complete current golden matrix, rejection expectations, version/axis expansion and orphan ownership.
 Existing native CI jobs continue to compile or execute the owned programs.
 Python multiline consumers execute locally; the native multiline consumers compare the complete string value.
-Compiler/runtime validation and the 100% line/branch coverage policy remain required.
+Compiler/runtime validation and 100% coverage of lines and branches remain required.
 Hosted status must be read from the pull request head; this inventory is not itself a claim that a pending native job passed.
 
 The retired request-alias and CI-cost proposals are outside this completion gate.

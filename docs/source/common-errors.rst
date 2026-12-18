@@ -50,7 +50,7 @@ Mixed-type collections
 
 Raised when the data mixes types within one collection but the target language requires that collection to be homogeneous.
 Each of these subclasses :class:`~literalizer.exceptions.HeterogeneousCollectionError`, so you can catch the base class to skip any input a strict-typed language cannot hold.
-The usual fix is to pick a non-default ``heterogeneous_strategy``; see :ref:`heterogeneous-strategies` for the full discussion and :ref:`json-value-types` for the runtime JSON value alternative.
+The usual fix is to pick a non-default ``heterogeneous_strategy``; see :ref:`heterogeneous-strategies` for the full discussion and :ref:`json-value-types` for the option of using JSON values at runtime.
 
 .. autoexception:: literalizer.exceptions.HeterogeneousCollectionError
    :no-index:
@@ -200,6 +200,6 @@ Raised when otherwise valid options combine into something the language cannot e
 
    :ref:`heterogeneous-strategies` for resolving mixed-type-collection errors.
 
-   :ref:`json-value-types` for the runtime JSON value alternative.
+   :ref:`json-value-types` for the option of using JSON values at runtime.
 
    :doc:`api-reference` for the generated :mod:`literalizer.exceptions` reference.
