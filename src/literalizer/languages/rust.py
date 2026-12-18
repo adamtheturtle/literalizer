@@ -1306,24 +1306,21 @@ def _rust_container_wrapper(
 
 
 @beartype
-def _rust_values_by_path(*, data: Value) -> dict[EmptyContainerPath, Value]:
-    """Return *data* and its descendants indexed by input path."""
-    by_path: dict[EmptyContainerPath, Value] = {}
-
-    @beartype
-    def _visit(*, value: Value, path: EmptyContainerPath) -> None:
-        """Index *value* and its descendants by their input paths."""
-        by_path[path] = value
-        if isinstance(value, list):
-            for index, child in enumerate(iterable=value):
-                _visit(value=child, path=(*path, index))
-        elif isinstance(value, dict):
-            for key, child in value.items():
-                if isinstance(key, str):
-                    _visit(value=child, path=(*path, key))
-
-    _visit(value=data, path=())
-    return by_path
+def _rust_value_at_path(*, data: Value, path: EmptyContainerPath) -> Value:
+    """Resolve a hint using list indices and string mapping keys."""
+    value = data
+    for part in path:
+        if (
+            isinstance(value, list)
+            and isinstance(part, int)
+            and 0 <= part < len(value)
+        ):
+            value = value[part]
+        elif isinstance(value, dict) and isinstance(part, str):
+            value = value.get(part)
+        else:
+            return None
+    return value
 
 
 @beartype
@@ -1333,10 +1330,9 @@ def _rust_empty_container_literal_overrides(
     hints: Mapping[EmptyContainerPath, str],
 ) -> Mapping[int, str]:
     """Resolve configured empty-container paths to typed Rust literals."""
-    by_path = _rust_values_by_path(data=data)
     overrides: dict[int, str] = {}
     for path, type_name in hints.items():
-        value = by_path.get(path)
+        value = _rust_value_at_path(data=data, path=path)
         if value is None:
             continue
         if type_name == "":
@@ -1502,11 +1498,10 @@ def _rust_empty_container_hint_types(
     *, data: Value, hints: Mapping[EmptyContainerPath, str]
 ) -> _EmptyContainerHintTypes:
     """Return the configured list and map types for *data*."""
-    by_path = _rust_values_by_path(data=data)
     list_types: set[str] = set()
     map_types: set[str] = set()
     for path, type_name in hints.items():
-        value = by_path.get(path)
+        value = _rust_value_at_path(data=data, path=path)
         if isinstance(value, list):
             list_types.add(type_name)
         elif isinstance(value, dict):
