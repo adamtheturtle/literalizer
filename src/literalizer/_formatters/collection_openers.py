@@ -626,46 +626,53 @@ def make_type_to_opener(
 
 
 @beartype
-def _typed_signature(
-    *,
-    items: list[Value],
-    type_to_opener: Callable[[type[object] | ListType | DictType], str | None],
-    fallback: str,
-) -> CollectionSignature:
-    """Retain the typed producer's target identity and stable fallback."""
-    element_type = infer_element_type(items=items)
-    type_name = None
-    if element_type is not None:
-        if isinstance(type_to_opener, _TypeOpen):
-            type_name = type_to_opener.element_to_type(element_type)
-        else:
-            type_name = type_to_opener(element_type)
-    uses_fallback = type_name is None or type_name == ""
-    return CollectionSignature(
-        type_key=fallback if uses_fallback else type_name,
-        arity=None,
-        arity_decision=False,
-        fallback_decision=True,
-        narrowing_decision=True,
-        uses_fallback_decision=uses_fallback,
-    )
+@dataclass(frozen=True, kw_only=True)
+class _TypedOpener:
+    """Bind the type policy without decorating new callbacks per
+    render.
+    """
 
+    type_to_opener: Callable[[type[object] | ListType | DictType], str | None]
+    fallback: str
 
-@beartype
-def _typed_collection_open_impl(
-    *,
-    items: list[Value],
-    type_to_opener: Callable[[type[object] | ListType | DictType], str | None],
-    fallback: str,
-) -> str:
-    """Infer element type and return the opener or fallback."""
-    element_type = infer_element_type(items=items)
-    if element_type is None:
-        return fallback
-    opener = type_to_opener(element_type)
-    if opener is not None and len(opener) > 0:
-        return opener
-    return fallback
+    def render(self, items: list[Value], /) -> str:
+        """Infer the element type and render its opener."""
+        element_type = infer_element_type(items=items)
+        if element_type is None:
+            return self.fallback
+        opener = self.type_to_opener(element_type)
+        if opener is not None and len(opener) > 0:
+            return opener
+        return self.fallback
+
+    def render_dict(self, items: dict[Scalar, Value], /) -> str:
+        """Infer the common type of the mapping values."""
+        return self.render(list(items.values()))
+
+    def dict_signature(
+        self, items: dict[Scalar, Value], /
+    ) -> CollectionSignature:
+        """Infer the mapping signature from its values."""
+        return self.signature(list(items.values()))
+
+    def signature(self, items: list[Value], /) -> CollectionSignature:
+        """Retain the typed producer's target identity and stable fallback."""
+        element_type = infer_element_type(items=items)
+        type_name = None
+        if element_type is not None:
+            if isinstance(self.type_to_opener, _TypeOpen):
+                type_name = self.type_to_opener.element_to_type(element_type)
+            else:
+                type_name = self.type_to_opener(element_type)
+        uses_fallback = type_name is None or type_name == ""
+        return CollectionSignature(
+            type_key=self.fallback if uses_fallback else type_name,
+            arity=None,
+            arity_decision=False,
+            fallback_decision=True,
+            narrowing_decision=True,
+            uses_fallback_decision=uses_fallback,
+        )
 
 
 @beartype
@@ -695,39 +702,8 @@ def typed_collection_open(
             fallback="[]any{",
         )
     """
-
-    @beartype
-    def _open(items: list[Value], /) -> str:
-        """Delegate to module-level implementation."""
-        return _typed_collection_open_impl(
-            items=items, type_to_opener=type_to_opener, fallback=fallback
-        )
-
-    @beartype
-    def _signature(items: list[Value], /) -> CollectionSignature:
-        """Infer the collection signature before rendering its opener."""
-        return _typed_signature(
-            items=items, type_to_opener=type_to_opener, fallback=fallback
-        )
-
-    return signature_open(render=_open, infer=_signature)
-
-
-@beartype
-def _typed_dict_open_impl(
-    *,
-    items: dict[Scalar, Value],
-    type_to_opener: Callable[[type[object] | ListType | DictType], str | None],
-    fallback: str,
-) -> str:
-    """Infer value type and return the opener or fallback."""
-    element_type = infer_element_type(items=list(items.values()))
-    if element_type is None:
-        return fallback
-    opener = type_to_opener(element_type)
-    if opener is not None and len(opener) > 0:
-        return opener
-    return fallback
+    opener = _TypedOpener(type_to_opener=type_to_opener, fallback=fallback)
+    return signature_open(render=opener.render, infer=opener.signature)
 
 
 @beartype
@@ -754,24 +730,10 @@ def typed_dict_open(
             fallback="map[string]any{",
         )
     """
-
-    @beartype
-    def _open(items: dict[Scalar, Value], /) -> str:
-        """Delegate to module-level implementation."""
-        return _typed_dict_open_impl(
-            items=items, type_to_opener=type_to_opener, fallback=fallback
-        )
-
-    @beartype
-    def _signature(items: dict[Scalar, Value], /) -> CollectionSignature:
-        """Infer the mapping signature before rendering its opener."""
-        return _typed_signature(
-            items=list(items.values()),
-            type_to_opener=type_to_opener,
-            fallback=fallback,
-        )
-
-    return signature_open(render=_open, infer=_signature)
+    opener = _TypedOpener(type_to_opener=type_to_opener, fallback=fallback)
+    return signature_open(
+        render=opener.render_dict, infer=opener.dict_signature
+    )
 
 
 @beartype
@@ -808,32 +770,40 @@ def infer_collection_type(
 
 
 @beartype
-def collection_type_open[Items: list[Value] | dict[Scalar, Value]](
-    *, infer: Callable[[Items], CollectionType], fallback_type: str
-) -> SignatureOpen[Items]:
-    """Keep an explicit target type as the collection's inference key."""
+@dataclass(frozen=True, kw_only=True)
+class _CollectionTypeOpener[Items: list[Value] | dict[Scalar, Value]]:
+    """Bind a target type policy to reusable rendering methods."""
 
-    @beartype
-    def _render(items: Items, /) -> str:
+    infer: Callable[[Items], CollectionType]
+    fallback_type: str
+
+    def render(self, items: Items, /) -> str:
         """Spell the opener selected with the target type."""
-        return infer(items).opener
+        return self.infer(items).opener
 
-    @beartype
-    def _signature(items: Items, /) -> CollectionSignature:
+    def signature(self, items: Items, /) -> CollectionSignature:
         """Keep target identity rather than comparing literal
         delimiters.
         """
-        selected = infer(items)
+        selected = self.infer(items)
         return CollectionSignature(
             type_key=selected.declared_type,
             arity=None,
             arity_decision=False,
             fallback_decision=True,
             narrowing_decision=True,
-            uses_fallback_decision=selected.declared_type == fallback_type,
+            uses_fallback_decision=selected.declared_type
+            == self.fallback_type,
         )
 
-    return signature_open(render=_render, infer=_signature)
+
+@beartype
+def collection_type_open[Items: list[Value] | dict[Scalar, Value]](
+    *, infer: Callable[[Items], CollectionType], fallback_type: str
+) -> SignatureOpen[Items]:
+    """Keep an explicit target type as the collection's inference key."""
+    opener = _CollectionTypeOpener(infer=infer, fallback_type=fallback_type)
+    return signature_open(render=opener.render, infer=opener.signature)
 
 
 @beartype
