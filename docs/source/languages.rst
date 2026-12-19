@@ -10,9 +10,10 @@ Selecting a language
 --------------------
 
 Import a known language directly from its module, for example ``from literalizer.languages.python import Python``.
-For a language chosen at runtime, :func:`~literalizer.languages.get_language` accepts the stable language ID and returns the class.
-For example, ``get_language("python")`` returns ``Python``.
-Use :data:`~literalizer.languages.LANGUAGE_NAMES` to list IDs and class names without importing the implementations.
+For runtime selection, :class:`~literalizer.languages.BuiltinLanguage` enumerates the available backends without importing their implementations.
+For example, ``BuiltinLanguage.PYTHON.load()`` returns the ``Python`` class.
+Convert external IDs at the input boundary with ``BuiltinLanguage[language_id.upper()]``.
+An unknown ID raises ``KeyError``.
 Call :func:`~literalizer.languages.all_languages` only when you need every class.
 
 Create an instance with its defaults, or override individual format options:
