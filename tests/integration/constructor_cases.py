@@ -1,9 +1,9 @@
 """Shared discovery and fixture ownership for constructor bindings."""
 
 import dataclasses
-import enum
 import functools
 from pathlib import Path
+lazy import enum
 
 from beartype import beartype
 from unopt import unwrap
@@ -21,10 +21,10 @@ from .constructor_variants import (
     ConstructorBindingSpec,
     constructor_binding_specs,
 )
-from .golden_artifacts import GoldenArtifact
 from .golden_outcomes import SUCCESS, Exclusion, GoldenOutcome, Rejection
 from .language_specs import make_golden_artifact, sorted_languages
 from .scenario_participation import Requirement, scenario_exclusion
+lazy from .golden_artifacts import GoldenArtifact
 
 CASES_DIR = Path(__file__).parent / "cases"
 
@@ -44,7 +44,7 @@ class ConstructorBindingCase(ConstructorBindingSpec):
         )
 
     @functools.cached_property
-    def renderings(self) -> tuple["ConstructorRendering", ...]:
+    def renderings(self) -> tuple[ConstructorRendering, ...]:
         """Expand the versions used by execution and fixture inventory."""
         config = unwrap(obj=self.manifest.constructor)
         return tuple(
@@ -70,7 +70,7 @@ class ConstructorBindingCase(ConstructorBindingSpec):
         )
 
     @functools.cached_property
-    def participating_renderings(self) -> tuple["ConstructorRendering", ...]:
+    def participating_renderings(self) -> tuple[ConstructorRendering, ...]:
         """Share eligible renderings between execution and ownership."""
         return tuple(
             rendering

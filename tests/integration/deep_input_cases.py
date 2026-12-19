@@ -2,22 +2,22 @@
 
 import dataclasses
 import tomllib
-from pathlib import Path
+lazy from pathlib import Path
 
 from pydantic import BaseModel, Field
 
-from literalizer import Language
+lazy from literalizer import Language
 
 from .case_manifests import (
     CaseManifest,
     load_case_manifests,
 )
-from .golden_artifacts import GoldenArtifact
 from .language_specs import make_golden_artifact
 from .manifest_values import (
     CallInputFormat,
     ManifestLanguage,
 )
+lazy from .golden_artifacts import GoldenArtifact
 
 
 class DeepInputRecipe(

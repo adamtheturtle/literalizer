@@ -1,8 +1,8 @@
 """Stage unchanged modules for the existing warm compiler drivers."""
 
 import shutil
-from collections.abc import Sequence
-from pathlib import Path
+lazy from collections.abc import Sequence
+lazy from pathlib import Path
 
 import click
 

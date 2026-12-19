@@ -1,6 +1,6 @@
 """Check that nested golden paths preserve native fixture behavior."""
 
-from pathlib import Path
+lazy from pathlib import Path
 
 from literalizer.languages.go import Go
 from scripts.fixture_staging import stage_fixture_modules

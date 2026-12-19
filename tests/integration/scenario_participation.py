@@ -1,11 +1,11 @@
 """Prerequisites for golden scenarios, evaluated on the resolved spec."""
 
 import enum
-from collections.abc import Iterable
 from typing import assert_never
+lazy from collections.abc import Iterable
 
-import literalizer
 from literalizer._language import CallSupport, redefinition_config
+lazy import literalizer
 
 from .golden_outcomes import Exclusion
 

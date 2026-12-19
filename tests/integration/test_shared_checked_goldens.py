@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from pytest_regressions.file_regression import FileRegressionFixture
+lazy from pytest_regressions.file_regression import FileRegressionFixture
 
 from literalizer import InputFormat, literalize_call
 

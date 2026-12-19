@@ -1,7 +1,7 @@
 """Direct discovery must not parse or resolve unrelated work."""
 
 import json
-from pathlib import Path
+lazy from pathlib import Path
 
 import pytest
 

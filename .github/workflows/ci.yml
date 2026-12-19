@@ -26,7 +26,7 @@ jobs:
     needs: [benchmark-wheel]
     strategy:
       matrix:
-        python-version: ['3.13', '3.14', '3.15']
+        python-version: ['3.15']
         platform: [ubuntu-latest, windows-latest]
 
     runs-on: ${{ matrix.platform }}
@@ -74,26 +74,14 @@ jobs:
 
       - name: Run tests
         shell: bash
-        # Keep all tests and beartype checks in every matrix cell. Measure
-        # branch coverage on Python 3.14/3.15 for each change, and on every
-        # supported version nightly. Older-Python-only coverage regressions
-        # are therefore detected nightly rather than blocking each PR.
         run: |
-          coverage_args=(--no-cov)
-          if [[ "$MEASURE_COVERAGE" == true ]]; then
-            coverage_args=(--cov --cov-config=pyproject.toml)
-          fi
-          printf 'Measure coverage: %s\n' "$MEASURE_COVERAGE"
           uv run --no-sync python -m pytest -p timing -p scripts.pytest_worker_timing \
             --timing-capture=workers \
             --timing-json-file="$RUNNER_TEMP/pytest-worker-timing.json" \
             -v -o verbosity_test_cases=0 \
             --dist=worksteal --durations=20 \
-            --ignore=tests/benchmarks . "${coverage_args[@]}"
+            --ignore=tests/benchmarks . --cov --cov-config=pyproject.toml
         env:
-          MEASURE_COVERAGE: >-
-            ${{ github.event_name == 'schedule' || matrix.python-version == '3.14'
-            || matrix.python-version == '3.15' }}
           # Keep execution and coverage on the same checkout, as with the
           # previous editable installation. The installed wheel is checked
           # separately above before this source-path override is applied.
@@ -171,7 +159,7 @@ jobs:
           path: dist
 
       - name: Create the benchmark environment
-        run: uv venv --python 3.14.8 --managed-python
+        run: uv venv --python 3.15.0 --managed-python
 
       - name: Install benchmark dependencies
         timeout-minutes: 13

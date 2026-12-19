@@ -1,10 +1,10 @@
 """Generated fixture metadata shared by corpus tools."""
 
 import dataclasses
-import enum
-from pathlib import Path
+lazy import enum
+lazy from pathlib import Path
 
-from literalizer import LanguageCls
+lazy from literalizer import LanguageCls
 
 
 @dataclasses.dataclass(frozen=True, kw_only=True)

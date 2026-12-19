@@ -1,9 +1,9 @@
 """Shared expansion helpers for the golden suite's Python axes."""
 
 import dataclasses
-import enum
 from collections.abc import Callable, Iterable, Mapping
 from functools import cache
+lazy import enum
 
 import literalizer
 from literalizer.exceptions import IncompatibleFormatsError

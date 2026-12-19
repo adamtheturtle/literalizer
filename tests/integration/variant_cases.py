@@ -9,10 +9,10 @@ pairs their variants with manifest inputs and builds contextual cases.
 """
 
 import dataclasses
-import enum
 import functools
 from pathlib import Path
 from typing import Protocol, runtime_checkable
+lazy import enum
 
 from beartype import beartype
 
@@ -29,7 +29,6 @@ from .case_manifests import (
     variable_form_for_context,
 )
 from .custom_languages import variants_for_custom_language_axis
-from .golden_outcomes import Exclusion
 from .language_metadata import language_metadata
 from .language_specs import (
     find_redefinition_styles,
@@ -46,6 +45,7 @@ from .variant_types import (
     VariantCase,
     compact_variant,
 )
+lazy from .golden_outcomes import Exclusion
 
 __all__ = ("Variant",)
 

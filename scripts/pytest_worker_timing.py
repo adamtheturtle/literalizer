@@ -10,8 +10,8 @@ communication, so the tail is not a promised scheduling speedup.
 import json
 from collections.abc import Mapping
 
-import pytest
 from pydantic import BaseModel
+lazy import pytest
 
 __all__ = ("completion_tail", "pytest_terminal_summary")
 

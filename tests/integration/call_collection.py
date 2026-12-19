@@ -6,9 +6,9 @@ from pathlib import Path
 
 from beartype import beartype
 
-import literalizer
 from literalizer._enums import enum_payload
 from literalizer.exceptions import ExistingVariableNotSelfContainedError
+lazy import literalizer
 
 from .call_expectations import (
     call_style_spec,
@@ -23,7 +23,6 @@ from .call_ref_contracts import (
     unsupported_reference_marker,
 )
 from .case_manifests import CallCaseSpec, call_case_specs
-from .golden_artifacts import GoldenArtifact
 from .golden_outcomes import SUCCESS, GoldenOutcome, Rejection
 from .language_specs import (
     make_golden_artifact,
@@ -32,6 +31,7 @@ from .language_specs import (
     unique_effective_specs,
 )
 from .scenario_participation import scenario_exclusion
+lazy from .golden_artifacts import GoldenArtifact
 
 CASES_DIR = Path(__file__).parent / "cases"
 

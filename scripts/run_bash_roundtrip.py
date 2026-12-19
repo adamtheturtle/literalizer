@@ -32,7 +32,7 @@ import shutil
 from pathlib import Path
 
 import click
-from pydantic import JsonValue
+lazy from pydantic import JsonValue
 
 from literalizer import (
     CollectionLayout,

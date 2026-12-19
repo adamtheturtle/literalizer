@@ -1,7 +1,7 @@
 """Resolved fixture ownership shared by corpus tools and orphan checks."""
 
-from collections.abc import Iterator
 from pathlib import Path
+lazy from collections.abc import Iterator
 
 from beartype import beartype
 
@@ -13,7 +13,6 @@ from .case_manifests import (
 )
 from .constructor_cases import constructor_binding_cases
 from .deep_input_cases import deep_input_cases
-from .golden_artifacts import GoldenArtifact
 from .golden_outcomes import Exclusion, Rejection, Success
 from .golden_scenarios import scenario_renderings
 from .native_invocation_cases import native_invocation_cases
@@ -21,6 +20,7 @@ from .record_snapshot_cases import record_snapshot_artifacts
 from .reference_cases import reference_golden_cases
 from .shared_checked_cases import shared_checked_cases
 from .unwrapped_result_cases import result_view_artifacts
+lazy from .golden_artifacts import GoldenArtifact
 
 
 def call_artifacts(*, cases_dir: Path) -> Iterator[GoldenArtifact]:

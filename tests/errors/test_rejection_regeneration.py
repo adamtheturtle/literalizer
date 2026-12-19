@@ -4,7 +4,7 @@ regeneration.
 
 import sys
 import tomllib
-from pathlib import Path
+lazy from pathlib import Path
 
 import pytest
 from pydantic import TypeAdapter

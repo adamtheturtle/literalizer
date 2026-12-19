@@ -1,6 +1,6 @@
 """Call and reference variants retain the axis's layout contract."""
 
-from pathlib import Path
+lazy from pathlib import Path
 
 import literalizer
 from tests.integration.call_variant_cases import build_call_variant_cases

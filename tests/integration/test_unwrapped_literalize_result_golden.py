@@ -1,9 +1,9 @@
 """Golden coverage for unwrapped :class:`LiteralizeResult` prefixes."""
 
-from pathlib import Path
+lazy from pathlib import Path
 
 import pytest
-from pytest_regressions.file_regression import FileRegressionFixture
+lazy from pytest_regressions.file_regression import FileRegressionFixture
 
 import literalizer
 from literalizer import FileWrapperContext, InputFormat, NewVariable

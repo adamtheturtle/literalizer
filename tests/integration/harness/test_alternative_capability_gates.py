@@ -1,14 +1,14 @@
 """Authored alternative gates retain their union under required gates."""
 
-from pathlib import Path
+lazy from pathlib import Path
 
 import pytest
 
-import literalizer
 from literalizer.languages import all_languages
 from tests.integration.case_manifests import load_case_manifest
 from tests.integration.manifest_selection import CapabilitySelection
 from tests.language_gates import CapabilityFlagGate
+lazy import literalizer
 
 
 def _selected(

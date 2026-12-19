@@ -8,7 +8,7 @@ import unicodedata
 from collections.abc import Iterable, Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass
-from typing import overload
+from typing import Self, overload
 
 from beartype import beartype
 
@@ -51,10 +51,7 @@ class _SequenceShape:
     """The nested lengths which determine a sequence type."""
 
     length: int | None
-    children: (
-        tuple["_SequenceShape | None", ...]
-        | frozenset["_SequenceShape | None"]
-    )
+    children: tuple[Self | None, ...] | frozenset[Self | None]
 
 
 @beartype
@@ -1411,7 +1408,7 @@ def _dict_slot_uses_variant_typing(*, spec: Language) -> bool:
         return dict_open(_MIXED_VALUE_PROBE_A) != dict_open(
             _MIXED_VALUE_PROBE_B
         )
-    except (UnrepresentableInputError, HeterogeneousCollectionError):
+    except UnrepresentableInputError, HeterogeneousCollectionError:
         return False
 
 
@@ -1459,7 +1456,7 @@ def _fill_nested_empty_map_siblings(
 class _NestedMapFamily:
     """A collection kind and the scalar family of its contents."""
 
-    container: type[ListType] | type[DictType]
+    container: type[ListType | DictType]
     contents: object
 
 

@@ -8,8 +8,8 @@ from typing import TYPE_CHECKING
 import click
 
 from .fixture_names import is_default_module_fixture
-from .golden_artifacts import GoldenArtifact
 from .golden_inventory import authored_paths, golden_artifacts
+lazy from .golden_artifacts import GoldenArtifact
 
 if TYPE_CHECKING:
     from collections.abc import Iterable

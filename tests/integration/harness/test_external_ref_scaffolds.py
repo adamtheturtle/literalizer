@@ -2,11 +2,11 @@
 
 import dataclasses
 from functools import cached_property
-from pathlib import Path
 from typing import override
+lazy from pathlib import Path
 
 import pytest
-from pytest_regressions.file_regression import FileRegressionFixture
+lazy from pytest_regressions.file_regression import FileRegressionFixture
 
 from literalizer import IdentifierCase, LanguageCls, SequenceFormatConfig
 from literalizer.exceptions import UnrepresentableInputError

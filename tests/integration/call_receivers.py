@@ -9,9 +9,8 @@ Only native declaration syntax varies between backends; no source is patched.
 import dataclasses
 import functools
 import tomllib
-from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel, Field
 from unopt import unwrap
@@ -25,6 +24,9 @@ from .case_manifests import (
     ComposedCallFixture,
     WrappedCallFixture,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
 
 
 # Omitted table entries retain the ordinary native syntax and placement.

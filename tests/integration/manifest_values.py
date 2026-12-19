@@ -2,8 +2,8 @@
 
 import dataclasses
 from collections.abc import Callable, Mapping
-from pathlib import Path
 from typing import Annotated, Literal
+lazy from pathlib import Path
 
 from beartype import beartype
 from pydantic import BeforeValidator, Field, InstanceOf

@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Literal, NotRequired, TypedDict
 
 import pytest
 from pydantic import BaseModel, TypeAdapter
-from pytest_regressions.file_regression import FileRegressionFixture
+lazy from pytest_regressions.file_regression import FileRegressionFixture
 
 import literalizer
 from literalizer._native_call_data import MISSING, invocation_from_data

@@ -282,7 +282,7 @@ def is_reserved_identifier(
     )
 
 
-def language_string_option(*, language: "Language", name: str) -> str:
+def language_string_option(*, language: Language, name: str) -> str:
     """Read a string field provided by an opted-in language."""
     fields: Mapping[str, object] = vars(language)
     value = fields[name]
@@ -662,7 +662,7 @@ class SetFormatConfig:
             [type[object] | ListType | DictType], str | None
         ],
         fallback: str,
-    ) -> "SetFormatConfig":
+    ) -> SetFormatConfig:
         """Return a copy with ``set_open`` replaced by a typed opener.
 
         The *type_to_opener* callable is used to infer the opener from the
@@ -1928,18 +1928,14 @@ class _LanguageMetadata:
     dict_supports_heterogeneous_values: ClassVar[bool]
 
 
-_LANGUAGE_CLASSES: list["LanguageCls"] = []
-_LANGUAGE_PROVIDERS: list[Callable[[], frozenset["LanguageCls"]]] = []
-
-
 def register_language_provider(
-    provider: Callable[[], frozenset["LanguageCls"]], /
+    provider: Callable[[], frozenset[LanguageCls]], /
 ) -> None:
     """Register a lazy source of classes for unsupported-option checks."""
     _LANGUAGE_PROVIDERS.append(provider)
 
 
-def require_language_class(value: object, /) -> "LanguageCls":
+def require_language_class(value: object, /) -> LanguageCls:
     """Validate a newly constructed or dynamically imported class."""
     if not isinstance(value, LanguageCls):
         msg = "A language metaclass must create a language class"
@@ -1951,7 +1947,7 @@ class _LanguageClassRegistry(type):
     """Register each language class as it is created."""
 
     @override
-    def __call__(cls, *args: object, **kwargs: object) -> "LanguageCls":
+    def __call__(cls, *args: object, **kwargs: object) -> LanguageCls:
         """Register a language class once the class constructor
         returns.
         """
@@ -2019,7 +2015,7 @@ class LanguageCls(type, _LanguageMetadata, metaclass=_LanguageClassRegistry):
     """
 
     @override
-    def __call__(cls, *args: object, **kwargs: object) -> "Language":
+    def __call__(cls, *args: object, **kwargs: object) -> Language:
         """Construct a language instance, typed as :class:`Language`."""
         unsupported = kwargs.keys() - cls.__dataclass_fields__.keys()
         if len(unsupported) > 0:
@@ -2087,6 +2083,10 @@ class LanguageCls(type, _LanguageMetadata, metaclass=_LanguageClassRegistry):
                     module_name=module_name,
                 )
         return instance
+
+
+_LANGUAGE_CLASSES: list[LanguageCls] = []
+_LANGUAGE_PROVIDERS: list[Callable[[], frozenset[LanguageCls]]] = []
 
 
 @runtime_checkable
@@ -3912,7 +3912,7 @@ def _no_validate_spec_for_data(self: "Language", data: Value, /) -> None:
     del self, data
 
 
-no_validate_spec_for_data: Callable[["Language", Value], None] = (
+no_validate_spec_for_data: Callable[[Language, Value], None] = (
     _no_validate_spec_for_data
 )
 """Shared callable for languages with no spec/data constraints to
@@ -4164,7 +4164,7 @@ def _no_call_binding_body_preamble(self: "Language", /) -> tuple[str, ...]:
     return ()
 
 
-no_call_binding_body_preamble: Callable[["Language"], tuple[str, ...]] = (
+no_call_binding_body_preamble: Callable[[Language], tuple[str, ...]] = (
     _no_call_binding_body_preamble
 )
 """Shared callable for languages needing no call-binding body preamble."""
@@ -4179,7 +4179,7 @@ def _no_call_binding_file_pragmas(self: "Language", /) -> tuple[str, ...]:
     return ()
 
 
-no_call_binding_file_pragmas: Callable[["Language"], tuple[str, ...]] = (
+no_call_binding_file_pragmas: Callable[[Language], tuple[str, ...]] = (
     _no_call_binding_file_pragmas
 )
 """Shared callable for languages needing no call-binding file pragmas."""

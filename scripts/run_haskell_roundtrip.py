@@ -23,8 +23,8 @@ kind would fail compilation here until ``valToValue`` is extended.
 """
 
 import re
-from collections.abc import Mapping
 from types import MappingProxyType
+lazy from collections.abc import Mapping
 
 import click
 

@@ -820,7 +820,7 @@ class _RenderContext:
     json_comment_nodes: Mapping[int, CollectionComments]
     comment_root_id: int | None
 
-    def compact(self) -> "_RenderContext":
+    def compact(self) -> _RenderContext:
         """Return this context with compact collection rendering."""
         if self.collection_layout is CollectionLayout.COMPACT:
             return self
@@ -852,7 +852,7 @@ class _RenderContext:
         self,
         *,
         multiline_prefix: str,
-    ) -> "_RenderContext":
+    ) -> _RenderContext:
         """Return this context with multiline collection rendering."""
         if (
             self.collection_layout is CollectionLayout.MULTILINE
@@ -883,7 +883,7 @@ class _RenderContext:
             comment_root_id=self.comment_root_id,
         )
 
-    def with_prefix(self, *, multiline_prefix: str) -> "_RenderContext":
+    def with_prefix(self, *, multiline_prefix: str) -> _RenderContext:
         """Return this context with a different multiline prefix."""
         if self.multiline_prefix == multiline_prefix:
             return self

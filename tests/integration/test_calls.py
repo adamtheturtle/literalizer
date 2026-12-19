@@ -1,9 +1,9 @@
 """Default and variant calls share one native golden-file runner."""
 
-from pathlib import Path
+lazy from pathlib import Path
 
 import pytest
-from pytest_regressions.file_regression import FileRegressionFixture
+lazy from pytest_regressions.file_regression import FileRegressionFixture
 
 from .call_cases import (
     run_call_golden_case,

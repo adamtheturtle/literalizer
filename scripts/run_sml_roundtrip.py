@@ -48,8 +48,8 @@ emitted JSON without ``\\uXXXX`` escaping.
 
 import re
 import shutil
-from collections.abc import Mapping
 from types import MappingProxyType
+lazy from collections.abc import Mapping
 
 import click
 

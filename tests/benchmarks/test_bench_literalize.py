@@ -27,9 +27,10 @@ Each case exercises a distinct code path so regressions localize cleanly:
 """
 
 import json
+from typing import TYPE_CHECKING
 
 import pytest
-from pytest_codspeed import BenchmarkFixture
+lazy from pytest_codspeed import BenchmarkFixture
 
 from literalizer import InputFormat, Language, literalize, literalize_call
 from literalizer._preamble import compute_preamble
@@ -48,7 +49,9 @@ from literalizer.languages.python import Python
 from literalizer.languages.rust import Rust
 from literalizer.languages.scala import Scala
 from literalizer.languages.zig import Zig
-from tests.integration.parsed_values import ParsedValue, Scalar
+
+if TYPE_CHECKING:
+    from tests.integration.parsed_values import ParsedValue, Scalar
 
 PYTHON: Language = Python(
     date_format=Python.date_formats.PYTHON,

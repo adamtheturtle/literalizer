@@ -1,6 +1,6 @@
 """Validation tests for test-owned language metadata files."""
 
-from pathlib import Path
+lazy from pathlib import Path
 
 import pytest
 from pydantic import BaseModel

@@ -1,22 +1,25 @@
 """Owned complete consumers of shared result-check recipes."""
 
 import dataclasses
-import enum
 import functools
 import tomllib
-from collections.abc import Mapping
 from pathlib import Path
+from typing import TYPE_CHECKING
+lazy import enum
+lazy from collections.abc import Mapping
 
 from pydantic import BaseModel, Field
 
-from literalizer import Language, LanguageCls
 from literalizer._enums import enum_payload
 from literalizer._language import PositionalCallStyle
 from tests.enum_members import enum_member_by_name
 
 from .case_manifests import CaseManifestError, load_case_manifests
-from .golden_artifacts import GoldenArtifact
 from .language_specs import make_golden_artifact, make_spec, sorted_languages
+lazy from .golden_artifacts import GoldenArtifact
+
+if TYPE_CHECKING:
+    from literalizer import Language, LanguageCls
 
 
 class CheckedRecipe(BaseModel, extra="forbid", frozen=True):

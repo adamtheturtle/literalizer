@@ -2,23 +2,23 @@
 
 import dataclasses
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
+lazy from pathlib import Path
 
 from literalizer import InputFormat, Language
 from literalizer.languages import all_languages
 
-from .case_inputs import CaseInput
 from .case_manifests import (
     CONCURRENT_YAML_ROLE,
     case_input,
 )
-from .golden_renderings import GoldenRendering
 from .golden_scenarios import GOLDEN_SCENARIOS
 from .language_specs import with_per_fixture_module_name
 from .literalize_rendering import literalize_rendering
 from .manifest_queries import (
     case_dir_names_for_role,
 )
+lazy from .case_inputs import CaseInput
+lazy from .golden_renderings import GoldenRendering
 
 
 @dataclasses.dataclass(frozen=True, kw_only=True)

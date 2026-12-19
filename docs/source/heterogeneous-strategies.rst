@@ -38,7 +38,7 @@ This is the safe default and matches the strict-typing convention of statically 
 
    from literalizer import InputFormat, literalize
    from literalizer.exceptions import HeterogeneousScalarCollectionError
-   from literalizer.languages.rust import Rust
+   from literalizer.languages import Rust
 
    raised = False
    try:
@@ -68,7 +68,7 @@ The generated type's name is configurable (for example ``Rust.heterogeneous_valu
    import textwrap
 
    from literalizer import InputFormat, literalize
-   from literalizer.languages.rust import Rust
+   from literalizer.languages import Rust
 
    result = literalize(
        source='[1, "two", 3.0]',
@@ -122,7 +122,7 @@ On :class:`~literalizer.Python` (whose ``dict`` is already heterogeneous) it is 
    import textwrap
 
    from literalizer import InputFormat, literalize
-   from literalizer.languages.python import Python
+   from literalizer.languages import Python
 
    source = (
        '{"id": 100, "label": "first entry", '
@@ -185,7 +185,7 @@ That choice is made per input, so two data files sharing the same record fields 
    """WIDE keeps the value carrier however uniform the data is."""
 
    from literalizer import InputFormat, literalize
-   from literalizer.languages.rust import Rust
+   from literalizer.languages import Rust
 
    uniform = (
        '[{"name": "row_1", "attributes": {"colour": "green", "size": "s"}},'

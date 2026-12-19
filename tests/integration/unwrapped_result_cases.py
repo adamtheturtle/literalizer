@@ -1,21 +1,21 @@
 """Declarations and paths for unwrapped result-view golden files."""
 
-import enum
 import tomllib
-from collections.abc import Iterator
 from pathlib import Path
 from typing import Literal
+lazy import enum
+lazy from collections.abc import Iterator
 
 from pydantic import BaseModel
 
-import literalizer
+lazy import literalizer
 
-from .golden_artifacts import GoldenArtifact
 from .language_specs import make_golden_artifact, make_spec
 from .manifest_values import (
     ManifestLanguage,
     ManifestLanguages,
 )
+lazy from .golden_artifacts import GoldenArtifact
 
 type ResultAttribute = Literal["code", "bare_code"]
 

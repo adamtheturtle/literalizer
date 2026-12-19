@@ -19,9 +19,9 @@ import pytest
 import tomlkit
 from beartype import beartype
 from pydantic import ConfigDict, TypeAdapter
-from pytest_regressions.file_regression import FileRegressionFixture
 from ruamel.yaml import YAML
 from tomlkit.items import InlineTable
+lazy from pytest_regressions.file_regression import FileRegressionFixture
 
 import literalizer
 from literalizer.exceptions import LiteralizerError, ParseError

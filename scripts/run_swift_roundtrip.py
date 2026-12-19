@@ -23,9 +23,9 @@ from pathlib import Path
 
 import click
 
-from literalizer import Language
 from literalizer.languages.swift import Swift
 from scripts import roundtrip_common
+lazy from literalizer import Language
 
 _VAR_NAME = "myData"
 _LABEL = "Swift"

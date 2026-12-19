@@ -2,8 +2,8 @@
 
 import enum
 import sys
-from collections.abc import Iterator
 from pathlib import Path
+lazy from collections.abc import Iterator
 
 import click
 

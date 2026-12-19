@@ -2,11 +2,11 @@
 
 import dataclasses
 import datetime as dt
-import enum
 import functools
 import math
 from collections.abc import Iterable, Iterator, Mapping
 from pathlib import Path
+lazy import enum
 
 from beartype import beartype
 from unopt import unwrap
@@ -49,11 +49,11 @@ from literalizer.languages.toml import Toml
 from literalizer.languages.v import V
 from tests.language_options import HasJsonType
 
-from .case_inputs import CaseInput
 from .case_manifests import load_case_manifest
 from .golden_outcomes import Rejection
 from .rejection_contracts import rejected_examples
 from .yaml_warnings import expected_yaml_warnings
+lazy from .case_inputs import CaseInput
 
 
 @functools.cache

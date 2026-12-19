@@ -17,13 +17,15 @@ derived accessor never compares equal to the default.
 
 import dataclasses
 import enum
-from collections.abc import Callable, Mapping
-from typing import Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 from beartype import beartype
 
 import literalizer
 from tests.integration.language_metadata import language_metadata
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping
 
 
 @runtime_checkable

@@ -76,16 +76,18 @@ def test_individual_import() -> None:
     """Importing one backend leaves other implementations unloaded."""
     script = dedent(
         text="""\
+        import pickle
         import sys
         import pytest
         from literalizer.exceptions import UnsupportedOptionError
         from literalizer.languages import BuiltinLanguage
 
         assert BuiltinLanguage.PYTHON.language_id == "python"
+        selected = BuiltinLanguage.PYTHON
+        assert pickle.loads(pickle.dumps(selected)) is selected
         assert "literalizer.languages.python" not in sys.modules
-        backend = BuiltinLanguage.PYTHON.load()
-        from literalizer.languages.python import Python
-        assert backend is Python
+        from literalizer.languages import Python
+        assert BuiltinLanguage.PYTHON.load() is Python
 
         assert Python.__name__ == "Python"
         assert "literalizer.languages.rust" not in sys.modules

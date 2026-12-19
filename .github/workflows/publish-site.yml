@@ -26,7 +26,7 @@ jobs:
         with:
           documentation_path: docs/source
           pyproject_group: dev
-          python_version: '3.13'
+          python_version: '3.15'
           sphinx_build_options: -W
           publish: false
       - name: Upload Pages artifact

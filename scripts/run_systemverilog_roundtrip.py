@@ -59,7 +59,7 @@ import json
 import shutil
 
 import click
-from pydantic import JsonValue
+lazy from pydantic import JsonValue
 
 from literalizer.languages.systemverilog import SystemVerilog
 from scripts import roundtrip_common

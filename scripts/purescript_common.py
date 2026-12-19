@@ -2,7 +2,7 @@
 
 import functools
 import textwrap
-from pathlib import Path
+lazy from pathlib import Path
 
 from literalizer import InputFormat, literalize_call
 from literalizer.languages.purescript import PureScript

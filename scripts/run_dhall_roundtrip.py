@@ -47,13 +47,16 @@ final ``Text`` so the emitted JSON reaches stdout verbatim.
 
 import re
 import shutil
-from collections.abc import Mapping, Sequence
 from types import MappingProxyType
+from typing import TYPE_CHECKING
 
 import click
 
 from literalizer.languages.dhall import Dhall
 from scripts import roundtrip_common
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
 
 _VAR_NAME = "myData"
 _LABEL = "Dhall"

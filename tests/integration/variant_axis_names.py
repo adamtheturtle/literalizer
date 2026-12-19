@@ -1,7 +1,7 @@
 """Names a case manifest may use to select variant coverage."""
 
 from collections import Counter
-from collections.abc import Collection
+lazy from collections.abc import Collection
 
 from .axis_builders import AxisError
 from .variant_axes import AXES

@@ -4,9 +4,9 @@ variants.
 
 import dataclasses
 import datetime as dt
-from collections.abc import Callable
 from functools import cache, cached_property
-from typing import ClassVar, override
+from typing import TYPE_CHECKING, ClassVar, override
+lazy from collections.abc import Callable
 
 from beartype import beartype
 
@@ -17,14 +17,16 @@ from literalizer._formatters.format_integers import (
     format_integer_hex,
     make_negative_nondecimal_i64_formatter,
 )
-from literalizer._formatters.type_inference import DictType, ListType
-from literalizer._types import Scalar, Value
 from literalizer.languages.cpp import Cpp
 from literalizer.languages.ruby import Ruby
 from literalizer.languages.zig import Zig
 
 from .language_specs import make_spec, sorted_languages
 from .variant_types import Variant, compact_variant
+
+if TYPE_CHECKING:
+    from literalizer._formatters.type_inference import DictType, ListType
+    from literalizer._types import Scalar, Value
 
 
 @cache

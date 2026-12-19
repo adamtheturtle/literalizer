@@ -31,10 +31,10 @@ Two top-level keys are excluded from the comparison:
 """
 
 import shutil
-from collections.abc import Iterable
+lazy from collections.abc import Iterable
 
 import click
-from pydantic import JsonValue
+lazy from pydantic import JsonValue
 
 from literalizer.languages.wren import Wren
 from scripts import roundtrip_common

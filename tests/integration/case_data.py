@@ -3,8 +3,8 @@
 import json
 import math
 import tomllib
-from collections.abc import Iterator
 from typing import TypeIs, assert_never
+lazy from collections.abc import Iterator
 
 import json5_document
 import jsonc_document
@@ -14,8 +14,8 @@ from ruamel.yaml import YAML
 from ruamel.yaml.comments import TaggedScalar
 
 import literalizer
-from literalizer._language import NewVariableNameSyntax
 from tests.yaml_support import as_yaml_parser
+lazy from literalizer._language import NewVariableNameSyntax
 
 from .case_inputs import CaseInput
 from .parsed_values import Scalar

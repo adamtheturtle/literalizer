@@ -41,7 +41,7 @@ jobs:
           extra-args: >-
             --all-files --group lint-pre-commit --no-fail-fast --verbose
         env:
-          UV_PYTHON: 3.14
+          UV_PYTHON: 3.15
 
       - uses: autofix-ci/action@v1.3.4
         if: always()
