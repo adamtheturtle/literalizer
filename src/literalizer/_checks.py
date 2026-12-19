@@ -573,20 +573,30 @@ def reject_null_dict_keys(*, data: Value, language_name: str) -> None:
 
 
 @beartype
-def _contains_set(data: Value, /) -> bool:
-    """Return whether *data* contains a set at any depth."""
-    match data:
-        case set():
-            return True
-        case dict():
-            return any(
-                _contains_set(key) or _contains_set(value)
-                for key, value in data.items()
-            )
-        case list():
-            return any(_contains_set(value) for value in data)
-        case _:
-            return False
+@dataclass(frozen=True, slots=True)
+class _ContainerKinds:
+    """Track which map and set checks apply to a nested value."""
+
+    has_dict: bool
+    has_set: bool
+
+
+@beartype
+def _container_kinds(data: Value, /) -> _ContainerKinds:
+    """Inspect list elements and map values once before loading formatters."""
+    has_dict = False
+    has_set = False
+    pending = [data]
+    while len(pending) > 0:
+        item = pending.pop()
+        if isinstance(item, dict):
+            has_dict = True
+            pending.extend(item.values())
+        elif isinstance(item, set):
+            has_set = True
+        elif isinstance(item, list):
+            pending.extend(item)
+    return _ContainerKinds(has_dict=has_dict, has_set=has_set)
 
 
 @overload
@@ -1726,6 +1736,7 @@ def _sibling_map_pool(
 @beartype
 def _check_scalar_heterogeneity(
     *,
+    kinds: _ContainerKinds,
     data: Value,
     spec: Language,
     record_dict_ids: frozenset[int],
@@ -1737,7 +1748,6 @@ def _check_scalar_heterogeneity(
     behavior = spec.heterogeneous_behavior
     seq_supports_het = spec.sequence_format_config.supports_heterogeneity
     dict_supports_het = spec.dict_supports_heterogeneous_values
-    set_supports_het = spec.set_format_config.supports_heterogeneity
     if not behavior.skip_scalar_checks:
         # A scalar-wrapping or top-type-widening strategy (RECORD
         # widening a nested sibling map to a plain map, issue #2910)
@@ -1772,7 +1782,7 @@ def _check_scalar_heterogeneity(
                 data=data,
                 tuple_list_ids=tuple_list_ids,
             )
-        if not set_supports_het:
+        if kinds.has_set and not spec.set_format_config.supports_heterogeneity:
             _check_heterogeneous_set(data=data)
     elif behavior.wrap_non_scalar is None:
         _check_scalar_wrapping_shapes(
@@ -1846,9 +1856,8 @@ def _check_data(
     if isinstance(data, Scalar):
         return
     _check_scalar_identity_collisions(data=data, spec=spec)
-    if not spec.set_format_config.preserves_set_semantics and _contains_set(
-        data
-    ):
+    kinds = _container_kinds(data)
+    if kinds.has_set and not spec.set_format_config.preserves_set_semantics:
         msg = (
             f"{type(spec).__name__} cannot preserve native set semantics "
             "with the selected set format"
@@ -1876,12 +1885,15 @@ def _check_data(
     else:
         record_shapes_by_id = dict[int, RecordShape]()
     record_dict_ids: frozenset[int] = frozenset(record_shapes_by_id)
-    _check_unrepresentable_sibling_maps(
-        data=data,
-        spec=spec,
-        record_dict_ids=(record_dict_ids | behavior.compute_wrap_ids(data)),
-        tuple_list_ids=tuple_list_ids,
-    )
+    if kinds.has_dict:
+        _check_unrepresentable_sibling_maps(
+            data=data,
+            spec=spec,
+            record_dict_ids=(
+                record_dict_ids | behavior.compute_wrap_ids(data)
+            ),
+            tuple_list_ids=tuple_list_ids,
+        )
     if behavior.render_record_literal is not None and _has_mixed_record_shapes(
         data=data,
         shapes_by_id=record_shapes_by_id,
@@ -1895,6 +1907,7 @@ def _check_data(
     if not dict_supports_het:
         _check_mixed_dict_keys(data=data)
     _check_scalar_heterogeneity(
+        kinds=kinds,
         data=data,
         spec=spec,
         record_dict_ids=record_dict_ids,

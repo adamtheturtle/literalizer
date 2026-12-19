@@ -999,6 +999,8 @@ def _empty_container_literal_overrides(
     overrides: dict[int, str | RenderedEmptySequence] = dict(
         spec.heterogeneous_behavior.empty_container_literal_overrides(data)
     )
+    if len(_empty_source_container_ids(data)) == 0:
+        return overrides
     _accumulate_sibling_list_empty_overrides(
         value=data,
         spec=spec,
