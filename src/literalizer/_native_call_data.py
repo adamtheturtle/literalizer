@@ -7,7 +7,7 @@ from typing import TypeIs
 
 from beartype import beartype
 
-from literalizer import _native_rendering
+from literalizer import _native_rendering, languages
 from literalizer._language import Language
 from literalizer._literalize import (
     ExistingVariable,
@@ -17,7 +17,6 @@ from literalizer._literalize import (
 from literalizer._parsing import InputFormat, parse_input
 from literalizer._types import Scalar, Value, ValueInput
 from literalizer.exceptions import NativeCallError
-from literalizer.languages import ALL_LANGUAGES
 from literalizer.native_calls import (
     ConstructorTarget,
     FunctionTarget,
@@ -307,7 +306,9 @@ def select_language_recipe(
     default = native_recipe_mapping(recipe["default"])
     overrides = native_recipe_mapping(recipe.get("languages", {}))
     language_id = language.pygments_name
-    known = {spec.pygments_name for spec in ALL_LANGUAGES} | {language_id}
+    known = {spec.pygments_name for spec in languages.ALL_LANGUAGES} | {
+        language_id
+    }
     unknown = set(overrides) - known
     if len(unknown) > 0:
         msg = f"Unknown invocation languages: {sorted(unknown)}"

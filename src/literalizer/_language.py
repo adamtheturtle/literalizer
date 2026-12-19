@@ -2009,9 +2009,13 @@ class LanguageCls(type, _LanguageMetadata, metaclass=_LanguageClassRegistry):
         """Construct a language instance, typed as :class:`Language`."""
         unsupported = kwargs.keys() - cls.__dataclass_fields__.keys()
         if len(unsupported) > 0:
+            # Resolve all built-ins only on the error path so that the
+            # exception type does not depend on previous imports.
+            from literalizer.languages import ALL_LANGUAGES  # noqa: PLC0415
+
             known_options = {
                 field_name
-                for language_cls in _LANGUAGE_CLASSES
+                for language_cls in set(_LANGUAGE_CLASSES) | ALL_LANGUAGES
                 if "__dataclass_fields__" in vars(language_cls)
                 for field_name in language_cls.__dataclass_fields__
             }

@@ -505,6 +505,9 @@ exclude = [
 ignore_names = [
     # Enum __call__ used implicitly when enum members are passed as callables
     "__call__",
+    # PEP 562 hooks used by dir() and module attribute lookup
+    "__dir__",
+    "__getattr__",
     # Protocol and collection dunder methods used implicitly
     "__getitem__",
     # pydantic validators, called by the model rather than by name
