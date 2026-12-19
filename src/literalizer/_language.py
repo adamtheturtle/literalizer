@@ -1929,6 +1929,22 @@ class _LanguageMetadata:
 
 
 _LANGUAGE_CLASSES: list["LanguageCls"] = []
+_LANGUAGE_PROVIDERS: list[Callable[[], frozenset["LanguageCls"]]] = []
+
+
+def register_language_provider(
+    provider: Callable[[], frozenset["LanguageCls"]], /
+) -> None:
+    """Register a lazy source of classes for unsupported-option checks."""
+    _LANGUAGE_PROVIDERS.append(provider)
+
+
+def require_language_class(value: object, /) -> "LanguageCls":
+    """Validate a newly constructed or dynamically imported class."""
+    if not isinstance(value, LanguageCls):
+        msg = "A language metaclass must create a language class"
+        raise TypeError(msg)
+    return value
 
 
 class _LanguageClassRegistry(type):
@@ -1940,11 +1956,9 @@ class _LanguageClassRegistry(type):
         returns.
         """
         created: object = super().__call__(*args, **kwargs)
-        if not isinstance(created, LanguageCls):
-            msg = "A language metaclass must create a language class"
-            raise TypeError(msg)
-        _LANGUAGE_CLASSES.append(created)
-        return created
+        language = require_language_class(created)
+        _LANGUAGE_CLASSES.append(language)
+        return language
 
 
 @beartype
@@ -2009,6 +2023,10 @@ class LanguageCls(type, _LanguageMetadata, metaclass=_LanguageClassRegistry):
         """Construct a language instance, typed as :class:`Language`."""
         unsupported = kwargs.keys() - cls.__dataclass_fields__.keys()
         if len(unsupported) > 0:
+            # Resolve all built-ins only on the error path so that the
+            # exception type does not depend on previous imports.
+            for provider in _LANGUAGE_PROVIDERS:
+                _ = provider()
             known_options = {
                 field_name
                 for language_cls in _LANGUAGE_CLASSES
