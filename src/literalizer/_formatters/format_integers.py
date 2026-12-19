@@ -1,6 +1,7 @@
 """Integer formatting functions."""
 
 from collections.abc import Callable
+from dataclasses import dataclass
 
 from beartype import beartype
 
@@ -275,6 +276,23 @@ def make_int64_cast_formatter(
 
 
 @beartype
+@dataclass(frozen=True, slots=True, kw_only=True, eq=False)
+class _OverflowFormatter:
+    """Choose a formatter according to the representable range."""
+
+    base: Callable[[int], str]
+    fallback: Callable[[int], str]
+    min_value: int
+    max_value: int
+
+    def __call__(self, value: int, /) -> str:
+        """Format, delegating to *fallback* when out of range."""
+        if self.min_value <= value <= self.max_value:
+            return self.base(value)
+        return self.fallback(value)
+
+
+@beartype
 def make_overflow_fallback_formatter(
     *,
     base: Callable[[int], str],
@@ -289,15 +307,25 @@ def make_overflow_fallback_formatter(
     emit a bare decimal literal for values that exceed native fixed-width
     integer ranges.
     """
+    return _OverflowFormatter(
+        base=base, fallback=fallback, min_value=min_value, max_value=max_value
+    )
 
-    @beartype
-    def _format(value: int, /) -> str:
-        """Format, delegating to *fallback* when out of range."""
-        if min_value <= value <= max_value:
-            return base(value)
-        return fallback(value)
 
-    return _format
+@beartype
+@dataclass(frozen=True, slots=True, kw_only=True, eq=False)
+class _UnrepresentableInteger:
+    """Reject an integer outside the target language range."""
+
+    language_name: str
+
+    def __call__(self, value: int, /) -> str:
+        """Raise ``UnrepresentableIntegerError``."""
+        msg = (
+            f"{self.language_name} cannot represent integer {value} without "
+            "external arbitrary-precision integer support."
+        )
+        raise UnrepresentableIntegerError(msg)
 
 
 @beartype
@@ -313,17 +341,33 @@ def raise_for_unrepresentable_int(
     arbitrary-precision integer type available to the per-language
     lint pipeline.
     """
+    return _UnrepresentableInteger(language_name=language_name)
 
-    @beartype
-    def _format(value: int, /) -> str:
-        """Raise ``UnrepresentableIntegerError``."""
-        msg = (
-            f"{language_name} cannot represent integer {value} without "
-            "external arbitrary-precision integer support."
-        )
-        raise UnrepresentableIntegerError(msg)
 
-    return _format
+@beartype
+@dataclass(frozen=True, slots=True, kw_only=True, eq=False)
+class _UnsignedFallback:
+    """Format positive overflow values in the unsigned range."""
+
+    format_positive: Callable[[int], str]
+    language_name: str
+
+    def __call__(self, value: int, /) -> str:
+        """Delegate to *format_positive*, raising outside ``u64``."""
+        if value < 0:
+            msg = (
+                f"{self.language_name} cannot represent negative integer "
+                f"{value} below the signed 64-bit range using an "
+                "unsigned fallback."
+            )
+            raise UnrepresentableIntegerError(msg)
+        if value > U64_MAX:
+            msg = (
+                f"{self.language_name} cannot represent integer {value} above "
+                "the unsigned 64-bit range."
+            )
+            raise UnrepresentableIntegerError(msg)
+        return self.format_positive(value)
 
 
 @beartype
@@ -340,26 +384,15 @@ def make_unsigned_overflow_fallback(
     ``2^64 - 1``: the signed range lower bound excludes the former,
     and the unsigned type's upper bound excludes the latter.
     """
+    return _UnsignedFallback(
+        format_positive=format_positive, language_name=language_name
+    )
 
-    @beartype
-    def _format(value: int, /) -> str:
-        """Delegate to *format_positive*, raising outside ``u64``."""
-        if value < 0:
-            msg = (
-                f"{language_name} cannot represent negative integer "
-                f"{value} below the signed 64-bit range using an "
-                "unsigned fallback."
-            )
-            raise UnrepresentableIntegerError(msg)
-        if value > U64_MAX:
-            msg = (
-                f"{language_name} cannot represent integer {value} above "
-                "the unsigned 64-bit range."
-            )
-            raise UnrepresentableIntegerError(msg)
-        return format_positive(value)
 
-    return _format
+@beartype
+def _format_positive_ull(value: int, /) -> str:
+    """Format a non-negative integer with a ``ULL`` suffix."""
+    return f"{value}ULL"
 
 
 @beartype
@@ -376,12 +409,6 @@ def make_ull_fallback(
     ``ULLONG_MAX``.  The shared unsigned fallback rejects values above
     that maximum before this formatter is called.
     """
-
-    @beartype
-    def _format_positive_ull(value: int, /) -> str:
-        """Format a non-negative integer with a ``ULL`` suffix."""
-        return f"{value}ULL"
-
     return make_unsigned_overflow_fallback(
         format_positive=_format_positive_ull,
         language_name=language_name,
