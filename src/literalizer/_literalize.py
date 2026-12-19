@@ -7213,48 +7213,53 @@ def _format_single_call_arg(
             single_use_ref_names=single_use_ref_names,
             consume_inhibited_ref_names=consume_inhibited_ref_names,
         )
-    ctx = _RenderContext(
-        spec=language,
-        wrap_ids=wrap_ids,
-        tuple_list_ids=tuple_list_ids,
-        # Nested sibling-map widening (#2878) is scoped to the
-        # ``literalize`` literal and ``$zipped`` paths; call arguments
-        # already reconcile sibling dict types across slots via
-        # ``_compute_call_slot_overrides``, so this map stays empty here.
-        dict_open_overrides={},
-        sequence_open_overrides=_collect_sequence_open_overrides(
-            data=value, spec=language
-        ),
-        dict_int_formatters=_collect_dict_int_formatters(
-            data=value, spec=language, wrap_ids=wrap_ids
-        ),
-        empty_container_overrides=_empty_container_literal_overrides(
-            data=value, spec=language
-        ),
-        list_int_formatters=_collect_list_int_formatters(
-            data=value, spec=language
-        ),
-        ref_case=ref_case,
-        ref_values=ref_values,
-        expand_refs=True,
-        ref_key=ref_key,
-        collection_layout=collection_layout,
-        multiline_prefix="",
-        consumable_ref_names=consumable_ref_names,
-        single_use_ref_names=single_use_ref_names,
-        consume_inhibited_ref_names=consume_inhibited_ref_names,
-        json_comment_nodes={},
-        yaml_comment_nodes={},
-        toml_comments=None,
-        comment_root_id=None,
-    )
-    initializer = _format_value(
-        value=value,
-        dict_open_override=dict_open_override,
-        sequence_open_override=None,
-        ctx=ctx,
-        int_formatter=None,
-    )
+    if isinstance(value, (list, dict, set)):
+        ctx = _RenderContext(
+            spec=language,
+            wrap_ids=wrap_ids,
+            tuple_list_ids=tuple_list_ids,
+            # Nested sibling-map widening (#2878) is scoped to the
+            # ``literalize`` literal and ``$zipped`` paths; call arguments
+            # already reconcile sibling dict types across slots via
+            # ``_compute_call_slot_overrides``, so this map stays empty here.
+            dict_open_overrides={},
+            sequence_open_overrides=_collect_sequence_open_overrides(
+                data=value, spec=language
+            ),
+            dict_int_formatters=_collect_dict_int_formatters(
+                data=value, spec=language, wrap_ids=wrap_ids
+            ),
+            empty_container_overrides=_empty_container_literal_overrides(
+                data=value, spec=language
+            ),
+            list_int_formatters=_collect_list_int_formatters(
+                data=value, spec=language
+            ),
+            ref_case=ref_case,
+            ref_values=ref_values,
+            expand_refs=True,
+            ref_key=ref_key,
+            collection_layout=collection_layout,
+            multiline_prefix="",
+            consumable_ref_names=consumable_ref_names,
+            single_use_ref_names=single_use_ref_names,
+            consume_inhibited_ref_names=consume_inhibited_ref_names,
+            json_comment_nodes={},
+            yaml_comment_nodes={},
+            toml_comments=None,
+            comment_root_id=None,
+        )
+        initializer = _format_value(
+            value=value,
+            dict_open_override=dict_open_override,
+            sequence_open_override=None,
+            ctx=ctx,
+            int_formatter=None,
+        )
+    else:
+        initializer = _format_scalar(
+            value=value, spec=language, int_formatter=None
+        )
     formatted = wrap_arg(
         value,
         _prepare_reference_literal(
