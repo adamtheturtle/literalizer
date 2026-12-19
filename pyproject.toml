@@ -327,7 +327,9 @@ FORMAT.single-line-if-stmt = false
 MAIN.fail-on = [
     "useless-suppression",
 ]
-# dill 0.4.1 still reads co_lnotab when serializing workers on Python 3.15.
+# dill 0.4.1 reads the removed co_lnotab attribute on Python 3.15.
+# https://github.com/uqfoundation/dill/issues/753
+# Restore jobs = 0 once a release includes https://github.com/uqfoundation/dill/pull/755.
 MASTER.jobs = 1
 # List of plugins (as comma separated values of python modules names) to load,
 # usually to register additional checkers.
