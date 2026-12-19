@@ -30,7 +30,7 @@ import shutil
 
 import click
 
-from literalizer.languages import Matlab
+from literalizer.languages.matlab import Matlab
 from scripts import roundtrip_common
 
 _VAR_NAME = "myData"

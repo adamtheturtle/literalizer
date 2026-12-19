@@ -16,7 +16,7 @@ from beartype import beartype
 
 import literalizer
 from literalizer._language import redefinition_config
-from literalizer.languages import ALL_LANGUAGES
+from literalizer.languages import all_languages
 
 from .fixture_names import fixture_module_name
 from .golden_artifacts import GoldenArtifact
@@ -117,7 +117,7 @@ def make_golden_artifact(
 @beartype
 def sorted_languages() -> list[literalizer.LanguageCls]:
     """Return all languages sorted by class name."""
-    return sorted(ALL_LANGUAGES, key=lang_cls_name)
+    return sorted(all_languages(), key=lang_cls_name)
 
 
 @functools.cache

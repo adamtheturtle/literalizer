@@ -1411,7 +1411,7 @@ class Scala(metaclass=LanguageCls):
         struct names, and duplicate target names.
 
         Ported from
-        :meth:`literalizer.languages.Rust._validate_record_naming`.
+        :meth:`literalizer.languages.rust.Rust._validate_record_naming`.
         Scala has no ``heterogeneous_value_enum_name`` so that
         collision check does not apply, and Rust's reserved-keyword
         check is unnecessary here: every Scala keyword is lowercase,

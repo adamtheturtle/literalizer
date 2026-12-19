@@ -37,7 +37,8 @@ Use :func:`describe_callable` to render a short callable reference for prose wit
     """Describe one callable in two languages."""
 
     from literalizer import describe_callable
-    from literalizer.languages import ObjectiveC, Python
+    from literalizer.languages.objective_c import ObjectiveC
+    from literalizer.languages.python import Python
 
     description = {
         "default": {

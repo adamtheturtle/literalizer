@@ -25,7 +25,7 @@ import shutil
 
 import click
 
-from literalizer.languages import Odin
+from literalizer.languages.odin import Odin
 from scripts import roundtrip_common
 
 _VAR_NAME = "my_data"

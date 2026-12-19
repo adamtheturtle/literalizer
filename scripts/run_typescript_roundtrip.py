@@ -32,7 +32,7 @@ import click
 from pydantic import JsonValue
 
 from literalizer import CollectionLayout, InputFormat, NewVariable, literalize
-from literalizer.languages import TypeScript
+from literalizer.languages.typescript import TypeScript
 from scripts import roundtrip_common
 
 _VAR_NAME = "myData"

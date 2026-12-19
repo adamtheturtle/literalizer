@@ -33,7 +33,7 @@ Pass your data, its format, and a target language:
    """Minimal example of using literalizer."""
 
    from literalizer import InputFormat, literalize
-   from literalizer.languages import Python
+   from literalizer.languages.python import Python
 
    result = literalize(
        source='{"x": 1}',
@@ -53,7 +53,7 @@ Comments in the source are preserved using the comment syntax for the target lan
    """Layering format options on top of the minimal call."""
 
    from literalizer import InputFormat, literalize
-   from literalizer.languages import Go
+   from literalizer.languages.go import Go
 
    yaml_config = """\
    # Server configuration

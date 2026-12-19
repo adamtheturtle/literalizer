@@ -63,7 +63,7 @@ import shutil
 import click
 from pydantic import JsonValue
 
-from literalizer.languages import Mojo
+from literalizer.languages.mojo import Mojo
 from scripts import roundtrip_common
 
 _VAR_NAME = "my_data"

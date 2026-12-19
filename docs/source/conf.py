@@ -6,7 +6,7 @@ from pathlib import Path
 from packaging.specifiers import Specifier, SpecifierSet
 from sphinx_pyproject import SphinxConfig
 
-from literalizer.languages import ALL_LANGUAGES
+from literalizer.languages import all_languages
 
 _pyproject_file = Path(__file__).parent.parent.parent / "pyproject.toml"
 _config_overrides: dict[str, object] = {"version": None}
@@ -56,9 +56,14 @@ _strategies_by_language = {
         for member in language.HeterogeneousStrategies
         if member.name != "ERROR"
     ]
-    for language in ALL_LANGUAGES
+    for language in all_languages()
 }
 jinja_contexts = {
+    "language_classes": {
+        "paths": sorted(
+            f"{cls.__module__}.{cls.__name__}" for cls in all_languages()
+        ),
+    },
     "heterogeneous_strategies": {
         "languages": [
             {

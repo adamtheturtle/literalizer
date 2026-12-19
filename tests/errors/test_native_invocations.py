@@ -8,7 +8,9 @@ import pytest
 from pydantic import TypeAdapter
 
 import literalizer
-from literalizer.languages import ALL_LANGUAGES, Java, ObjectiveC
+from literalizer.languages import all_languages
+from literalizer.languages.java import Java
+from literalizer.languages.objective_c import ObjectiveC
 from scripts.roundtrip_common import json_object_from_text
 
 _MANIFEST: Mapping[str, object] = tomllib.loads(
@@ -104,7 +106,7 @@ def test_native_binding_rejects_foreign_modifiers() -> None:
 
 
 _UNSUPPORTED = sorted(
-    (cls for cls in ALL_LANGUAGES if not cls.supports_native_invocations),
+    (cls for cls in all_languages() if not cls.supports_native_invocations),
     key=lambda cls, /: cls.__name__,
 )
 

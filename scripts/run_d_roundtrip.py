@@ -26,7 +26,7 @@ import shutil
 
 import click
 
-from literalizer.languages import D
+from literalizer.languages.d import D
 from scripts import roundtrip_common
 
 _VAR_NAME = "my_data"

@@ -19,7 +19,7 @@ from pydantic import BaseModel, TypeAdapter
 from ruamel.yaml import YAML
 
 from literalizer import InputFormat, literalize, literalize_call
-from literalizer.languages import Python
+from literalizer.languages.python import Python
 from tests.integration.case_manifests import case_input
 from tests.integration.language_specs import make_golden_path, make_spec
 from tests.yaml_support import as_yaml_parser

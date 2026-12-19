@@ -33,23 +33,21 @@ from pytest_codspeed import BenchmarkFixture
 
 from literalizer import InputFormat, Language, literalize, literalize_call
 from literalizer._preamble import compute_preamble
-from literalizer.languages import (
-    C,
-    Cpp,
-    Crystal,
-    Elm,
-    Erlang,
-    Gleam,
-    Haskell,
-    Kotlin,
-    OCaml,
-    Odin,
-    PureScript,
-    Python,
-    Rust,
-    Scala,
-    Zig,
-)
+from literalizer.languages.c import C
+from literalizer.languages.cpp import Cpp
+from literalizer.languages.crystal import Crystal
+from literalizer.languages.elm import Elm
+from literalizer.languages.erlang import Erlang
+from literalizer.languages.gleam import Gleam
+from literalizer.languages.haskell import Haskell
+from literalizer.languages.kotlin import Kotlin
+from literalizer.languages.ocaml import OCaml
+from literalizer.languages.odin import Odin
+from literalizer.languages.purescript import PureScript
+from literalizer.languages.python import Python
+from literalizer.languages.rust import Rust
+from literalizer.languages.scala import Scala
+from literalizer.languages.zig import Zig
 from tests.integration.parsed_values import ParsedValue, Scalar
 
 PYTHON: Language = Python(

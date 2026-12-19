@@ -24,7 +24,7 @@ import shutil
 
 import click
 
-from literalizer.languages import ObjectiveC
+from literalizer.languages.objective_c import ObjectiveC
 from scripts import roundtrip_common
 
 _VAR_NAME = "myData"

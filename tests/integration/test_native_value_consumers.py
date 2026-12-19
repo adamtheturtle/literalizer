@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from literalizer.languages import Python
+from literalizer.languages.python import Python
 
 from .language_specs import make_golden_path
 

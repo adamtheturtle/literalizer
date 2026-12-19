@@ -9,7 +9,13 @@ You import the class, optionally configure it, and pass an instance to :func:`~l
 Selecting a language
 --------------------
 
-Each language class is defined in :mod:`literalizer.languages` and is listed in :data:`~literalizer.languages.ALL_LANGUAGES`.
+Import a known language directly from its module, for example ``from literalizer.languages.python import Python``.
+For runtime selection, :class:`~literalizer.languages.BuiltinLanguage` enumerates the available backends without importing their implementations.
+For example, ``BuiltinLanguage.PYTHON.load()`` returns the ``Python`` class.
+Convert external IDs at the input boundary with ``BuiltinLanguage[language_id.upper()]``.
+An unknown ID raises ``KeyError``.
+Call :func:`~literalizer.languages.all_languages` only when you need every class.
+
 Create an instance with its defaults, or override individual format options:
 
 .. code-block:: python
@@ -17,7 +23,7 @@ Create an instance with its defaults, or override individual format options:
    """Select and configure a language."""
 
    from literalizer import InputFormat, literalize
-   from literalizer.languages import Python
+   from literalizer.languages.python import Python
 
    # Use all defaults
    result = literalize(
@@ -49,7 +55,7 @@ This option also applies to nested dictionaries, but preserves ``null`` values i
    """Omit null dictionary entries when rendering Go."""
 
    from literalizer import InputFormat, literalize
-   from literalizer.languages import Go
+   from literalizer.languages.go import Go
 
    result = literalize(
        source='{"keep": 1, "omit": null}',
@@ -112,7 +118,7 @@ Choose ``LITERAL`` for direct brackets when embedding or reviewing generated cod
 
    """Keep direct Elm list literals."""
 
-   from literalizer.languages import Elm
+   from literalizer.languages.elm import Elm
 
    language = Elm(
        list_rendering_policy=Elm.list_rendering_policies.LITERAL,
@@ -136,7 +142,7 @@ Choose ``LITERAL`` to keep direct array syntax when embedding or reviewing gener
 
    """Keep direct Swift array literals."""
 
-   from literalizer.languages import Swift
+   from literalizer.languages.swift import Swift
 
    language = Swift(
        array_inference_policy=Swift.array_inference_policies.LITERAL,
@@ -159,7 +165,7 @@ It keeps physical line breaks in the generated source when the native syntax can
    """Render line breaks with native Python triple quotes."""
 
    from literalizer import InputFormat, NewVariable, literalize
-   from literalizer.languages import Python
+   from literalizer.languages.python import Python
 
    result = literalize(
        source='"first line\\n  second line"',
@@ -275,7 +281,7 @@ Select eager runtime evaluation independently of the target Python syntax:
 
    """Generate Python with eagerly evaluated annotations."""
 
-   from literalizer.languages import Python
+   from literalizer.languages.python import Python
 
    _ = Python(
        annotation_evaluation=Python.annotation_evaluations.EAGER,
@@ -322,7 +328,7 @@ Rust is the worked example:
    """Render Rust data as serde_json::Value."""
 
    from literalizer import InputFormat, NewVariable, literalize
-   from literalizer.languages import Rust
+   from literalizer.languages.rust import Rust
 
    result = literalize(
        source='{"id": 1, "tags": ["red", 2]}',
@@ -428,7 +434,7 @@ The structural factories above are the default because the compiler validates th
    """Render C++ JSON data as an inline parsed document."""
 
    from literalizer import InputFormat, NewVariable, literalize
-   from literalizer.languages import Cpp
+   from literalizer.languages.cpp import Cpp
 
    result = literalize(
        source='[{"id": "alpha", "size": 1}, {"id": "beta", "size": 2}]',
@@ -472,7 +478,7 @@ D's polarity is reversed from the others: its default already renders every valu
    """Render D data through narrow native collections."""
 
    from literalizer import InputFormat, NewVariable, literalize
-   from literalizer.languages import D
+   from literalizer.languages.d import D
 
    result = literalize(
        source='{"a": 1, "b": 2}',
@@ -503,7 +509,7 @@ Empty sequences are unambiguous and are still accepted.
 
    from literalizer import InputFormat, NewVariable, literalize
    from literalizer.exceptions import UnrepresentableEmptyDictError
-   from literalizer.languages import Lua
+   from literalizer.languages.lua import Lua
 
    # Strip or replace the empty mapping before retrying on a real input.
    with contextlib.suppress(UnrepresentableEmptyDictError):
@@ -665,6 +671,15 @@ Built-in languages
 .. automodule:: literalizer.languages
    :members:
    :undoc-members:
+
+.. jinja:: language_classes
+
+   {% for path in paths %}
+   .. autoclass:: {{ path }}
+      :members:
+      :undoc-members:
+
+   {% endfor %}
 
 Objective-C dictionary spacing
 ------------------------------

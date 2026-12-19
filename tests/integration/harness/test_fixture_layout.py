@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from literalizer.languages import Go
+from literalizer.languages.go import Go
 from scripts.fixture_staging import stage_fixture_modules
 from scripts.run_dart_fixtures import dart_fixture_bindings
 from tests.integration.fixture_names import fixture_module_name

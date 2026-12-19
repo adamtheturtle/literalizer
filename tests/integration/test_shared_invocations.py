@@ -24,12 +24,12 @@ from literalizer.exceptions import (
     LiteralizerError,
     UnsupportedCallShapeError,
 )
-from literalizer.languages import ALL_LANGUAGES
+from literalizer.languages import all_languages
 
 from .golden_outcomes import Rejection
 
 _LANGUAGES: list[LanguageCls] = sorted(
-    ALL_LANGUAGES, key=lambda cls, /: cls.__name__
+    all_languages(), key=lambda cls, /: cls.__name__
 )
 
 

@@ -48,7 +48,7 @@ from literalizer import (
     NewVariable,
     literalize,
 )
-from literalizer.languages import Perl
+from literalizer.languages.perl import Perl
 from scripts import roundtrip_common
 
 _VAR_NAME = "myData"

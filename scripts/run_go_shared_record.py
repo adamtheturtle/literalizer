@@ -19,7 +19,7 @@ from pathlib import Path
 import click
 
 from literalizer import InputFormat, LiteralizeResult, literalize_call
-from literalizer.languages import Go
+from literalizer.languages.go import Go
 from scripts import roundtrip_common, shared_record_common
 
 _LABEL = "Go shared-record"

@@ -25,7 +25,7 @@ import shutil
 
 import click
 
-from literalizer.languages import Erlang
+from literalizer.languages.erlang import Erlang
 from scripts import roundtrip_common
 
 _VAR_NAME = "myData"

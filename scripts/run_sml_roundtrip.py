@@ -53,7 +53,7 @@ from types import MappingProxyType
 
 import click
 
-from literalizer.languages import Sml
+from literalizer.languages.sml import Sml
 from scripts import roundtrip_common
 
 _VAR_NAME = "myData"

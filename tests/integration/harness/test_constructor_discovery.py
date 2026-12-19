@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from literalizer import NewVariable
-from literalizer.languages import Elm
+from literalizer.languages.elm import Elm
 from tests.integration import constructor_cases
 from tests.integration.case_manifests import (
     CaseManifestError,

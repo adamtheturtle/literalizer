@@ -9,7 +9,7 @@ from literalizer import (
     literalize_call,
 )
 from literalizer.exceptions import VariableNameNotSupportedError
-from literalizer.languages import Jsonnet
+from literalizer.languages.jsonnet import Jsonnet
 from tests.integration.call_collection import (
     CASES_DIR,
     default_call_case_specs,

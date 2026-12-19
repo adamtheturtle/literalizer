@@ -2094,12 +2094,10 @@ class Language(typing.Protocol):
     """Protocol describing how a language formats scalar literals and
     sequences.
 
-    Predefined instances for common languages are available as module-level
-    constants in :mod:`literalizer.languages` (e.g.
-    :data:`~literalizer.languages.PYTHON`,
-    :data:`~literalizer.languages.JAVASCRIPT`). To support additional
-    languages or override defaults, write a class that provides all the
-    required attributes.
+    Import built-in classes such as
+    :class:`~literalizer.languages.python.Python` from their modules.
+    To support additional languages or override defaults, write a
+    class that provides all the required attributes.
     """
 
     # The standard library DataclassInstance protocol uses Field[Any], and this

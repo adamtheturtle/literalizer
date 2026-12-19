@@ -40,7 +40,7 @@ import shutil
 
 import click
 
-from literalizer.languages import Nix
+from literalizer.languages.nix import Nix
 from scripts import roundtrip_common
 
 _VAR_NAME = "myData"

@@ -31,7 +31,7 @@ import shutil
 import click
 from pydantic import JsonValue
 
-from literalizer.languages import Tcl
+from literalizer.languages.tcl import Tcl
 from scripts import roundtrip_common
 
 _VAR_NAME = "myData"

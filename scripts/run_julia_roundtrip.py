@@ -24,7 +24,7 @@ import shutil
 
 import click
 
-from literalizer.languages import Julia
+from literalizer.languages.julia import Julia
 from scripts import roundtrip_common
 
 _VAR_NAME = "my_data"

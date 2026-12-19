@@ -28,7 +28,7 @@ import shutil
 import click
 
 from literalizer import InputFormat, NewVariable, literalize
-from literalizer.languages import Jsonnet
+from literalizer.languages.jsonnet import Jsonnet
 from scripts import roundtrip_common
 
 _LABEL = "Jsonnet"

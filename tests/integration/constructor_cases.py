@@ -10,7 +10,7 @@ from unopt import unwrap
 
 from literalizer import Language, NewVariable
 from literalizer.exceptions import IncompatibleFormatsError
-from literalizer.languages import CSharp
+from literalizer.languages.csharp import CSharp
 
 from .case_manifests import (
     CaseManifest,

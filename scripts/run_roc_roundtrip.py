@@ -17,7 +17,7 @@ from pathlib import Path
 import click
 
 from literalizer import InputFormat, NewVariable, literalize
-from literalizer.languages import Roc
+from literalizer.languages.roc import Roc
 from scripts import roundtrip_common
 from scripts.bounded_command import bounded_command
 

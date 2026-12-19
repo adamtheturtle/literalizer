@@ -14,12 +14,12 @@ from literalizer.exceptions import (
     CallsNotSupportedByLanguageError,
     CallsNotSupportedByToolError,
 )
-from literalizer.languages import ALL_LANGUAGES
+from literalizer.languages import all_languages
 
 _UNSUPPORTED: list[LanguageCls] = sorted(
     (
         cls
-        for cls in ALL_LANGUAGES
+        for cls in all_languages()
         if isinstance(cls().call_style_config, CallSupport)
     ),
     key=lambda cls, /: cls.__name__,

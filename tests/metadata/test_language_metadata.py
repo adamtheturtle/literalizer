@@ -16,7 +16,7 @@ from literalizer._language import (
     require_record_shape_names,
 )
 from literalizer.exceptions import UnsupportedOptionError
-from literalizer.languages import Python
+from literalizer.languages.python import Python
 
 
 def _language_class_name(language_cls: LanguageCls, /) -> str:
@@ -25,7 +25,7 @@ def _language_class_name(language_cls: LanguageCls, /) -> str:
 
 
 _SORTED_LANGUAGES: list[LanguageCls] = sorted(
-    literalizer.languages.ALL_LANGUAGES,
+    literalizer.languages.all_languages(),
     key=_language_class_name,
 )
 

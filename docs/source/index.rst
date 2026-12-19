@@ -29,7 +29,7 @@ Pass your data, its format, and a target language:
    """Minimal example of using literalizer."""
 
    from literalizer import InputFormat, literalize
-   from literalizer.languages import Python
+   from literalizer.languages.python import Python
 
    result = literalize(  # returns LiteralizeResult with .code and .preamble
        source='{"x": 1}',
@@ -54,7 +54,7 @@ Comments in the source are preserved using the comment syntax for the target lan
    """Layering format options on top of the minimal call."""
 
    from literalizer import InputFormat, literalize
-   from literalizer.languages import Go
+   from literalizer.languages.go import Go
 
    yaml_config = """\
    # Server configuration
@@ -82,7 +82,7 @@ TOML is read the same way, and its comments are preserved too:
    """Reading TOML, with comments preserved."""
 
    from literalizer import InputFormat, literalize
-   from literalizer.languages import Python
+   from literalizer.languages.python import Python
 
    toml_config = """\
    # Server configuration
@@ -109,7 +109,7 @@ The relaxed JSON5 syntax, such as comments, single-quoted strings, trailing comm
    """Reading JSON5's relaxed syntax."""
 
    from literalizer import InputFormat, literalize
-   from literalizer.languages import Python
+   from literalizer.languages.python import Python
 
    json5_config = """\
    {
@@ -184,7 +184,7 @@ The same source, rendered for Go in each form:
        NewVariable,
        literalize,
    )
-   from literalizer.languages import Go
+   from literalizer.languages.go import Go
 
    source = '{"host": "localhost", "port": 8080}'
 

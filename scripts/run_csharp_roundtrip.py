@@ -32,7 +32,7 @@ from pathlib import Path
 import click
 
 from literalizer import InputFormat, ValueInput, literalize_call
-from literalizer.languages import CSharp
+from literalizer.languages.csharp import CSharp
 from scripts import roundtrip_common
 
 _VAR_NAME = "myData"

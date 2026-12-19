@@ -9,7 +9,9 @@ from pytest_regressions.file_regression import FileRegressionFixture
 
 from literalizer import InputFormat, LanguageCls, literalize_call
 from literalizer.exceptions import InvalidCallTargetError
-from literalizer.languages import ALL_LANGUAGES, Python, V
+from literalizer.languages import all_languages
+from literalizer.languages.python import Python
+from literalizer.languages.v import V
 from tests.integration.call_cases import (
     run_call_golden_case,
 )
@@ -80,7 +82,7 @@ def _declares_immutable_call_binding(lang_cls: LanguageCls, /) -> bool:
 
 _IMMUTABLE_CALL_LANGUAGES = [
     cls
-    for cls in sorted(ALL_LANGUAGES, key=lambda cls, /: cls.__name__)
+    for cls in sorted(all_languages(), key=lambda cls, /: cls.__name__)
     if _declares_immutable_call_binding(cls)
 ]
 

@@ -5,7 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from literalizer.languages import Dart, Jsonc, Python
+from literalizer.languages.dart import Dart
+from literalizer.languages.jsonc import Jsonc
+from literalizer.languages.python import Python
 from tests.integration import case_discovery
 from tests.integration.golden_outcomes import SUCCESS, Exclusion
 

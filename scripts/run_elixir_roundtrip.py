@@ -22,7 +22,7 @@ from pathlib import Path
 
 import click
 
-from literalizer.languages import Elixir
+from literalizer.languages.elixir import Elixir
 from scripts import roundtrip_common
 
 _VAR_NAME = "my_data"

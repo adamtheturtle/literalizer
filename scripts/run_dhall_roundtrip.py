@@ -52,7 +52,7 @@ from types import MappingProxyType
 
 import click
 
-from literalizer.languages import Dhall
+from literalizer.languages.dhall import Dhall
 from scripts import roundtrip_common
 
 _VAR_NAME = "myData"

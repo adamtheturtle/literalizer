@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 import literalizer
-from literalizer.languages import ALL_LANGUAGES
+from literalizer.languages import all_languages
 from tests.integration.case_manifests import load_case_manifest
 from tests.integration.manifest_selection import CapabilitySelection
 from tests.language_gates import CapabilityFlagGate
@@ -16,7 +16,9 @@ def _selected(
 ) -> set[literalizer.LanguageCls]:
     """Collect participation without depending on backend identities."""
     return {
-        cls for cls in ALL_LANGUAGES if selection.admits_language(lang_cls=cls)
+        cls
+        for cls in all_languages()
+        if selection.admits_language(lang_cls=cls)
     }
 
 

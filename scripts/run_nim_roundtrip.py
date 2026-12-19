@@ -28,7 +28,7 @@ import shutil
 
 import click
 
-from literalizer.languages import Nim
+from literalizer.languages.nim import Nim
 from scripts import roundtrip_common
 from scripts.nim_warning_flags import NIM_WARNING_FLAGS
 

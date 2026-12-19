@@ -22,7 +22,7 @@ import shutil
 
 import click
 
-from literalizer.languages import Clojure
+from literalizer.languages.clojure import Clojure
 from scripts import roundtrip_common
 
 _VAR_NAME = "my-data"

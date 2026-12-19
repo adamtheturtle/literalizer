@@ -8,7 +8,7 @@ and hand it to :func:`roundtrip_common.verify`.
 
 Unlike the executable-language round-trips, there is no language runtime
 to invoke: the analogous "back to JSON" step is a Norg parser recovering
-the embedded code block.  The :class:`literalizer.languages.Norg`
+the embedded code block.  The :class:`literalizer.languages.norg.Norg`
 backend stores the literal as a JSON code block, so once the grammar
 hands back the verbatim text the stdlib ``json`` parser re-emits the
 parsed value directly -- no hand-rolled serializer is needed.
@@ -32,7 +32,7 @@ import click
 from tree_sitter import Language, Parser
 
 from literalizer import InputFormat, NewVariable, literalize
-from literalizer.languages import Norg
+from literalizer.languages.norg import Norg
 from scripts import roundtrip_common
 
 _VAR_NAME = "my_data"

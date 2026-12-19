@@ -61,7 +61,7 @@ import textwrap
 import click
 
 import literalizer
-from literalizer.languages import Cobol
+from literalizer.languages.cobol import Cobol
 from scripts import roundtrip_common
 
 _VAR_NAME = "my_data"

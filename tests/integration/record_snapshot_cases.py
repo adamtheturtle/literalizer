@@ -7,7 +7,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, TypeAdapter
 
-from literalizer.languages import Rust
+from literalizer.languages.rust import Rust
 
 from .golden_artifacts import GoldenArtifact
 from .golden_renderings import GoldenRendering

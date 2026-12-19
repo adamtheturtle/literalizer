@@ -26,7 +26,7 @@ import shutil
 
 import click
 
-from literalizer.languages import VisualBasic
+from literalizer.languages.vb import VisualBasic
 from scripts import roundtrip_common
 
 _VAR_NAME = "myData"

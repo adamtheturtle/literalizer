@@ -30,7 +30,7 @@ from pathlib import Path
 
 import click
 
-from literalizer.languages import Gleam
+from literalizer.languages.gleam import Gleam
 from scripts import roundtrip_common
 
 _VAR_NAME = "my_data"

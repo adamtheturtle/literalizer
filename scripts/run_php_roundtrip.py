@@ -33,7 +33,7 @@ import click
 from pydantic import JsonValue
 
 from literalizer import InputFormat, literalize_call
-from literalizer.languages import Php
+from literalizer.languages.php import Php
 from scripts import roundtrip_common
 
 _VAR_NAME = "myData"

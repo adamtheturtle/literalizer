@@ -8,7 +8,7 @@ from typing import Protocol, runtime_checkable
 import pytest
 
 from literalizer import Language
-from literalizer.languages import ALL_LANGUAGES
+from literalizer.languages import all_languages
 from tests.integration.case_manifests import case_input
 from tests.integration.golden_renderings import GoldenRendering
 from tests.integration.golden_scenarios import GOLDEN_SCENARIOS
@@ -33,7 +33,7 @@ def _snapshot_renderings() -> list[GoldenRendering]:
     option.
     """
     languages = {
-        cls for cls in ALL_LANGUAGES if cls.supports_record_shape_names
+        cls for cls in all_languages() if cls.supports_record_shape_names
     }
     family = next(
         family

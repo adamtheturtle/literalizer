@@ -39,7 +39,7 @@ import shutil
 import click
 from pydantic import JsonValue
 
-from literalizer.languages import CommonLisp
+from literalizer.languages.common_lisp import CommonLisp
 from scripts import roundtrip_common
 
 _VAR_NAME = "my-data"

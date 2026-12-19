@@ -33,7 +33,7 @@ from literalizer import (
     literalize_call,
     literalize_call_with_declarations,
 )
-from literalizer.languages import Kotlin
+from literalizer.languages.kotlin import Kotlin
 from scripts import roundtrip_common
 
 _VAR_NAME = "myData"

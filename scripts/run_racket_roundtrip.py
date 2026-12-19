@@ -28,7 +28,7 @@ import shutil
 
 import click
 
-from literalizer.languages import Racket
+from literalizer.languages.racket import Racket
 from scripts import roundtrip_common
 
 _VAR_NAME = "my-data"

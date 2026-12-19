@@ -26,7 +26,7 @@ Rendering a heterogeneous list for :class:`~literalizer.Rust` with the ``TAGGED_
    """The Rust TAGGED_ENUM literal needs its preamble to compile."""
 
    from literalizer import InputFormat, literalize
-   from literalizer.languages import Rust
+   from literalizer.languages.rust import Rust
 
    result = literalize(
        source='[1, "two", 3.0]',
@@ -53,7 +53,7 @@ To turn this into source that compiles by hand, join :attr:`~literalizer.Literal
    """Assemble preamble + code into a fragment that compiles by hand."""
 
    from literalizer import InputFormat, literalize
-   from literalizer.languages import Rust
+   from literalizer.languages.rust import Rust
 
    result = literalize(
        source='[1, "two", 3.0]',
@@ -80,7 +80,7 @@ Ada additionally imports the companion ``A_Stub`` package; copy ``scripts/a_stub
    """wrap_in_file=True assembles the preamble and literal into a file."""
 
    from literalizer import InputFormat, NewVariable, literalize
-   from literalizer.languages import Rust
+   from literalizer.languages.rust import Rust
 
    result = literalize(
        source='[1, "two", 3.0]',
@@ -125,7 +125,7 @@ Use :attr:`~literalizer.LiteralizeResult.bare_code` when you want the literal on
    """code folds in the body_preamble; bare_code omits it."""
 
    from literalizer import InputFormat, literalize
-   from literalizer.languages import FSharp
+   from literalizer.languages.fsharp import FSharp
 
    result = literalize(
        source='[1, "two", 3.0]',

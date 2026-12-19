@@ -5,7 +5,7 @@ import textwrap
 from pathlib import Path
 
 from literalizer import InputFormat, literalize_call
-from literalizer.languages import PureScript
+from literalizer.languages.purescript import PureScript
 
 PRELUDE_PURS: str = textwrap.dedent(
     text="""\

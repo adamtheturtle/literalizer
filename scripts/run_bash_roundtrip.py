@@ -41,7 +41,7 @@ from literalizer import (
     NewVariable,
     literalize,
 )
-from literalizer.languages import Bash
+from literalizer.languages.bash import Bash
 from scripts import roundtrip_common
 
 _VAR_NAME = "myData"

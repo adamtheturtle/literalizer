@@ -7,7 +7,8 @@ import pytest
 
 from literalizer import CollectionLayout, CommentConfig, LanguageCls
 from literalizer._enums import enum_payload
-from literalizer.languages import ALL_LANGUAGES, Java
+from literalizer.languages import all_languages
+from literalizer.languages.java import Java
 from tests.enum_members import enum_member_by_name, find_enum_member
 from tests.integration.axis_builders import (
     AxisError,
@@ -50,7 +51,7 @@ def test_format_options_cover_versions_without_overriding_pins() -> None:
         for variant in ordinary
     } == {
         (lang_cls, member, version)
-        for lang_cls in ALL_LANGUAGES
+        for lang_cls in all_languages()
         for member in lang_cls.BytesFormats
         if member is not bytes_option.get_default(make_spec(lang_cls=lang_cls))
         for version in lang_cls.VersionFormats
@@ -61,7 +62,7 @@ def test_format_options_cover_versions_without_overriding_pins() -> None:
     ) == Counter(
         {
             (lang_cls, version): 1
-            for lang_cls in ALL_LANGUAGES
+            for lang_cls in all_languages()
             for version in lang_cls.VersionFormats
             if version is not make_spec(lang_cls=lang_cls).language_version
         }
@@ -107,7 +108,7 @@ def test_axis_can_cover_only_default_version() -> None:
     ) == Counter(
         {
             (lang_cls, make_spec(lang_cls=lang_cls).language_version): 1
-            for lang_cls in ALL_LANGUAGES
+            for lang_cls in all_languages()
         }
     )
 
@@ -128,7 +129,7 @@ def test_optional_metadata_version_pins_only_languages_declaring_it() -> None:
     )
     variants = build()
     expected: dict[tuple[LanguageCls, enum.Enum], int] = {}
-    for lang_cls in ALL_LANGUAGES:
+    for lang_cls in all_languages():
         pin = language_metadata(
             language_id=lang_cls.language_id
         ).variants.heterogeneous_value_variant_name_language_version
@@ -184,7 +185,7 @@ def test_json_type_axis_covers_every_capable_language() -> None:
     """
     supported = {
         lang_cls
-        for lang_cls in ALL_LANGUAGES
+        for lang_cls in all_languages()
         if isinstance(make_spec(lang_cls=lang_cls), HasJsonType)
     }
     covered = {
@@ -201,7 +202,7 @@ def test_json_type_name_suffixes_rename_a_member() -> None:
     member name it stands in for, so neither a dead override nor a
     silent duplicate of the member name survives.
     """
-    for lang_cls in ALL_LANGUAGES:
+    for lang_cls in all_languages():
         suffix = lang_cls.json_type_variant_name_suffix
         if suffix is None:
             continue
@@ -246,7 +247,7 @@ def test_behavior_flag_gate_selects_the_widening_languages() -> None:
     is what enrolls it rather than a list naming it.
     """
     widening = set[str]()
-    for lang_cls in ALL_LANGUAGES:
+    for lang_cls in all_languages():
         strategy = find_enum_member(
             enum_cls=make_spec(lang_cls=lang_cls).heterogeneous_strategies,
             name="RECORD",
@@ -295,7 +296,7 @@ def test_member_flags_select_terminated_comment_formats() -> None:
     """
     expected = set[tuple[str, str]]()
     defaults = set[tuple[str, str]]()
-    for lang_cls in ALL_LANGUAGES:
+    for lang_cls in all_languages():
         spec = make_spec(lang_cls=lang_cls)
         for member in spec.comment_formats:
             if (
