@@ -1,11 +1,16 @@
 """Built-in language specifications for common programming languages."""
 
+from functools import cache
 from importlib import import_module
 from typing import TYPE_CHECKING
 
 from beartype import beartype
 
-from literalizer._language import LanguageCls
+from literalizer._language import (
+    LanguageCls,
+    register_language_provider,
+    require_language_class,
+)
 
 if TYPE_CHECKING:
     from .ada import Ada
@@ -158,8 +163,19 @@ def _language(name: str, /) -> LanguageCls:
     """Load an exported language class from its implementation module."""
     module_name = _MODULE_NAMES.get(name, name.lower())
     module = import_module(name=f"{__name__}.{module_name}")
-    language: LanguageCls = getattr(module, name)
-    return language
+    language: object = getattr(module, name)
+    return require_language_class(language)
+
+
+@cache
+def _all_languages() -> frozenset[LanguageCls]:
+    """Load every built-in class for registry and option discovery."""
+    return frozenset(
+        _language(key) for key in __all__ if key != "ALL_LANGUAGES"
+    )
+
+
+register_language_provider(_all_languages)
 
 
 def __getattr__(name: str, /) -> LanguageCls | frozenset[LanguageCls]:
@@ -170,10 +186,7 @@ def __getattr__(name: str, /) -> LanguageCls | frozenset[LanguageCls]:
         message = f"module {__name__!r} has no attribute {name!r}"
         raise AttributeError(message)
     value: LanguageCls | frozenset[LanguageCls]
-    if name == "ALL_LANGUAGES":
-        value = frozenset(_language(key) for key in __all__ if key != name)
-    else:
-        value = _language(name)
+    value = _all_languages() if name == "ALL_LANGUAGES" else _language(name)
     globals()[name] = value
     return value
 
