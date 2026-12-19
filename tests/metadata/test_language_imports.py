@@ -35,7 +35,7 @@ def test_registry_exports() -> None:
     names = dir(literalizer.languages)
     for cls in literalizer.languages.ALL_LANGUAGES:
         assert cls.__name__ in names
-        assert getattr(literalizer.languages, cls.__name__) is cls
+        assert literalizer.languages.__getattr__(cls.__name__) is cls
     name = "unknown_backend"
     with pytest.raises(expected_exception=AttributeError, match=name):
-        _: object = getattr(literalizer.languages, name)
+        _ = literalizer.languages.__getattr__(name)

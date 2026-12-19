@@ -163,7 +163,7 @@ def _language(name: str, /) -> LanguageCls:
     """Load an exported language class from its implementation module."""
     module_name = _MODULE_NAMES.get(name, name.lower())
     module = import_module(name=f"{__name__}.{module_name}")
-    language: object = getattr(module, name)
+    language: object = vars(module)[name]
     return require_language_class(language)
 
 
