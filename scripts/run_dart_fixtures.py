@@ -11,7 +11,7 @@ import click
 from beartype import beartype
 
 from literalizer import VariableForm
-from literalizer.languages import Dart
+from literalizer.languages.dart import Dart
 from tests.integration.call_variant_cases import call_golden_cases
 from tests.integration.case_manifests import BoundRefContext, RefCaseSpec
 from tests.integration.constructor_cases import (

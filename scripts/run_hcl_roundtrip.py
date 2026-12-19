@@ -39,7 +39,7 @@ from pathlib import Path
 
 import click
 
-from literalizer.languages import Hcl
+from literalizer.languages.hcl import Hcl
 from scripts import roundtrip_common
 
 _VAR_NAME = "myData"

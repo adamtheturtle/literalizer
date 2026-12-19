@@ -29,7 +29,7 @@ from pathlib import Path
 
 import click
 
-from literalizer.languages import Fortran
+from literalizer.languages.fortran import Fortran
 from scripts import roundtrip_common
 
 _SCRIPT_DIR = Path(__file__).resolve().parent

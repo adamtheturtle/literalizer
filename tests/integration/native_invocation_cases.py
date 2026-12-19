@@ -5,7 +5,7 @@ import enum
 from pathlib import Path
 
 import literalizer
-from literalizer.languages import ALL_LANGUAGES
+from literalizer.languages import all_languages
 
 from .case_manifests import (
     CaseManifest,
@@ -59,7 +59,7 @@ def native_invocation_cases(*, cases_dir: Path) -> list[NativeInvocationCase]:
         )
         for manifest in load_case_manifests(cases_dir=cases_dir)
         if manifest.native_invocation is not None
-        for language in ALL_LANGUAGES
+        for language in all_languages()
         if language.supports_native_invocations
         and manifest.selection.admits_language(lang_cls=language)
         for version in language.VersionFormats

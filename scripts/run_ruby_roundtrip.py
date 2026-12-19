@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING
 import click
 
 from literalizer import CollectionLayout, InputFormat, NewVariable, literalize
-from literalizer.languages import Ruby
+from literalizer.languages.ruby import Ruby
 from scripts import roundtrip_common
 
 if TYPE_CHECKING:

@@ -24,7 +24,7 @@ import shutil
 
 import click
 
-from literalizer.languages import Rust
+from literalizer.languages.rust import Rust
 from scripts import roundtrip_common
 
 _VAR_NAME = "my_data"

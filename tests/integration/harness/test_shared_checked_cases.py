@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from literalizer.languages import ALL_LANGUAGES
+from literalizer.languages import all_languages
 from tests.integration.case_manifests import CaseManifestError
 from tests.integration.shared_checked_cases import (
     checked_consumer_for_language,
@@ -22,7 +22,7 @@ def test_checked_receiver_recipes_cover_every_capable_backend() -> None:
             "shared_checked_counter_pairing",
             "shared_checked_counter_result_wrapper",
         )
-        for lang_cls in ALL_LANGUAGES
+        for lang_cls in all_languages()
         if lang_cls.supports_stateful_receiver_result_checks
         for version in lang_cls.VersionFormats
     }

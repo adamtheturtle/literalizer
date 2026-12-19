@@ -61,7 +61,7 @@ import shutil
 import click
 from pydantic import JsonValue
 
-from literalizer.languages import SystemVerilog
+from literalizer.languages.systemverilog import SystemVerilog
 from scripts import roundtrip_common
 
 _VAR_NAME = "my_data"

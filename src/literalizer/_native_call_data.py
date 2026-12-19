@@ -306,7 +306,7 @@ def select_language_recipe(
     default = native_recipe_mapping(recipe["default"])
     overrides = native_recipe_mapping(recipe.get("languages", {}))
     language_id = language.pygments_name
-    known = {spec.pygments_name for spec in languages.ALL_LANGUAGES} | {
+    known = {spec.pygments_name for spec in languages.all_languages()} | {
         language_id
     }
     unknown = set(overrides) - known

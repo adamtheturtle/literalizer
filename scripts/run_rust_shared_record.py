@@ -28,7 +28,7 @@ from literalizer import (
     literalize_call,
     literalize_call_with_declarations,
 )
-from literalizer.languages import Rust
+from literalizer.languages.rust import Rust
 from scripts import roundtrip_common, shared_record_common
 
 _LABEL = "Rust shared-record"

@@ -15,7 +15,7 @@ from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from literalizer import InputFormat, NewVariable, literalize
-from literalizer.languages import Erlang
+from literalizer.languages.erlang import Erlang
 
 _DRIVER = """\
 #!/usr/bin/env escript

@@ -18,7 +18,7 @@ import shutil
 
 import click
 
-from literalizer.languages import Groovy
+from literalizer.languages.groovy import Groovy
 from scripts import roundtrip_common
 
 _VAR_NAME = "myData"

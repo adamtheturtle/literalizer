@@ -39,7 +39,7 @@ from pathlib import Path
 
 import click
 
-from literalizer.languages import Elm
+from literalizer.languages.elm import Elm
 from scripts import roundtrip_common
 from scripts.bounded_command import bounded_command
 from scripts.elm_common import ELM_JSON, NOINDEX_SUFFIX, run_elm_make

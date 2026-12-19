@@ -26,7 +26,7 @@ import click
 import tomli
 
 from literalizer import InputFormat, NewVariable, literalize
-from literalizer.languages import Toml
+from literalizer.languages.toml import Toml
 from scripts import roundtrip_common
 
 _VAR_NAME = "myData"

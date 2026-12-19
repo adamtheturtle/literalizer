@@ -36,7 +36,7 @@ from collections.abc import Iterable
 import click
 from pydantic import JsonValue
 
-from literalizer.languages import Wren
+from literalizer.languages.wren import Wren
 from scripts import roundtrip_common
 
 _VAR_NAME = "myData"

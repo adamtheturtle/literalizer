@@ -9,7 +9,7 @@ import pytest
 from ruamel.yaml import YAML
 
 from literalizer import BothVariableForms, InputFormat
-from literalizer.languages import Python
+from literalizer.languages.python import Python
 from tests.yaml_support import as_yaml_parser
 
 from .case_manifests import case_input

@@ -44,7 +44,7 @@ from pathlib import Path
 import click
 
 from literalizer import CollectionLayout, InputFormat, NewVariable, literalize
-from literalizer.languages import Lua
+from literalizer.languages.lua import Lua
 from scripts import roundtrip_common
 
 _VAR_NAME = "my_data"

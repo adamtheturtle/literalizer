@@ -9,7 +9,7 @@ from beartype import beartype
 from pydantic import BeforeValidator, Field, InstanceOf
 
 import literalizer
-from literalizer.languages import ALL_LANGUAGES
+from literalizer.languages import all_languages
 
 from .call_templates import CallTransform, call_transform_from_template
 
@@ -95,7 +95,7 @@ type IntegerCallEvents = Annotated[
 ]
 type StringFrozenSet = Annotated[frozenset[str], Field(strict=False)]
 _LANGUAGES_BY_NAME = {
-    lang_cls.__name__: lang_cls for lang_cls in ALL_LANGUAGES
+    lang_cls.__name__: lang_cls for lang_cls in all_languages()
 }
 type ManifestLanguage = Annotated[
     literalizer.LanguageCls,

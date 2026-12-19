@@ -10,7 +10,10 @@ from pytest_regressions.file_regression import FileRegressionFixture
 
 from literalizer import IdentifierCase, LanguageCls, SequenceFormatConfig
 from literalizer.exceptions import UnrepresentableInputError
-from literalizer.languages import CSharp, Elm, Rust, Yaml
+from literalizer.languages.csharp import CSharp
+from literalizer.languages.elm import Elm
+from literalizer.languages.rust import Rust
+from literalizer.languages.yaml import Yaml
 from tests.integration import literalize_ref_cases
 from tests.integration.case_manifests import (
     REF_DEFAULT_OWNER,

@@ -23,7 +23,7 @@ import shutil
 
 import click
 
-from literalizer.languages import Dart
+from literalizer.languages.dart import Dart
 from scripts import roundtrip_common
 
 _VAR_NAME = "my_data"

@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from literalizer import InputFormat, Language
-from literalizer.languages import ALL_LANGUAGES
+from literalizer.languages import all_languages
 
 from .case_inputs import CaseInput
 from .case_manifests import (
@@ -42,7 +42,7 @@ def test_concurrent_yaml_golden_files(*, cases_dir: Path) -> None:
         case_dir_names_for_role(cases_dir=cases_dir, role=CONCURRENT_YAML_ROLE)
     )
     languages = {
-        cls for cls in ALL_LANGUAGES if cls().supports_collection_comments
+        cls for cls in all_languages() if cls().supports_collection_comments
     }
     base = next(family for family in GOLDEN_SCENARIOS if family.name == "base")
     renderings = [

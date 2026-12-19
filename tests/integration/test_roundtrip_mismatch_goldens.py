@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from pydantic import BaseModel
 
-from literalizer.languages import Python
+from literalizer.languages.python import Python
 from scripts.roundtrip_common import json_object_from_text, verify
 
 from .language_specs import make_golden_path

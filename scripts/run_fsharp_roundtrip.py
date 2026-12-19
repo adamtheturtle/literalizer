@@ -25,7 +25,7 @@ import shutil
 
 import click
 
-from literalizer.languages import FSharp
+from literalizer.languages.fsharp import FSharp
 from scripts import roundtrip_common
 
 _VAR_NAME = "my_data"

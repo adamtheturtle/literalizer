@@ -12,7 +12,8 @@ from pytest_regressions.file_regression import FileRegressionFixture
 
 import literalizer
 from literalizer._native_call_data import MISSING, invocation_from_data
-from literalizer.languages import ObjectiveC, Python
+from literalizer.languages.objective_c import ObjectiveC
+from literalizer.languages.python import Python
 
 from .native_invocation_cases import (
     NativeInvocationCase,

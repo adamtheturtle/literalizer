@@ -32,7 +32,7 @@ from pydantic import (
 
 import literalizer
 from literalizer import exceptions as literalizer_exceptions
-from literalizer.languages import ALL_LANGUAGES
+from literalizer.languages import all_languages
 from tests.integration.case_manifests import RefTimeInput
 from tests.language_gates import (
     CapabilityFlagGate,
@@ -115,7 +115,7 @@ def _language_class_name(language_cls: literalizer.LanguageCls, /) -> str:
 
 
 LANGUAGE_CLASSES: tuple[literalizer.LanguageCls, ...] = tuple(
-    sorted(ALL_LANGUAGES, key=_language_class_name)
+    sorted(all_languages(), key=_language_class_name)
 )
 
 _EXCEPTION_MEMBERS: Mapping[str, object] = vars(literalizer_exceptions)

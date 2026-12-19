@@ -27,7 +27,7 @@ from typing import TYPE_CHECKING
 import click
 
 from literalizer.exceptions import HeterogeneousSiblingListsError
-from literalizer.languages import Go
+from literalizer.languages.go import Go
 from scripts import roundtrip_common
 
 if TYPE_CHECKING:

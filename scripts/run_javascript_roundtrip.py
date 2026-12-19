@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING
 import click
 
 from literalizer import InputFormat, NewVariable, literalize
-from literalizer.languages import JavaScript
+from literalizer.languages.javascript import JavaScript
 from scripts import roundtrip_common
 
 if TYPE_CHECKING:

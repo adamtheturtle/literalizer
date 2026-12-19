@@ -22,7 +22,7 @@ import shutil
 
 import click
 
-from literalizer.languages import Raku
+from literalizer.languages.raku import Raku
 from scripts import roundtrip_common
 
 _VAR_NAME = "my_data"

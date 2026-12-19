@@ -6,7 +6,8 @@ import pytest
 
 import literalizer
 from literalizer.exceptions import UnrepresentableInputError
-from literalizer.languages import Toml, Yaml
+from literalizer.languages.toml import Toml
+from literalizer.languages.yaml import Yaml
 
 
 @pytest.mark.parametrize(argnames="language", argvalues=[Toml(), Yaml()])

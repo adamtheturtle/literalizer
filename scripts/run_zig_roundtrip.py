@@ -21,7 +21,7 @@ import shutil
 
 import click
 
-from literalizer.languages import Zig
+from literalizer.languages.zig import Zig
 from scripts import roundtrip_common
 
 _VAR_NAME = "myData"

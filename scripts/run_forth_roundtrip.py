@@ -43,7 +43,7 @@ from pathlib import Path
 
 import click
 
-from literalizer.languages import Forth
+from literalizer.languages.forth import Forth
 from scripts import roundtrip_common
 
 _VAR_NAME = "myData"

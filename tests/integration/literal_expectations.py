@@ -37,18 +37,16 @@ from literalizer.exceptions import (
     UnrepresentableNullError,
     UnrepresentableSpecialFloatError,
 )
-from literalizer.languages import (
-    Bash,
-    Erlang,
-    Java,
-    Mojo,
-    OCaml,
-    Scala,
-    SystemVerilog,
-    Tcl,
-    Toml,
-    V,
-)
+from literalizer.languages.bash import Bash
+from literalizer.languages.erlang import Erlang
+from literalizer.languages.java import Java
+from literalizer.languages.mojo import Mojo
+from literalizer.languages.ocaml import OCaml
+from literalizer.languages.scala import Scala
+from literalizer.languages.systemverilog import SystemVerilog
+from literalizer.languages.tcl import Tcl
+from literalizer.languages.toml import Toml
+from literalizer.languages.v import V
 from tests.language_options import HasJsonType
 
 from .case_inputs import CaseInput

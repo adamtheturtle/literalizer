@@ -19,7 +19,9 @@ from literalizer._formatters.format_integers import (
 )
 from literalizer._formatters.type_inference import DictType, ListType
 from literalizer._types import Scalar, Value
-from literalizer.languages import Cpp, Ruby, Zig
+from literalizer.languages.cpp import Cpp
+from literalizer.languages.ruby import Ruby
+from literalizer.languages.zig import Zig
 
 from .language_specs import make_spec, sorted_languages
 from .variant_types import Variant, compact_variant

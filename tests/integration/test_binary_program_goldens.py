@@ -11,7 +11,7 @@ from hypothesis import example, given
 from hypothesis import strategies as st
 
 from literalizer import InputFormat, NewVariable, literalize
-from literalizer.languages import Python
+from literalizer.languages.python import Python
 
 from .case_manifests import load_case_manifest
 from .golden_checks import format_consumer

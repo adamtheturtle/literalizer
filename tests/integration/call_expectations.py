@@ -29,7 +29,7 @@ from literalizer.exceptions import (
     UnsupportedCallShapeError,
     VariableNameNotSupportedError,
 )
-from literalizer.languages import Cobol
+from literalizer.languages.cobol import Cobol
 
 from .call_transforms import transform_stub_targets
 from .case_manifests import (

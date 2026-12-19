@@ -25,7 +25,10 @@ from literalizer.exceptions import (
     NullInCollectionError,
     UnrepresentableInputError,
 )
-from literalizer.languages import Bash, Mojo, Scala, V
+from literalizer.languages.bash import Bash
+from literalizer.languages.mojo import Mojo
+from literalizer.languages.scala import Scala
+from literalizer.languages.v import V
 from tests.integration.call_collection import discover_call_cases
 from tests.integration.call_ref_contracts import authored_call_ref_outcome
 from tests.integration.case_manifests import case_input
@@ -407,7 +410,7 @@ from literalizer.exceptions import (
     NullInCollectionError,
     UnrepresentableInputError,
 )
-from literalizer.languages import Scala
+from literalizer.languages.scala import Scala
 from tests.integration import test_literalize_golden as runner
 from tests.integration.golden_renderings import (
     compact_render,

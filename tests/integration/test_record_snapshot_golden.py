@@ -7,7 +7,7 @@ import pytest
 from pytest_regressions.file_regression import FileRegressionFixture
 
 from literalizer import Language, LiteralizeResult, literalize
-from literalizer.languages import Rust
+from literalizer.languages.rust import Rust
 
 from .case_manifests import case_input
 from .golden_checks import check_golden

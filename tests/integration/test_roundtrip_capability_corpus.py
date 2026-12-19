@@ -17,7 +17,8 @@ from literalizer import (
     RoundTripCapability,
     literalize,
 )
-from literalizer.languages import Json5, Python
+from literalizer.languages.json5 import Json5
+from literalizer.languages.python import Python
 from scripts.roundtrip_common import (
     input_for_capabilities,
     json_object_from_text,

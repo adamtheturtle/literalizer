@@ -25,7 +25,7 @@ import shutil
 
 import click
 
-from literalizer.languages import Crystal
+from literalizer.languages.crystal import Crystal
 from scripts import roundtrip_common
 
 _VAR_NAME = "my_data"

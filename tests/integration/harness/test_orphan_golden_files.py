@@ -7,7 +7,8 @@ from pathlib import Path
 import pytest
 from beartype import beartype
 
-from literalizer.languages import Cpp, Java
+from literalizer.languages.cpp import Cpp
+from literalizer.languages.java import Java
 from tests.enum_members import enum_member_by_name
 from tests.integration.call_variant_cases import (
     CallVariantCase,

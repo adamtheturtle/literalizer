@@ -11,9 +11,12 @@ from literalizer import (
     describe_callable,
 )
 from literalizer.exceptions import LiteralizerError
-from literalizer.languages import ALL_LANGUAGES, JavaScript, ObjectiveC, Python
+from literalizer.languages import all_languages
+from literalizer.languages.javascript import JavaScript
+from literalizer.languages.objective_c import ObjectiveC
+from literalizer.languages.python import Python
 
-_LANGUAGES = sorted(ALL_LANGUAGES, key=lambda cls, /: cls.__name__)
+_LANGUAGES = sorted(all_languages(), key=lambda cls, /: cls.__name__)
 
 
 @pytest.mark.parametrize(

@@ -7,7 +7,7 @@ re-serialize the parsed value as JSON and hand it to
 
 Like the TOML round-trip, there is no language runtime to invoke:
 the analogous "back to JSON" step is a YAML parser re-emitting the
-parsed value.  The :class:`literalizer.languages.Yaml` backend emits
+parsed value.  The :class:`literalizer.languages.yaml.Yaml` backend emits
 flow mappings / sequences, which ``yaml.safe_load`` parses to native
 Python ``dict``/``list``/``int``/``float``/``bool``/``str`` values.
 
@@ -24,7 +24,7 @@ import click
 import yaml
 
 from literalizer import InputFormat, NewVariable, literalize
-from literalizer.languages import Yaml
+from literalizer.languages.yaml import Yaml
 from scripts import roundtrip_common
 
 _LABEL = "YAML"

@@ -5,7 +5,7 @@ import threading
 import pytest
 
 import literalizer
-from literalizer.languages import Dart
+from literalizer.languages.dart import Dart
 
 
 @pytest.mark.parametrize(

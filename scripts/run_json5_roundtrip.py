@@ -21,7 +21,7 @@ import click
 import json5_document
 
 from literalizer import InputFormat, literalize
-from literalizer.languages import Json5
+from literalizer.languages.json5 import Json5
 from scripts import roundtrip_common
 
 _LABEL = "JSON5"

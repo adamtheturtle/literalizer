@@ -47,7 +47,7 @@ def test_capability_values_partition_all_backends() -> None:
     selected: list[set[literalizer.LanguageCls]] = [
         {
             cls
-            for cls in literalizer.languages.ALL_LANGUAGES
+            for cls in literalizer.languages.all_languages()
             if language_gate_admits(
                 gate=gate, lang_cls=cls, spec=make_spec(lang_cls=cls)
             )
@@ -57,7 +57,7 @@ def test_capability_values_partition_all_backends() -> None:
     assert selected[0] == selected[1]
     assert selected[0].isdisjoint(selected[2])
     assert selected[0] | selected[2] == set(
-        literalizer.languages.ALL_LANGUAGES
+        literalizer.languages.all_languages()
     )
 
 
@@ -294,7 +294,7 @@ def test_gates_select_the_languages_declaring_the_property(
     manifest = load_case_manifest(case_dir=case_dir)
     selected = [
         lang_cls.__name__
-        for lang_cls in literalizer.languages.ALL_LANGUAGES
+        for lang_cls in literalizer.languages.all_languages()
         if manifest.selection.admits_language(lang_cls=lang_cls)
     ]
     assert selected == ["ObjectiveC"]
@@ -310,7 +310,7 @@ def test_an_ungated_case_selects_every_language(*, tmp_path: Path) -> None:
     manifest = load_case_manifest(case_dir=case_dir)
     assert all(
         manifest.selection.admits_language(lang_cls=lang_cls)
-        for lang_cls in literalizer.languages.ALL_LANGUAGES
+        for lang_cls in literalizer.languages.all_languages()
     )
 
 
@@ -434,7 +434,7 @@ def test_invalid_reference_value_source(
     argvalues=sorted(
         {
             member.name
-            for cls in literalizer.languages.ALL_LANGUAGES
+            for cls in literalizer.languages.all_languages()
             for member in cls.Modifiers
         }
     ),
@@ -454,7 +454,7 @@ def test_modifier_gate_selects_supported_declarations(
         input_name="input.yaml",
     )
     manifest = load_case_manifest(case_dir=case_dir)
-    for lang_cls in literalizer.languages.ALL_LANGUAGES:
+    for lang_cls in literalizer.languages.all_languages():
         expected = any(
             member.name == modifier for member in lang_cls.Modifiers
         )
@@ -501,12 +501,12 @@ def test_literal_grammar_gates_compose_with_call_capabilities(
     with_capability = load_case_manifest(case_dir=combined_dir)
     admitted = {
         lang_cls
-        for lang_cls in literalizer.languages.ALL_LANGUAGES
+        for lang_cls in literalizer.languages.all_languages()
         if grammar_only.selection.admits_language(lang_cls=lang_cls)
     }
     combined_admitted = {
         lang_cls
-        for lang_cls in literalizer.languages.ALL_LANGUAGES
+        for lang_cls in literalizer.languages.all_languages()
         if with_capability.selection.admits_language(lang_cls=lang_cls)
     }
     assert len(admitted) > 0
@@ -537,7 +537,7 @@ def test_unsupported_token_grammars_admit_no_producers(
     manifest = load_case_manifest(case_dir=case_dir)
     admitted = [
         lang_cls
-        for lang_cls in literalizer.languages.ALL_LANGUAGES
+        for lang_cls in literalizer.languages.all_languages()
         if manifest.selection.admits_language(lang_cls=lang_cls)
     ]
     assert len(admitted) == 0

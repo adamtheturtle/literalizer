@@ -23,7 +23,7 @@ import shutil
 
 import click
 
-from literalizer.languages import Haxe
+from literalizer.languages.haxe import Haxe
 from scripts import roundtrip_common
 
 _VAR_NAME = "myData"

@@ -8,6 +8,8 @@ import pytest
 
 import literalizer.languages
 from literalizer._language import redefinition_config
+from literalizer.languages.cpp import Cpp
+from literalizer.languages.haskell import Haskell
 from tests.enum_members import enum_member_by_name
 from tests.integration.case_manifests import (
     CaseManifestError,
@@ -92,7 +94,7 @@ def test_group_variant_cases_by_language_groups_by_variant_language() -> None:
     """Grouped cases stay aligned with the key language."""
     groups = group_variant_cases_by_language()
 
-    assert set(groups) == set(literalizer.languages.ALL_LANGUAGES)
+    assert set(groups) == set(literalizer.languages.all_languages())
     for lang_cls, cases in groups.items():
         assert len(cases) > 0
         misgrouped = [
@@ -135,7 +137,7 @@ def test_empty_sibling_sequence_type_hints_follow_capability(
     assert len(cases) > 0
     assert {case.variant.lang_cls for case in cases} == {
         lang_cls
-        for lang_cls in literalizer.languages.ALL_LANGUAGES
+        for lang_cls in literalizer.languages.all_languages()
         if lang_cls.supports_empty_sibling_sequence_type_hints
     }
 
@@ -175,7 +177,7 @@ def test_multiline_string_variants_follow_capability(
     """Only explicit multiline-capability languages join the axis."""
     expected = {
         lang_cls
-        for lang_cls in literalizer.languages.ALL_LANGUAGES
+        for lang_cls in literalizer.languages.all_languages()
         if lang_cls.supports_multiline_string_literals
     }
     case_dir_names = case_dir_names_for_variant_axis(
@@ -268,7 +270,7 @@ def test_multiline_context_cases_follow_capabilities(
     assert misnamed_combined == []
     assert {case.variant.lang_cls for case in combined_cases} == {
         lang_cls
-        for lang_cls in literalizer.languages.ALL_LANGUAGES
+        for lang_cls in literalizer.languages.all_languages()
         if lang_cls.supports_multiline_string_literals
         and any(
             redefinition_config(style).supports_redefinition
@@ -298,22 +300,22 @@ def test_multiline_context_cases_follow_capabilities(
     argnames=("lang_cls", "spec"),
     argvalues=[
         (
-            literalizer.languages.Cpp,
+            Cpp,
             make_spec(
-                lang_cls=literalizer.languages.Cpp,
+                lang_cls=Cpp,
                 json_type=enum_member_by_name(
-                    enum_cls=literalizer.languages.Cpp.JsonTypes,
+                    enum_cls=Cpp.JsonTypes,
                     name="NLOHMANN_JSON",
                 ),
-                json_rendering=literalizer.languages.Cpp.JsonRenderings.INLINE_DOCUMENT,
+                json_rendering=Cpp.JsonRenderings.INLINE_DOCUMENT,
             ),
         ),
         (
-            literalizer.languages.Haskell,
+            Haskell,
             make_spec(
-                lang_cls=literalizer.languages.Haskell,
+                lang_cls=Haskell,
                 json_type=enum_member_by_name(
-                    enum_cls=literalizer.languages.Haskell.JsonTypes,
+                    enum_cls=Haskell.JsonTypes,
                     name="AESON_VALUE",
                 ),
             ),
@@ -341,7 +343,7 @@ def test_collection_comments_require_the_effective_configuration(
 
 def test_structural_json_variant_can_keep_collection_comments() -> None:
     """Switching away from inline JSON restores comments in the collection."""
-    language = literalizer.languages.Cpp
+    language = Cpp
     json_type = enum_member_by_name(
         enum_cls=language.JsonTypes, name="NLOHMANN_JSON"
     )

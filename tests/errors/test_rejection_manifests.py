@@ -6,7 +6,7 @@ import pytest
 from beartype import beartype
 from pydantic import BaseModel, TypeAdapter
 
-from literalizer.languages import ALL_LANGUAGES
+from literalizer.languages import all_languages
 from tests.errors.rejection_cases import selected_languages
 from tests.errors.rejection_manifests import (
     GOLDEN_NAME,
@@ -132,4 +132,4 @@ def test_scenario_without_gates_admits_every_language(
             ),
         ),
     )
-    assert set(selected_languages(manifest=manifest)) == set(ALL_LANGUAGES)
+    assert set(selected_languages(manifest=manifest)) == set(all_languages())

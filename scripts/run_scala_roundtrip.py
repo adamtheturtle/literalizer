@@ -20,7 +20,7 @@ import shutil
 
 import click
 
-from literalizer.languages import Scala
+from literalizer.languages.scala import Scala
 from scripts import roundtrip_common
 
 _VAR_NAME = "myData"

@@ -36,7 +36,7 @@ import shutil
 
 import click
 
-from literalizer.languages import PureScript
+from literalizer.languages.purescript import PureScript
 from scripts import roundtrip_common
 from scripts.purescript_common import PRELUDE_JS, PRELUDE_PURS
 

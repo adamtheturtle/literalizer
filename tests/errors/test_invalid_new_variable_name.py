@@ -18,7 +18,7 @@ from literalizer import (
     literalize,
 )
 from literalizer.exceptions import ReservedVariableNameError
-from literalizer.languages import ALL_LANGUAGES
+from literalizer.languages import all_languages
 
 
 def _language_class_name(language_cls: LanguageCls, /) -> str:
@@ -47,7 +47,7 @@ def _spellings(*, name: str, language_cls: LanguageCls) -> tuple[str, ...]:
 
 _WITH_RESERVED_VARIABLE_NAMES = tuple(
     language_cls
-    for language_cls in sorted(ALL_LANGUAGES, key=_language_class_name)
+    for language_cls in sorted(all_languages(), key=_language_class_name)
     if len(language_cls.reserved_variable_identifiers) > 0
     and language_cls.supports_variable_names
 )

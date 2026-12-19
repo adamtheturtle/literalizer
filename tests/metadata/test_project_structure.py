@@ -8,7 +8,7 @@ from pydantic import AliasPath, BaseModel, Field
 from ruamel.yaml import YAML
 
 from literalizer import LanguageCls
-from literalizer.languages import ALL_LANGUAGES
+from literalizer.languages import all_languages
 from tests.yaml_support import as_yaml_parser
 
 
@@ -72,7 +72,7 @@ def test_all_languages_have_lint_workflow(
         {"Python"},
     )
 
-    for lang_cls in ALL_LANGUAGES:
+    for lang_cls in all_languages():
         name = lang_cls.__name__
         if name in no_dedicated_workflow:
             continue
@@ -111,7 +111,7 @@ def test_every_language_declares_the_explicit_attributes() -> None:
             for name in LanguageCls.explicit_language_attributes
             if name not in vars(language_cls)
         )
-        for language_cls in ALL_LANGUAGES
+        for language_cls in all_languages()
     }
     assert {
         name: names for name, names in absent.items() if len(names) > 0

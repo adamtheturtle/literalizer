@@ -6,7 +6,7 @@ import pytest
 from pydantic import ConfigDict, TypeAdapter
 
 from literalizer import LanguageCls
-from literalizer.languages import ALL_LANGUAGES
+from literalizer.languages import all_languages
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -18,7 +18,7 @@ def _language_id(cls: LanguageCls, /) -> str:
 
 
 _LANGUAGE_CLASSES: tuple[LanguageCls, ...] = tuple(
-    sorted(ALL_LANGUAGES, key=_language_id)
+    sorted(all_languages(), key=_language_id)
 )
 _LANGUAGE_CLASS = TypeAdapter[LanguageCls](
     type=LanguageCls, config=ConfigDict(arbitrary_types_allowed=True)

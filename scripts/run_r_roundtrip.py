@@ -43,7 +43,7 @@ from pathlib import Path
 import click
 
 from literalizer import InputFormat, NewVariable, literalize
-from literalizer.languages import R
+from literalizer.languages.r import R
 from scripts import roundtrip_common
 
 _VAR_NAME = "my_data"

@@ -31,7 +31,7 @@ import shutil
 
 import click
 
-from literalizer.languages import Scheme
+from literalizer.languages.scheme import Scheme
 from scripts import roundtrip_common
 
 _VAR_NAME = "my-data"

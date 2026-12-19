@@ -24,7 +24,7 @@ from pathlib import Path
 import click
 
 from literalizer import Language
-from literalizer.languages import Swift
+from literalizer.languages.swift import Swift
 from scripts import roundtrip_common
 
 _VAR_NAME = "myData"

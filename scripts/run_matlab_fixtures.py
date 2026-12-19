@@ -17,7 +17,7 @@ from pathlib import Path
 
 import click
 
-from literalizer.languages import Matlab
+from literalizer.languages.matlab import Matlab
 from scripts.bounded_command import bounded_command
 from tests.integration.list_fixtures import fixture_paths
 from tests.integration.shared_checked_cases import shared_checked_cases
