@@ -1815,7 +1815,6 @@ def _compute_dict_open_override(
     own, so pooling its ``{ref_key: name}`` shape would widen siblings
     that agree once the reference resolves (issue #4753).
     """
-    dict_open = spec.dict_format_config.dict_open
     dicts: list[dict[Scalar, Value]] = [
         item
         for item in items
@@ -1838,6 +1837,7 @@ def _compute_dict_open_override(
         for d in dicts
     ]
 
+    dict_open = spec.dict_format_config.dict_open
     signatures = {collection_signature(dict_open, d) for d in filtered_dicts}
     if len(signatures) <= 1:
         return None
@@ -2157,7 +2157,7 @@ def _gather_call_slot_values(
 @beartype
 def _compute_call_slot_overrides(
     *,
-    elements: list[Value],
+    slots: list[list[Value]],
     spec: Language,
     ref_key: str,
 ) -> list[str | None]:
@@ -2171,7 +2171,6 @@ def _compute_call_slot_overrides(
     each dict still needs its own full opener, just widened when
     sibling dicts differ in inferred value type.
     """
-    slots = _gather_call_slot_values(elements=elements, ref_key=ref_key)
     return [
         _compute_dict_open_override(
             items=slot_values,
@@ -2185,9 +2184,8 @@ def _compute_call_slot_overrides(
 @beartype
 def _compute_call_per_element_wrap_ids(
     *,
-    elements: list[Value],
+    slots: list[list[Value]],
     spec: Language,
-    ref_key: str,
 ) -> frozenset[int]:
     """Compute wrap_ids spanning sibling per-element calls.
 
@@ -2200,7 +2198,6 @@ def _compute_call_per_element_wrap_ids(
     triggers wrapping in every sibling at that slot, not just the
     ones whose own argument is locally mixed.
     """
-    slots = _gather_call_slot_values(elements=elements, ref_key=ref_key)
     return frozenset[int]().union(
         *(
             _compute_wrap_ids(data=slot_values, spec=spec)
@@ -2212,9 +2209,8 @@ def _compute_call_per_element_wrap_ids(
 @beartype
 def _compute_call_slot_scalar_wrap_ids(
     *,
-    elements: list[Value],
+    slots: list[list[Value]],
     spec: Language,
-    ref_key: str,
 ) -> frozenset[int]:
     """Compute ids of top-level scalar call arguments to wrap.
 
@@ -2226,7 +2222,6 @@ def _compute_call_slot_scalar_wrap_ids(
     language under the ``VARIANT`` strategy returns the value ids of
     divergent top-level scalars so they render wrapped as ``Value(...)``.
     """
-    slots = _gather_call_slot_values(elements=elements, ref_key=ref_key)
     return frozenset[int]().union(
         *(
             spec.heterogeneous_behavior.compute_call_slot_wrap_ids(slot_values)
@@ -7782,20 +7777,15 @@ def _render_call_per_element(
     zero-argument ``p2 = Playlist()`` constructor from a ``[[]]``
     source.
     """
+    slots = _gather_call_slot_values(elements=data, ref_key=ref_key)
     slot_overrides = _compute_call_slot_overrides(
-        elements=data,
-        spec=language,
-        ref_key=ref_key,
+        slots=slots, spec=language, ref_key=ref_key
     )
     slot_wrap_ids = _compute_call_per_element_wrap_ids(
-        elements=data,
-        spec=language,
-        ref_key=ref_key,
+        slots=slots, spec=language
     )
     scalar_wrap_ids = _compute_call_slot_scalar_wrap_ids(
-        elements=data,
-        spec=language,
-        ref_key=ref_key,
+        slots=slots, spec=language
     )
     single_use_ref_names = _compute_call_arg_ref_single_use_names(
         elements=data,
