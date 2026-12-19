@@ -1410,19 +1410,17 @@ class Go(metaclass=LanguageCls):
         Under ``HeterogeneousStrategies.RECORD``, also emits one
         ``struct`` declaration per record shape present in the data.
         """
-        record_preamble = self._record_strategy.preamble
+        return self._render_data_preamble
 
-        @beartype
-        def _preamble(data: Value, /) -> tuple[str, ...]:
-            """Add ``math`` only when negative zero needs it."""
-            math_preamble: tuple[str, ...]
-            if _data_has_negative_zero(data=data):
-                math_preamble = ('import "math"',)
-            else:
-                math_preamble = ()
-            return math_preamble + record_preamble(data)
-
-        return _preamble
+    @beartype
+    def _render_data_preamble(self, data: Value, /) -> tuple[str, ...]:
+        """Add ``math`` only when negative zero needs it."""
+        math_preamble: tuple[str, ...]
+        if _data_has_negative_zero(data=data):
+            math_preamble = ('import "math"',)
+        else:
+            math_preamble = ()
+        return math_preamble + self._record_strategy.preamble(data)
 
     @cached_property
     @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
