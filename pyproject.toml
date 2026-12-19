@@ -67,6 +67,7 @@ dev = [
     "myst-parser==5.2.0",
     "no-defaults==2026.12.12",
     "no-tuple-returns==2026.12.16",
+    "patch-linter==1.0.0",
     # Keep in sync with the ``prek-version`` inputs to the
     # ``j178/prek-action`` steps in ``.github/workflows/lint.yml`` and
     # ``.github/workflows/autofix.yml``.
@@ -199,7 +200,7 @@ version_scheme = "post-release"
 # setup-uv uses this pin instead of fetching its latest-version manifest;
 # transient manifest failures are tracked at
 # https://github.com/astral-sh/setup-uv/issues/869.
-required-version = "==0.13.0"
+required-version = "==0.14.0"
 # Remove this source override when the fix ships on PyPI.
 # https://github.com/15r10nk/format-dedent/issues/6
 sources.format-dedent = { git = "https://github.com/adamtheturtle/format-dedent.git", rev = "3cb0f30cf028725f32b8dcd11151e69f997f108e" }
