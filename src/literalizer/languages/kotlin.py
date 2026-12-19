@@ -2142,80 +2142,82 @@ class Kotlin(metaclass=LanguageCls):
         if self._json_type_active:
             return _JSON_NODE_SEQUENCE_CONFIG.sequence_open
 
-        @beartype
-        def _open(items: list[Value], /) -> str:
-            """Retain the selected sequence type through literal
-            assembly.
-            """
-            selected = self._kotlin_sequence_type(items)
-            return TypedCollectionOpen(
-                selected.opener, declared_type=selected.declared_type
-            )
+        return signature_open(
+            render=self._open_sequence, infer=self._sequence_signature
+        )
 
-        @beartype
-        def _signature(items: list[Value], /) -> CollectionSignature:
-            """Retain constructor inference and tuple arity before
-            emission.
-            """
-            record_type = self._kotlin_record_sequence_type(items)
-            if record_type is not None:
-                key = record_type.declared_type
-                return CollectionSignature(
-                    type_key=key,
-                    arity=None,
-                    arity_decision=False,
-                    fallback_decision=True,
-                    narrowing_decision=True,
-                    uses_fallback_decision=key == "List<Any?>",
-                )
-            if self.sequence_format is self.sequence_formats.ARRAY:
-                return CollectionSignature(
-                    type_key="Array<Any?>",
-                    arity=None,
-                    arity_decision=False,
-                    fallback_decision=True,
-                    narrowing_decision=False,
-                    uses_fallback_decision=True,
-                )
-            if self.sequence_format is self.sequence_formats.TUPLE:
-                arity = len(items) if len(items) in {2, 3} else None
-                return CollectionSignature(
-                    type_key="tuple" if arity is not None else "List<Any?>",
-                    arity=arity,
-                    arity_decision=len(items) in {1, 2, 3},
-                    fallback_decision=False,
-                    narrowing_decision=True,
-                    uses_fallback_decision=arity is None,
-                )
-            if len(items) == 0:
-                return CollectionSignature(
-                    type_key="Array<Any?>",
-                    arity=None,
-                    arity_decision=False,
-                    fallback_decision=False,
-                    narrowing_decision=True,
-                    uses_fallback_decision=True,
-                )
-            selected = self._kotlin_list_sequence_type(items)
-            element_type = infer_element_type(items=items)
-            constructor = None
-            if element_type is not None:
-                constructor = _kotlin_sequence_constructor(
-                    element_type=element_type
-                )
-            key = selected.declared_type
-            if constructor == "arrayOf":
-                key = "deduced-array"
+    def _open_sequence(self, items: list[Value], /) -> str:
+        """Retain the selected sequence type through literal
+        assembly.
+        """
+        selected = self._kotlin_sequence_type(items)
+        return TypedCollectionOpen(
+            selected.opener, declared_type=selected.declared_type
+        )
+
+    def _sequence_signature(
+        self, items: list[Value], /
+    ) -> CollectionSignature:
+        """Retain constructor inference and tuple arity before
+        emission.
+        """
+        record_type = self._kotlin_record_sequence_type(items)
+        if record_type is not None:
+            key = record_type.declared_type
             return CollectionSignature(
                 type_key=key,
                 arity=None,
                 arity_decision=False,
+                fallback_decision=True,
+                narrowing_decision=True,
+                uses_fallback_decision=key == "List<Any?>",
+            )
+        if self.sequence_format is self.sequence_formats.ARRAY:
+            return CollectionSignature(
+                type_key="Array<Any?>",
+                arity=None,
+                arity_decision=False,
+                fallback_decision=True,
+                narrowing_decision=False,
+                uses_fallback_decision=True,
+            )
+        if self.sequence_format is self.sequence_formats.TUPLE:
+            arity = len(items) if len(items) in {2, 3} else None
+            return CollectionSignature(
+                type_key="tuple" if arity is not None else "List<Any?>",
+                arity=arity,
+                arity_decision=len(items) in {1, 2, 3},
                 fallback_decision=False,
                 narrowing_decision=True,
-                uses_fallback_decision=False,
+                uses_fallback_decision=arity is None,
             )
-
-        return signature_open(render=_open, infer=_signature)
+        if len(items) == 0:
+            return CollectionSignature(
+                type_key="Array<Any?>",
+                arity=None,
+                arity_decision=False,
+                fallback_decision=False,
+                narrowing_decision=True,
+                uses_fallback_decision=True,
+            )
+        selected = self._kotlin_list_sequence_type(items)
+        element_type = infer_element_type(items=items)
+        constructor = None
+        if element_type is not None:
+            constructor = _kotlin_sequence_constructor(
+                element_type=element_type
+            )
+        key = selected.declared_type
+        if constructor == "arrayOf":
+            key = "deduced-array"
+        return CollectionSignature(
+            type_key=key,
+            arity=None,
+            arity_decision=False,
+            fallback_decision=False,
+            narrowing_decision=True,
+            uses_fallback_decision=False,
+        )
 
     @cached_property
     @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853

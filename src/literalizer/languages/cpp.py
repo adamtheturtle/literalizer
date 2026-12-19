@@ -834,6 +834,23 @@ class _CppTypeCtx:
     sequence type at all (issue #3948).
     """
 
+    def narrowed_empty_sequence(
+        self, siblings: Sequence[list[Value]], /
+    ) -> str:
+        """Match the declared empty alternative beside tuple siblings;
+        otherwise borrow the non-empty sequence's element type.
+        """
+        if self.tuple_strategy and any(
+            is_tuple_eligible(value=sibling) for sibling in siblings
+        ):
+            type_name = self.sequence_type(inner="std::nullptr_t", length=0)
+        else:
+            inner = _compute_element_type_for_items(
+                items=siblings[0], type_ctx=self
+            )
+            type_name = self.sequence_type(inner=inner, length=0)
+        return TypedInitializer(f"{type_name}{{}}", declared_type=type_name)
+
     def sequence_open(self, items: list[Value], /) -> str:
         """Return a typed ``std::vector`` opener."""
         inner = _compute_element_type_for_items(
@@ -1066,14 +1083,6 @@ def _make_initializer_list_config(
     type_ctx: _CppTypeCtx,
 ) -> SequenceFormatConfig:
     """Build an INITIALIZER_LIST sequence config."""
-
-    @beartype
-    def _narrowed_empty(siblings: Sequence[list[Value]], /) -> str:
-        """Render an empty sequence using its siblings' selected type."""
-        return _cpp_narrowed_empty_sequence(
-            siblings=siblings, type_ctx=type_ctx
-        )
-
     return SequenceFormatConfig(
         length_is_part_of_type=False,
         sequence_open=signature_open(
@@ -1091,7 +1100,7 @@ def _make_initializer_list_config(
         uses_typed_literal_for_scalars=False,
         requires_uniform_record_shapes=False,
         declared_type=None,
-        narrowed_empty_form=_narrowed_empty,
+        narrowed_empty_form=type_ctx.narrowed_empty_sequence,
     )
 
 
@@ -1118,25 +1127,6 @@ def _make_array_config(
         declared_type=None,
         narrowed_empty_form=None,
     )
-
-
-@beartype
-def _cpp_narrowed_empty_sequence(
-    *, siblings: Sequence[list[Value]], type_ctx: _CppTypeCtx
-) -> str:
-    """Match the declared empty alternative beside tuple siblings;
-    otherwise borrow the non-empty sequence's element type.
-    """
-    if type_ctx.tuple_strategy and any(
-        is_tuple_eligible(value=sibling) for sibling in siblings
-    ):
-        type_name = type_ctx.sequence_type(inner="std::nullptr_t", length=0)
-    else:
-        inner = _compute_element_type_for_items(
-            items=siblings[0], type_ctx=type_ctx
-        )
-        type_name = type_ctx.sequence_type(inner=inner, length=0)
-    return TypedInitializer(f"{type_name}{{}}", declared_type=type_name)
 
 
 @beartype

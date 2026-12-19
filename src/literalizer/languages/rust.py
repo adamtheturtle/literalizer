@@ -4914,11 +4914,33 @@ class Rust(metaclass=LanguageCls):
             narrowed_empty_form=self._narrowed_empty_dict_form,
         )
 
-    @cached_property
-    @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
+    def _sibling_element_type(self, element: Value, /) -> str:
+        """Resolve a sibling element to its Rust type annotation."""
+        return _rust_type_annotation(
+            data=element,
+            date_type=self._declaration_date_type,
+            datetime_type=self._declaration_datetime_type,
+            sequence_format_type_annotation=(
+                self.sequence_format.format_type_annotation
+            ),
+            sequence_supports_heterogeneity=(
+                self.sequence_format.supports_heterogeneity
+            ),
+            set_format_type_annotation=(
+                self.set_format.format_type_annotation
+            ),
+            dict_format_type_annotation=(
+                self.dict_format.format_type_annotation
+            ),
+            default_sequence_element_type=(self.default_sequence_element_type),
+            default_set_element_type=self.default_set_element_type,
+            default_dict_key_type=self.default_dict_key_type,
+            default_dict_value_type=self.default_dict_value_type,
+        )
+
     def _narrowed_empty_dict_form(
-        self,
-    ) -> Callable[[Sequence[dict[Scalar, Value]]], str]:
+        self, siblings: Sequence[dict[Scalar, Value]], /
+    ) -> str:
         """Render an empty map that borrows a non-empty sibling's type.
 
         ``[{}, {"x": 1}]`` renders the empty map as
@@ -4928,69 +4950,36 @@ class Rust(metaclass=LanguageCls):
         map defaults to ``HashMap<String, String>`` and the list fails
         to type-check (issue #3013).
         """
-
-        @beartype
-        def recurse(element: Value, /) -> str:
-            """Resolve a sibling element to its Rust type annotation."""
-            return _rust_type_annotation(
-                data=element,
-                date_type=self._declaration_date_type,
-                datetime_type=self._declaration_datetime_type,
+        sibling = siblings[0]
+        # As in ``_rust_type_annotation``, a heterogeneous format
+        # annotates each element in place and its
+        # ``format_type_annotation`` raises, so it must not be
+        # probed.
+        encodes_length = (
+            self.sequence_format.supports_heterogeneity
+            or _rust_sequence_encodes_length(
                 sequence_format_type_annotation=(
                     self.sequence_format.format_type_annotation
                 ),
-                sequence_supports_heterogeneity=(
-                    self.sequence_format.supports_heterogeneity
-                ),
-                set_format_type_annotation=(
-                    self.set_format.format_type_annotation
-                ),
-                dict_format_type_annotation=(
-                    self.dict_format.format_type_annotation
-                ),
-                default_sequence_element_type=(
-                    self.default_sequence_element_type
-                ),
-                default_set_element_type=self.default_set_element_type,
-                default_dict_key_type=self.default_dict_key_type,
-                default_dict_value_type=self.default_dict_value_type,
             )
-
-        @beartype
-        def _form(siblings: Sequence[dict[Scalar, Value]], /) -> str:
-            """Type the empty map from its first non-empty sibling."""
-            sibling = siblings[0]
-            # As in ``_rust_type_annotation``, a heterogeneous format
-            # annotates each element in place and its
-            # ``format_type_annotation`` raises, so it must not be
-            # probed.
-            encodes_length = (
-                self.sequence_format.supports_heterogeneity
-                or _rust_sequence_encodes_length(
-                    sequence_format_type_annotation=(
-                        self.sequence_format.format_type_annotation
-                    ),
-                )
-            )
-            key_type = _rust_homogeneous_element_type(
-                elements=list(sibling),
-                infer=recurse,
-                default_type=self.default_dict_key_type,
-                sequence_encodes_length=encodes_length,
-            )
-            value_type = _rust_homogeneous_element_type(
-                elements=list(sibling.values()),
-                infer=recurse,
-                default_type=self.default_dict_value_type,
-                sequence_encodes_length=encodes_length,
-            )
-            annotation = self.dict_format.format_type_annotation(
-                key_type,
-                value_type,
-            )
-            return f"<{annotation}>::from([])"
-
-        return _form
+        )
+        key_type = _rust_homogeneous_element_type(
+            elements=list(sibling),
+            infer=self._sibling_element_type,
+            default_type=self.default_dict_key_type,
+            sequence_encodes_length=encodes_length,
+        )
+        value_type = _rust_homogeneous_element_type(
+            elements=list(sibling.values()),
+            infer=self._sibling_element_type,
+            default_type=self.default_dict_value_type,
+            sequence_encodes_length=encodes_length,
+        )
+        annotation = self.dict_format.format_type_annotation(
+            key_type,
+            value_type,
+        )
+        return f"<{annotation}>::from([])"
 
     @cached_property
     @beartype  # pyrefly: ignore[partially-unknown-type]  # https://github.com/pyrefly-org/pyrefly/issues/5853
