@@ -7,7 +7,7 @@ import functools
 import json
 import re
 from collections.abc import Callable, Mapping, Sequence
-from functools import cached_property
+from functools import cached_property, partial
 from types import MappingProxyType
 from typing import TYPE_CHECKING, ClassVar, Final
 
@@ -228,6 +228,14 @@ def _format_string_multiline(value: str, /) -> str:
         collected_escaped.append(effective_value)
     escaped = "".join(collected_escaped)
     return f'"""{escaped}"""'
+
+
+@beartype
+def _format_signed(value: int, /, *, base: Callable[[int], str]) -> str:
+    """Format the signed minimum using its named constant."""
+    if value == I64_MIN:
+        return "Long.MIN_VALUE"
+    return base(value)
 
 
 @beartype
@@ -2007,22 +2015,24 @@ class Kotlin(metaclass=LanguageCls):
         if self.sequence_format is not self.sequence_formats.LIST:
             return config
 
-        @beartype
-        def _narrow_empty(siblings: Sequence[list[Value]], /) -> str:
-            """Keep empty bindings typed independently of their uses."""
-            items = [item for sibling in siblings for item in sibling]
-            selected = self._kotlin_sequence_type(items)
-            element_type = infer_element_type(items=items)
-            if (
-                self._kotlin_record_sequence_type(items) is None
-                and element_type is not None
-                and _kotlin_sequence_constructor(element_type=element_type)
-                == "arrayOf"
-            ):
-                return f"arrayOf<{self._kotlin_array_element_type(items)}>()"
-            return selected.opener + config.close
+        return dataclasses.replace(
+            config, narrowed_empty_form=self._narrow_empty
+        )
 
-        return dataclasses.replace(config, narrowed_empty_form=_narrow_empty)
+    @beartype
+    def _narrow_empty(self, siblings: Sequence[list[Value]], /) -> str:
+        """Keep empty bindings typed independently of their uses."""
+        items = [item for sibling in siblings for item in sibling]
+        selected = self._kotlin_sequence_type(items)
+        element_type = infer_element_type(items=items)
+        if (
+            self._kotlin_record_sequence_type(items) is None
+            and element_type is not None
+            and _kotlin_sequence_constructor(element_type=element_type)
+            == "arrayOf"
+        ):
+            return f"arrayOf<{self._kotlin_array_element_type(items)}>()"
+        return selected.opener + self.sequence_format.value.close
 
     def _kotlin_record_sequence_type(
         self, items: list[Value], /
@@ -2438,15 +2448,8 @@ class Kotlin(metaclass=LanguageCls):
             numeric_separator=self.numeric_separator,
         )
 
-        @beartype
-        def format_signed(value: int, /) -> str:
-            """Format the signed minimum using its named constant."""
-            if value == I64_MIN:
-                return "Long.MIN_VALUE"
-            return base(value)
-
         return make_overflow_fallback_formatter(
-            base=format_signed,
+            base=partial(_format_signed, base=base),
             fallback=_format_kotlin_biginteger_literal,
             min_value=I64_MIN,
             max_value=I64_MAX,
@@ -2463,15 +2466,8 @@ class Kotlin(metaclass=LanguageCls):
         )
         suffixed = make_long_suffix_formatter(base)
 
-        @beartype
-        def format_signed(value: int, /) -> str:
-            """Format the signed minimum using its named constant."""
-            if value == I64_MIN:
-                return "Long.MIN_VALUE"
-            return suffixed(value)
-
         return make_overflow_fallback_formatter(
-            base=format_signed,
+            base=partial(_format_signed, base=suffixed),
             fallback=_format_kotlin_biginteger_literal,
             min_value=I64_MIN,
             max_value=I64_MAX,
