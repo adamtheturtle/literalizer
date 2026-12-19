@@ -2016,7 +2016,7 @@ jobs:
           scripts/retry.sh sudo apt-get install -y libcjson-dev
       - name: Install GnuCOBOL
         timeout-minutes: 10
-        uses: fabasoad/setup-cobol-action@v1.7.0
+        uses: fabasoad/setup-cobol-action@v1.8.0
         with:
           version: ${{ env.GNUCOBOL_VERSION }}
       - name: Validate COBOL fixtures
