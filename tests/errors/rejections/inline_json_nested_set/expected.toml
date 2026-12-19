@@ -1,0 +1,4 @@
+# languages rejecting: 1; languages accepting: 0
+
+[UnrepresentableInputError]
+Cpp = "Cpp cannot preserve native set semantics with the selected set format"

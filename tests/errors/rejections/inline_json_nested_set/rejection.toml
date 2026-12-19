@@ -1,0 +1,12 @@
+schema_version = 1
+summary = "An inline JSON document cannot preserve a native set nested inside a list and a map."
+exceptions = ["UnrepresentableInputError"]
+
+[call]
+api = "literalize"
+sources = ["- items: !!set {a: null, b: null}"]
+input_format = "yaml"
+kwargs = [
+  { kind = "option_member", option = "json_type", member = "NLOHMANN_JSON" },
+  { kind = "option_member", option = "json_rendering", member = "INLINE_DOCUMENT" },
+]
