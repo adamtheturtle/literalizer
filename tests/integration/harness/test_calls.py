@@ -2,10 +2,10 @@
 harness.
 """
 
-from pathlib import Path
+lazy from pathlib import Path
 
 import pytest
-from pytest_regressions.file_regression import FileRegressionFixture
+lazy from pytest_regressions.file_regression import FileRegressionFixture
 
 from literalizer import InputFormat, LanguageCls, literalize_call
 from literalizer.exceptions import InvalidCallTargetError

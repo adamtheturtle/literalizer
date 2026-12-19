@@ -1,6 +1,6 @@
 """Callable references do not require argument data or implementations."""
 
-from collections.abc import Callable
+lazy from collections.abc import Callable
 
 import pytest
 

@@ -2,12 +2,12 @@
 programs.
 """
 
-import enum
 import subprocess
 import sys
 import tomllib
-from collections.abc import Mapping
 from pathlib import Path
+lazy import enum
+lazy from collections.abc import Mapping
 
 import pytest
 from pydantic import BaseModel, TypeAdapter

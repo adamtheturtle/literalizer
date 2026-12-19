@@ -29,7 +29,7 @@ precision-loss exclusions seen in the typed-language scripts.
 import shutil
 
 import click
-from pydantic import JsonValue
+lazy from pydantic import JsonValue
 
 from literalizer.languages.tcl import Tcl
 from scripts import roundtrip_common

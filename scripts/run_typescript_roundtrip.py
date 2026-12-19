@@ -24,12 +24,12 @@ on parse.
 import json
 import math
 import shutil
-from collections.abc import Iterator
 from pathlib import Path
 from random import Random
+lazy from collections.abc import Iterator
 
 import click
-from pydantic import JsonValue
+lazy from pydantic import JsonValue
 
 from literalizer import CollectionLayout, InputFormat, NewVariable, literalize
 from literalizer.languages.typescript import TypeScript

@@ -1,7 +1,7 @@
 """TOML-driven validation for invalid native-input recipes."""
 
 import re
-from pathlib import Path
+lazy from pathlib import Path
 
 import pytest
 from pydantic import BaseModel, TypeAdapter

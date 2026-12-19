@@ -1,14 +1,14 @@
 """Shared data types for integration-test language variants."""
 
 import dataclasses
-from collections.abc import Mapping
+lazy from collections.abc import Mapping
 
 from beartype import beartype
 
 import literalizer
 from literalizer import ValueInput
 
-from .manifest_values import ConsumerCall
+lazy from .manifest_values import ConsumerCall
 
 
 @dataclasses.dataclass(frozen=True, kw_only=True)

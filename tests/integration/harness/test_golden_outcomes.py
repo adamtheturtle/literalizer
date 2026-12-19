@@ -1,12 +1,12 @@
 """A resolved golden expectation governs execution and fixture writes."""
 
 import functools
-from collections.abc import Mapping
 from pathlib import Path
 from textwrap import dedent
+lazy from collections.abc import Mapping
 
 import pytest
-from pytest_regressions.file_regression import FileRegressionFixture
+lazy from pytest_regressions.file_regression import FileRegressionFixture
 
 from literalizer import (
     InputFormat,

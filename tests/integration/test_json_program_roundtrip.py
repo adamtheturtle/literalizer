@@ -2,14 +2,14 @@
 programs.
 """
 
-import enum
 import json
 import subprocess
 import sys
 import tomllib
-from collections.abc import Mapping
 from pathlib import Path
 from typing import Literal
+lazy import enum
+lazy from collections.abc import Mapping
 
 import pytest
 from hypothesis import HealthCheck, example, given, settings

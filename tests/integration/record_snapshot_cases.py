@@ -1,18 +1,21 @@
 """Declared consumers of caller-owned record-name snapshots."""
 
-import enum
 import tomllib
-from collections.abc import Iterator, Mapping
 from pathlib import Path
+from typing import TYPE_CHECKING
+lazy import enum
 
 from pydantic import BaseModel, TypeAdapter
 
 from literalizer.languages.rust import Rust
 
-from .golden_artifacts import GoldenArtifact
-from .golden_renderings import GoldenRendering
 from .golden_scenarios import scenario_renderings
 from .language_specs import make_golden_artifact
+lazy from .golden_artifacts import GoldenArtifact
+lazy from .golden_renderings import GoldenRendering
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator, Mapping
 
 
 class RecordSnapshotCase(BaseModel, extra="forbid", frozen=True):

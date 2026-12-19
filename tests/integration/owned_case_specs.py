@@ -1,7 +1,7 @@
 """Case and example identity shared by owned manifest tables."""
 
-from collections.abc import Mapping
 from typing import Annotated
+lazy from collections.abc import Mapping
 
 from pydantic import BaseModel, Field, ValidationInfo, model_validator
 

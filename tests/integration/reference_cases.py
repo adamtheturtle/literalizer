@@ -28,7 +28,6 @@ from .case_manifests import (
     RefExpressionContext,
     ref_case_specs,
 )
-from .golden_artifacts import GoldenArtifact
 from .golden_outcomes import SUCCESS, Exclusion, GoldenOutcome, Rejection
 from .language_metadata import language_metadata
 from .language_specs import (
@@ -43,6 +42,7 @@ from .rejection_contracts import rejected_examples
 from .scenario_participation import Requirement, scenario_exclusion
 from .variant_cases import Variant, variants_for_axis
 from .variant_context import config_with_variant_layout
+lazy from .golden_artifacts import GoldenArtifact
 
 CASES_DIR = Path(__file__).parent / "cases"
 

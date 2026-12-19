@@ -4,7 +4,7 @@ import dataclasses
 
 from beartype import beartype
 
-import literalizer
+lazy import literalizer
 
 from .golden_renderings import GoldenRendering
 from .golden_scenarios import scenario_renderings

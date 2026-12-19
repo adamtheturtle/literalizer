@@ -1,11 +1,11 @@
 """Capability corpora survive native program and document round trips."""
 
-import enum
 import json
 import subprocess
 import sys
 import tomllib
 from pathlib import Path
+lazy import enum
 
 import json5_document
 import pytest

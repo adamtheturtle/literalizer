@@ -1,7 +1,7 @@
 """Language-level constructor bindings before fixture ownership."""
 
 import dataclasses
-from collections.abc import Mapping
+lazy from collections.abc import Mapping
 
 from beartype import beartype
 

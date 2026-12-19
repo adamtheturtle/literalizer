@@ -277,9 +277,7 @@ def _collect_empty_collection_types(
             data=data, recordized_dict_ids=recordized_dict_ids
         )
     )
-    return frozenset(
-        sentinel for sentinel in sentinels if sentinel is not None
-    )
+    return frozenset(marker for marker in sentinels if marker is not None)
 
 
 @beartype

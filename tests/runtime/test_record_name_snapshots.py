@@ -1,22 +1,22 @@
 """Caller-owned record names retain their native golden programs."""
 
 import dataclasses
-from collections.abc import Mapping
 from pathlib import Path
 from typing import Protocol, runtime_checkable
+lazy from collections.abc import Mapping
 
 import pytest
 
-from literalizer import Language
 from literalizer.languages import all_languages
 from tests.integration.case_manifests import case_input
-from tests.integration.golden_renderings import GoldenRendering
 from tests.integration.golden_scenarios import GOLDEN_SCENARIOS
 from tests.integration.language_specs import with_per_fixture_module_name
 from tests.integration.literalize_rendering import (
     compose_rendering,
     literalize_rendering,
 )
+lazy from literalizer import Language
+lazy from tests.integration.golden_renderings import GoldenRendering
 
 _CASES_DIR = Path(__file__).parents[1] / "integration" / "cases"
 

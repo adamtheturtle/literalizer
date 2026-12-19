@@ -971,7 +971,7 @@ def _self_referential_alias(*, source: str) -> str | None:
                     return alias
                 case _:
                     pass
-    except (YAMLError, ValueError, IndexError, AttributeError):
+    except YAMLError, ValueError, IndexError, AttributeError:
         # Malformed input: the load reports it with a position instead.
         return None
     return None

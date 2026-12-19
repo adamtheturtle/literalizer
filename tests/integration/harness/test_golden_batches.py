@@ -3,7 +3,7 @@ corpus.
 """
 
 from collections import Counter
-from pathlib import Path
+lazy from pathlib import Path
 
 from tests.integration.golden_batches import (
     GOLDEN_BATCH_VERSION_LIMIT,

@@ -1,10 +1,10 @@
 """Binary property inputs and golden files execute as Python programs."""
 
 import base64
-import enum
 import subprocess
 import sys
-from pathlib import Path
+lazy import enum
+lazy from pathlib import Path
 
 import pytest
 from hypothesis import example, given

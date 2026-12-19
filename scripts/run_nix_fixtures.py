@@ -4,7 +4,7 @@ import concurrent.futures
 import os
 import shutil
 import subprocess
-from pathlib import Path
+lazy from pathlib import Path
 
 import click
 

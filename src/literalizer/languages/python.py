@@ -1231,7 +1231,7 @@ class Python(metaclass=LanguageCls):
 
     format_integer_widened = no_format_integer_widened
     format_integer_beyond_i64 = no_format_integer_beyond_i64
-    format_constructor_target: ClassVar["staticmethod[[str], str]"] = (
+    format_constructor_target: ClassVar[staticmethod[[str], str]] = (
         staticmethod(identity_constructor_target)
     )
     format_call_variable_assignment = default_format_call_variable_assignment
@@ -1343,10 +1343,8 @@ class Python(metaclass=LanguageCls):
     supports_non_string_dict_keys = True
     checks_raw_control_dict_keys_separately = False
 
-    format_call_arg: ClassVar["staticmethod[[Value, str], str]"] = (
-        staticmethod(
-            identity_call_arg,
-        )
+    format_call_arg: ClassVar[staticmethod[[Value, str], str]] = staticmethod(
+        identity_call_arg,
     )
     """Callable that rewrites a formatted direct call argument."""
 
@@ -1808,7 +1806,7 @@ class Python(metaclass=LanguageCls):
         This selects typing-alias syntax; it is *not* the runtime
         version floor.  The floor under which the default fixtures are
         exercised in CI is governed by ``requires-python`` in
-        ``pyproject.toml`` (``>=3.13``), not by this enum.
+        ``pyproject.toml`` (``>=3.15``), not by this enum.
 
         * ``VersionFormats.PY38`` — target Python 3.8; uses built-in
           collection generics with postponed annotations and ``typing``

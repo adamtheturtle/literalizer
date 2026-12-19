@@ -3,7 +3,7 @@
 import json
 import subprocess
 import sys
-from pathlib import Path
+lazy from pathlib import Path
 
 import pytest
 from ruamel.yaml import YAML
@@ -15,7 +15,7 @@ from tests.yaml_support import as_yaml_parser
 from .case_manifests import case_input
 from .language_specs import make_golden_path
 from .variant_cases import build_variant_cases
-from .variant_types import VariantCase
+lazy from .variant_types import VariantCase
 
 _CHECK_PROGRAM = """\
 import json

@@ -205,7 +205,7 @@ _CPP_RAW_STRING_DELIMITER_CHARACTERS = frozenset(
 class _CppRecordListShape:
     """The distinct element shapes in a C++ record list."""
 
-    elements: tuple["_CppRecordValueShape", ...]
+    elements: tuple[_CppRecordValueShape, ...]
 
 
 @dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
@@ -213,7 +213,7 @@ class _CppRecordShape:
     """The keys and value shapes in a C++ record."""
 
     keys: tuple[Scalar, ...]
-    values: tuple["_CppRecordValueShape", ...]
+    values: tuple[_CppRecordValueShape, ...]
 
 
 type _CppRecordValueShape = str | _CppRecordListShape | _CppRecordShape
@@ -224,14 +224,14 @@ class _CppArrayShape:
     """The size and distinct element shapes in a C++ array."""
 
     length: int
-    elements: tuple["_CppArrayNestedShape", ...]
+    elements: tuple[_CppArrayNestedShape, ...]
 
 
 @dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
 class _CppArrayMapShape:
     """The value shapes in a map nested within a C++ array."""
 
-    values: tuple["_CppArrayNestedShape", ...]
+    values: tuple[_CppArrayNestedShape, ...]
 
 
 type _CppArrayNestedShape = str | _CppArrayShape | _CppArrayMapShape

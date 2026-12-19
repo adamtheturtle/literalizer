@@ -1,7 +1,7 @@
 """Native golden-file coverage for constructor targets and bindings."""
 
 import pytest
-from pytest_regressions.file_regression import FileRegressionFixture
+lazy from pytest_regressions.file_regression import FileRegressionFixture
 
 from .constructor_cases import (
     CASES_DIR,

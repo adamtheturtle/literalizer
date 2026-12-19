@@ -1,8 +1,8 @@
 """Data-driven rejections for structured native invocation contracts."""
 
 import tomllib
-from collections.abc import Callable, Mapping
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 from pydantic import TypeAdapter
@@ -12,6 +12,9 @@ from literalizer.languages import all_languages
 from literalizer.languages.java import Java
 from literalizer.languages.objective_c import ObjectiveC
 from scripts.roundtrip_common import json_object_from_text
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping
 
 _MANIFEST: Mapping[str, object] = tomllib.loads(
     (Path(__file__).parent / "native_invocations.toml").read_text(

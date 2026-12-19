@@ -30,7 +30,7 @@ from pathlib import Path
 from random import Random
 
 import click
-from pydantic import JsonValue
+lazy from pydantic import JsonValue
 
 from literalizer import InputFormat, literalize_call
 from literalizer.languages.php import Php

@@ -1,6 +1,6 @@
 """Exceptions raised by literalizer."""
 
-import enum
+lazy import enum
 
 from beartype import beartype
 

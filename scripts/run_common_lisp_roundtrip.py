@@ -37,7 +37,7 @@ new Common Lisp code that needs JSON.
 import shutil
 
 import click
-from pydantic import JsonValue
+lazy from pydantic import JsonValue
 
 from literalizer.languages.common_lisp import CommonLisp
 from scripts import roundtrip_common

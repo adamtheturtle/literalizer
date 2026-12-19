@@ -61,7 +61,7 @@ changing the backend's documented sequence type from ``List`` to ``Array``.
 import shutil
 
 import click
-from pydantic import JsonValue
+lazy from pydantic import JsonValue
 
 from literalizer.languages.mojo import Mojo
 from scripts import roundtrip_common

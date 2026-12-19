@@ -41,12 +41,7 @@ def main() -> None:
         src_dir.mkdir(exist_ok=True)
 
         for fixture in fixtures:
-            # ``Path.relative_to`` made ``other`` keyword-capable in Python
-            # 3.14.  Keep each supported runtime on its native signature.
-            if sys.version_info >= (3, 14):
-                relative = fixture.relative_to(other=_FIXTURE_PREFIX)
-            else:
-                relative = fixture.relative_to(_FIXTURE_PREFIX)
+            relative = fixture.relative_to(other=_FIXTURE_PREFIX)
             destination = src_dir / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
             _ = destination.write_text(

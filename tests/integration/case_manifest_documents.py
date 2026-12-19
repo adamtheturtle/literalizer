@@ -2,8 +2,8 @@
 
 import functools
 import tomllib
-from collections.abc import Mapping
-from pathlib import Path
+lazy from collections.abc import Mapping
+lazy from pathlib import Path
 
 MANIFEST_NAME = "case.toml"
 

@@ -1,9 +1,9 @@
 """Typed definitions for the golden suite's variant axes."""
 
-import enum
 import functools
-from collections.abc import Mapping
 from typing import Protocol, runtime_checkable
+lazy import enum
+lazy from collections.abc import Mapping
 
 import literalizer
 from literalizer._enums import enum_payload
@@ -39,8 +39,8 @@ from .axis_builders import (
     single_choice,
     values,
 )
-from .language_metadata import LanguageMetadata
 from .language_specs import make_spec
+lazy from .language_metadata import LanguageMetadata
 
 _ANNOTATION_EVALUATION = OPTIONS["annotation_evaluation"]
 _ARRAY_INFERENCE_POLICY = OPTIONS["array_inference_policy"]

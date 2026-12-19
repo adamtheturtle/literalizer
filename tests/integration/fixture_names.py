@@ -1,7 +1,7 @@
 """Fixture paths and identifiers for generation and native staging."""
 
 import functools
-from pathlib import Path
+lazy from pathlib import Path
 
 
 def is_default_module_fixture(*, path: Path) -> bool:

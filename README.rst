@@ -33,7 +33,7 @@ Pass your data, its format, and a target language:
    """Minimal example of using literalizer."""
 
    from literalizer import InputFormat, literalize
-   from literalizer.languages.python import Python
+   from literalizer.languages import Python
 
    result = literalize(
        source='{"x": 1}',
@@ -53,7 +53,7 @@ Comments in the source are preserved using the comment syntax for the target lan
    """Layering format options on top of the minimal call."""
 
    from literalizer import InputFormat, literalize
-   from literalizer.languages.go import Go
+   from literalizer.languages import Go
 
    yaml_config = """\
    # Server configuration
@@ -103,4 +103,4 @@ See the `full documentation <https://adamtheturtle.github.io/literalizer/>`__ fo
    :target: https://badge.fury.io/py/literalizer
 .. |CodSpeed| image:: https://img.shields.io/endpoint?url=https://codspeed.io/badge.json
    :target: https://codspeed.io/adamtheturtle/literalizer?utm_source=badge
-.. |minimum-python-version| replace:: 3.13
+.. |minimum-python-version| replace:: 3.15

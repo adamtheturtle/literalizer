@@ -15,8 +15,8 @@ from pathlib import Path
 
 from beartype import beartype
 
-import literalizer
 from literalizer._enums import enum_payload
+lazy import literalizer
 
 from .call_collection import (
     CallCase,

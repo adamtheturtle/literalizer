@@ -1,9 +1,9 @@
 """Golden-file tests for default ``$ref`` handling in ``literalize``."""
 
-from pathlib import Path
+lazy from pathlib import Path
 
 import pytest
-from pytest_regressions.file_regression import FileRegressionFixture
+lazy from pytest_regressions.file_regression import FileRegressionFixture
 
 from .case_manifests import REF_DEFAULT_OWNER
 from .golden_checks import golden_test_parameters

@@ -1,16 +1,15 @@
 """Rendering records and spec/path helpers shared by golden consumers."""
 
 import dataclasses
-import enum
 from collections.abc import Mapping
 from pathlib import Path
+lazy import enum
 
 from beartype import beartype
 
 import literalizer
 from literalizer import ValueInput
 
-from .golden_artifacts import GoldenArtifact
 from .golden_outcomes import SUCCESS, Rejection, Success
 from .language_specs import make_golden_artifact, make_spec
 from .literal_expectations import literal_rejection
@@ -19,6 +18,7 @@ from .literal_rejection_manifest import (
     authored_literal_rejection,
 )
 from .manifest_values import ConsumerCall
+lazy from .golden_artifacts import GoldenArtifact
 
 type SpecSource = literalizer.Language | Mapping[str, object]
 """A pinned language spec or constructor overrides for every version."""

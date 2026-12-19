@@ -17,7 +17,7 @@ Suppose you want to generate calls to ``throttler.check`` with two parameters (`
    import textwrap
 
    from literalizer import InputFormat, literalize_call
-   from literalizer.languages.python import Python
+   from literalizer.languages import Python
 
    yaml_source = """\
    ---
@@ -61,7 +61,7 @@ Use ``input_root_key`` to select such an array without parsing the document your
    """Render call rows stored below a TOML key."""
 
    from literalizer import InputFormat, literalize_call
-   from literalizer.languages.python import Python
+   from literalizer.languages import Python
 
    result = literalize_call(
        source="calls = [[1], [2]]",
@@ -125,7 +125,7 @@ To bind the result of a zero-argument constructor call, ask the language for its
    """Bind a zero-argument constructor call."""
 
    from literalizer import InputFormat, NewVariable, literalize_call
-   from literalizer.languages.rust import Rust
+   from literalizer.languages import Rust
 
    language = Rust()
    result = literalize_call(
@@ -169,7 +169,7 @@ This constant-constructor call is valid:
    """Generate a Dart constant-constructor binding."""
 
    from literalizer import InputFormat, NewVariable, literalize_call
-   from literalizer.languages.dart import Dart
+   from literalizer.languages import Dart
 
    result = literalize_call(
        source="[[42]]",
@@ -224,7 +224,7 @@ The referenced value participates in preamble inference without inserting that v
    """Render a call whose ref contributes to preamble inference."""
 
    from literalizer import InputFormat, NewVariable, literalize, literalize_call
-   from literalizer.languages.haskell import Haskell
+   from literalizer.languages import Haskell
 
    language = Haskell()
    declaration = literalize(
@@ -262,7 +262,7 @@ Supply ``ref_values`` when composing separately generated declarations and calls
    """Preserve a reusable map without cloning Copy scalar bindings."""
 
    from literalizer import InputFormat, literalize_call
-   from literalizer.languages.rust import Rust
+   from literalizer.languages import Rust
 
    result = literalize_call(
        source='[[{"$ref": "comments"}, {"$ref": "keyword"}, {"$ref": "depth"}]]',
@@ -327,7 +327,7 @@ This is the call-side counterpart of :func:`~literalizer.literalize`'s own ``bou
    """Render a call that declares its refs into one Haskell file."""
 
    from literalizer import InputFormat, literalize_call
-   from literalizer.languages.haskell import Haskell
+   from literalizer.languages import Haskell
 
    composed = literalize_call(
        source='[[{"$ref": "my_list"}, 42]]',
@@ -386,7 +386,7 @@ For example, suppose you have a configuration dict where ``timeout`` and ``host`
    """Emit a config dict with variable references as values."""
 
    from literalizer import IdentifierCase, InputFormat, literalize
-   from literalizer.languages.python import Python
+   from literalizer.languages import Python
 
    config_json = (
        '{"timeout": {"$ref": "timeout_secs"}, "host": {"$ref": "default_host"}}'
@@ -418,7 +418,7 @@ This lets you print an expected value beside each call's actual return value:
    """Pair each generated call with a value from a parallel sequence."""
 
    from literalizer import InputFormat, literalize_call
-   from literalizer.languages.python import Python
+   from literalizer.languages import Python
 
    books_yaml = """\
    ---
@@ -467,7 +467,7 @@ A ``call_transform`` only sees the *call expression*, before the language's stat
    """Attach a per-row trailing comment to each generated call."""
 
    from literalizer import InputFormat, literalize_call
-   from literalizer.languages.java import Java
+   from literalizer.languages import Java
 
    books_yaml = """\
    ---
@@ -525,7 +525,7 @@ The receiver name is emitted unchanged; no synthetic global or function-pointer 
        ScalarType,
        literalize_call,
    )
-   from literalizer.languages.objective_c import ObjectiveC
+   from literalizer.languages import ObjectiveC
 
    invocation = NativeInvocation(
        target=MessageTarget(

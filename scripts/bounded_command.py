@@ -1,8 +1,8 @@
 """Build invocations of the shared GNU timeout command wrapper."""
 
 import subprocess
-from collections.abc import Sequence
 from pathlib import Path
+lazy from collections.abc import Sequence
 
 _WRAPPER = Path(__file__).resolve().with_name(name="run-bounded.sh")
 

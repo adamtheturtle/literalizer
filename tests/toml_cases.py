@@ -1,8 +1,8 @@
 """Load declarative unit-test cases from TOML files."""
 
 import tomllib
-from collections.abc import Mapping
 from pathlib import Path
+lazy from collections.abc import Mapping
 
 
 def load_toml_cases(*, name: str) -> Mapping[str, object]:

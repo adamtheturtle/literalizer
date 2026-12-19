@@ -2,7 +2,7 @@
 
 import dataclasses
 import enum
-from pathlib import Path
+lazy from pathlib import Path
 
 import pytest
 
@@ -35,7 +35,7 @@ from tests.integration.variant_cases import (
     one_special_input,
     variants_for_axis,
 )
-from tests.integration.variant_types import VariantCase
+lazy from tests.integration.variant_types import VariantCase
 
 _SampleEnum = enum.Enum(value="_SampleEnum", names=["FIRST"])
 

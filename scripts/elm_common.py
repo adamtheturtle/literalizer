@@ -6,13 +6,16 @@ import os
 import shutil
 import subprocess
 import tempfile
-from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from tenacity import RetryError, Retrying, retry_if_result, stop_after_attempt
 from tenacity.wait import wait_incrementing
 
 from scripts.bounded_command import bounded_command
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
 
 ELM_JSON: str = json.dumps(
     obj={

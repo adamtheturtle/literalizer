@@ -33,9 +33,9 @@ import json
 import subprocess
 import sys
 import tempfile
-from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from pydantic import JsonValue, TypeAdapter
 
@@ -48,6 +48,9 @@ from literalizer import (
     literalize,
 )
 from scripts.bounded_command import bounded_command
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
 
 INPUT_PATH = Path(__file__).resolve().parent / "roundtrip_input.json"
 CAPABILITY_INPUT_PATH = (

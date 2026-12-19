@@ -1,6 +1,6 @@
 """Constructor ownership remains exhaustive when selections overlap."""
 
-from pathlib import Path
+lazy from pathlib import Path
 
 import pytest
 

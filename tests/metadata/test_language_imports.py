@@ -1,5 +1,6 @@
 """Language imports and public registry discovery."""
 
+import pickle
 import subprocess
 import sys
 from textwrap import dedent
@@ -83,9 +84,8 @@ def test_individual_import() -> None:
 
         assert BuiltinLanguage.PYTHON.language_id == "python"
         assert "literalizer.languages.python" not in sys.modules
-        backend = BuiltinLanguage.PYTHON.load()
-        from literalizer.languages.python import Python
-        assert backend is Python
+        from literalizer.languages import Python
+        assert BuiltinLanguage.PYTHON.load() is Python
 
         assert Python.__name__ == "Python"
         assert "literalizer.languages.rust" not in sys.modules
@@ -173,3 +173,10 @@ def test_registry_exports() -> None:
     for backend, cls in expected.items():
         assert backend.load() is cls
         assert cls.language_id == backend.language_id
+
+
+def test_pickle_selectors() -> None:
+    """Cached build configurations retain each typed selector."""
+    for backend in BuiltinLanguage:
+        data = pickle.dumps(obj=backend)
+        assert pickle.loads(data) is backend  # noqa: S301 - local test data

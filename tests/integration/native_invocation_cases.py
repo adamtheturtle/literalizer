@@ -1,18 +1,18 @@
 """Manifest-owned consumers of genuine native invocation syntax."""
 
 import dataclasses
-import enum
-from pathlib import Path
+lazy import enum
+lazy from pathlib import Path
 
-import literalizer
 from literalizer.languages import all_languages
+lazy import literalizer
 
 from .case_manifests import (
     CaseManifest,
     load_case_manifests,
 )
-from .golden_artifacts import GoldenArtifact
 from .language_specs import make_golden_artifact
+lazy from .golden_artifacts import GoldenArtifact
 
 
 @dataclasses.dataclass(frozen=True, kw_only=True)
