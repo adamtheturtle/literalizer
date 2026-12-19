@@ -69,6 +69,7 @@ dev = [
     "myst-parser==5.2.0",
     "no-defaults==2026.12.12",
     "no-tuple-returns==2026.12.16",
+    "patch-linter==1.0.0",
     # Keep in sync with the ``prek-version`` inputs to the
     # ``j178/prek-action`` steps in ``.github/workflows/lint.yml`` and
     # ``.github/workflows/autofix.yml``.
