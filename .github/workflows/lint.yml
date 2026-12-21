@@ -1664,7 +1664,7 @@ jobs:
           remote-repo-cache: ${HOME}/.cabal/packages
           store-dir: ${HOME}/.cabal/store
           EOF
-      - uses: haskell-actions/setup@v2.13.0
+      - uses: haskell-actions/setup@v2.13.1
         id: setup-haskell
         with:
           ghc-version: latest
