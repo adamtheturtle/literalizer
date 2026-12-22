@@ -109,7 +109,7 @@ dev = [
     "sphinx-lint==1.1.0",
     "sphinx-pyproject==0.3.0",
     "sphinx-substitution-extensions==2026.12.12",
-    "sphinxcontrib-spelling==8.0.2",
+    "sphinxcontrib-spelling==8.1.0",
     # ``sphinxcontrib-towncrier`` renders the unreleased news fragments
     # into the docs (docs/source/unreleased.md) so the existing Sphinx
     # spelling/doc-build/linkcheck gates also cover them; it invokes
