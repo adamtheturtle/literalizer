@@ -59,7 +59,7 @@ dev = [
     "furo==2025.12.19",
     # Keep CI on one published property-test runner, like the other tools.
     "hypothesis==6.175.0",
-    "import-linter==2.17",
+    "import-linter==2.18",
     "interrogate==1.7.0",
     "mypy==2.5.0",
     "mypy-pytest-parametrize==2026.12.16",
