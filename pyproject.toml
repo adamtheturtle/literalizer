@@ -479,7 +479,6 @@ ignore = [
     "scripts",
     "scripts/**",
     "spelling_private_dict.txt",
-    "styles/snapper/**",
     "tests",
     "tests/**",
     "typings/**",
