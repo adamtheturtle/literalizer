@@ -455,8 +455,8 @@ def build(work: Path, output: Path, /) -> None:
     compiler = str(object=prefix / "bin/clang++")
     config = str(object=prefix / "bin/llvm-config")
     flags = compiler_flags(config)
-    flags_digest = hashlib.sha256(
-        string="\0".join(flags).encode()
+    flags_digest = hashlib.new(
+        name="sha256", data="\0".join(flags).encode()
     ).hexdigest()[:12]
     objects = work / f"objects-{digest(patch)[:12]}-{flags_digest}"
     objects.mkdir(exist_ok=True)

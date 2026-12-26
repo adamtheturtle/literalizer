@@ -119,7 +119,7 @@ dev = [
     "strict-kwargs==2026.12.12",
     "tenacity==9.2.1",
     "towncrier==26.9.0",
-    "ty==1.4.0",
+    "ty==1.5.0",
     "types-pygments==2.21.0.20261216",
     "types-pyyaml==6.0.12.20261220",
     "unopt==0.3.0",
