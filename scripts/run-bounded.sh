@@ -14,9 +14,9 @@ label=$1
 shift
 
 if command -v timeout > /dev/null 2>&1; then
-    timeout_command=timeout
+    timeout_command="timeout"
 elif command -v gtimeout > /dev/null 2>&1; then
-    timeout_command=gtimeout
+    timeout_command="gtimeout"
 else
     echo 'GNU timeout is required; install coreutils (gtimeout on macOS).' >&2
     exit 127
