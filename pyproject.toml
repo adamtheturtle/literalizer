@@ -73,7 +73,7 @@ dev = [
     # ``.github/workflows/autofix.yml``.
     "prek==0.6.2",
     "pydantic==2.14.4",
-    "pydoclint==0.12.0",
+    "pydoclint==0.12.1",
     "pydocstringformatter==1.0.1",
     "pygments==2.21.1",
     "pylint[spelling]==4.2.1",
